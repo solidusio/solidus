@@ -63,6 +63,106 @@ RSpec.describe Spree::OrderShipping do
       expect(order.shipments).to eq [shipment]
     end
 
+    it "uses the configured stock location filter" do
+      expect(Spree::Config.stock).to receive(:location_filter_class).and_call_original
+      order.shipping.create_proposed_shipments
+    end
+
+    it "uses the configured stock location sorter" do
+      expect(Spree::Config.stock).to receive(:location_sorter_class).and_call_original
+      order.shipping.create_proposed_shipments
+    end
+
+    it "passes the filtered and sorted stock locations to the coordinator" do
+      create(:stock_location, active: false)
+      active_stock_location = create(:stock_location, active: true)
+
+      stock_locations = nil
+      allow(Spree::Config.stock.coordinator_class).to receive(:new).and_wrap_original do |original, *args, **kwargs|
+        stock_locations = kwargs[:stock_locations]
+        original.call(*args, **kwargs)
+      end
+
+      order.shipping.create_proposed_shipments
+
+      expect(stock_locations).to eq [active_stock_location]
+    end
+
+    context "when building the coordinator" do
+      let!(:active_stock_location) { create(:stock_location, active: true) }
+
+      before do
+        create(:stock_location, active: false)
+        allow(Spree::Config.stock).to receive(:coordinator_class).and_return(coordinator_class)
+        allow(coordinator_class).to receive(:new).and_call_original
+        allow(Spree.deprecator).to receive(:warn)
+
+        order.shipping.create_proposed_shipments
+      end
+
+      def coordinator_class_with(&initializer)
+        Class.new do
+          define_method(:initialize, &initializer)
+
+          def shipments
+            []
+          end
+        end
+      end
+
+      context "with the default coordinator" do
+        let(:coordinator_class) { Spree::Stock::SimpleCoordinator }
+
+        it "passes in the filtered stock locations" do
+          expect(coordinator_class).to have_received(:new)
+            .with(order, stock_locations: contain_exactly(active_stock_location))
+        end
+
+        it "does not warn about deprecated usage" do
+          expect(Spree.deprecator).not_to have_received(:warn)
+        end
+      end
+
+      context "with Spree::Stock::Coordinator" do
+        let(:coordinator_class) { Spree::Stock::Coordinator }
+
+        it "passes in the filtered stock locations" do
+          expect(coordinator_class).to have_received(:new)
+            .with(order, stock_locations: contain_exactly(active_stock_location))
+        end
+
+        it "does not warn about deprecated usage" do
+          expect(Spree.deprecator).not_to have_received(:warn)
+        end
+      end
+
+      context "with a coordinator that accepts any keyword arguments" do
+        let(:coordinator_class) { coordinator_class_with { |order, **kwargs| } }
+
+        it "passes in the filtered stock locations" do
+          expect(coordinator_class).to have_received(:new)
+            .with(order, stock_locations: contain_exactly(active_stock_location))
+        end
+
+        it "does not warn about deprecated usage" do
+          expect(Spree.deprecator).not_to have_received(:warn)
+        end
+      end
+
+      context "with a coordinator that does not accept stock_locations" do
+        let(:coordinator_class) { coordinator_class_with { |order, inventory_units: nil| } }
+
+        it "builds the coordinator without stock locations" do
+          expect(coordinator_class).to have_received(:new).with(order)
+        end
+
+        it "warns about deprecated usage" do
+          expect(Spree.deprecator).to have_received(:warn)
+            .with(/should accept a `stock_locations:` keyword/)
+        end
+      end
+    end
+
     it "raises an error if any shipments are ready" do
       shipment = create(:shipment, order:, state: "ready")
 
