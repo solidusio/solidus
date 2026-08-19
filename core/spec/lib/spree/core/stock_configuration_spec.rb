@@ -144,4 +144,23 @@ RSpec.describe Spree::Core::StockConfiguration do
       Object.send(:remove_const, :MyInventoryValidator)
     end
   end
+
+  describe "#stock_locations_for" do
+    let(:order) { create(:order) }
+    let!(:active_stock_location) { create(:stock_location, active: true) }
+    let!(:inactive_stock_location) { create(:stock_location, active: false) }
+
+    subject { stock_configuration.stock_locations_for(order) }
+
+    it "excludes inactive stock locations" do
+      is_expected.to include(active_stock_location)
+      is_expected.not_to include(inactive_stock_location)
+    end
+
+    it "uses the configured stock location filter and sorter" do
+      expect(stock_configuration).to receive(:location_filter_class).and_call_original
+      expect(stock_configuration).to receive(:location_sorter_class).and_call_original
+      subject
+    end
+  end
 end
