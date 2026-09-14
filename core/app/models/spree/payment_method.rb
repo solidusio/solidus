@@ -14,6 +14,24 @@ module Spree
   # settings that must be manageable by admin users. Consult the documentation
   # for +Spree::Preferences+ before starting your integration. It may help you
   # avoid writing unnecessary application code for your Solidus admin interface.
+  #
+  # == Asynchronous responses
+  #
+  # Some payment service providers confirm the result of an operation later,
+  # for example through a webhook. A gateway can signal this by including
+  # +asynchronous: true+ in the params of the
+  # +ActiveMerchant::Billing::Response+ it returns from +authorize+,
+  # +purchase+ or +capture+:
+  #
+  #   ActiveMerchant::Billing::Response.new(
+  #     true, "Capture requested", {asynchronous: true}, {authorization: "ch_123"}
+  #   )
+  #
+  # Solidus will record the response and leave the payment in the
+  # +processing+ state instead of moving it to +pending+ or +completed+.
+  # The integration is then responsible for transitioning the payment when
+  # the provider reports the final result, e.g. with +Spree::Payment#pend!+,
+  # +#complete!+ or +#failure!+.
   class PaymentMethod < Spree::Base
     include Spree::Preferences::Persistable
 

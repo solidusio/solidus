@@ -45,7 +45,7 @@ module Spree
             source,
             gateway_options
           )
-          pend! if handle_response(response)
+          handle_response(response) ? pend! : save!
         end
       end
 
@@ -61,7 +61,7 @@ module Spree
             source,
             gateway_options
           )
-          complete! if handle_response(response)
+          handle_response(response) ? complete! : save!
         end
 
         capture_events.create!(amount:)
@@ -91,7 +91,7 @@ module Spree
           money = ::Money.new(capture_amount, currency)
           capture_events.create!(amount: money.to_d)
           update!(amount: captured_amount)
-          complete! if handle_response(response)
+          handle_response(response) ? complete! : save!
         end
       end
 
@@ -185,8 +185,10 @@ module Spree
         true
       end
 
-      # @return [true] if the response is successful
-      # @raise [Spree::Core::GatewayError] (after calling #failure) if the response is not successful
+      # @returns [Boolean] Whether or not further payment state transitions should
+      #   be made. If the response is asynchronous, then payment transitions
+      #   should wait for webhook callbacks before proceeding.
+      # @raises [Spree::Core::GatewayError] If the response is not successful
       def handle_response(response)
         record_response(response)
 
@@ -206,7 +208,7 @@ module Spree
           end
         end
 
-        true
+        !ActiveModel::Type::Boolean.new.cast(response.params.fetch("asynchronous", false))
       end
 
       def record_response(response)
