@@ -31,7 +31,8 @@ module Spree
   # +processing+ state instead of moving it to +pending+ or +completed+.
   # The integration is then responsible for transitioning the payment when
   # the provider reports the final result, e.g. with +Spree::Payment#pend!+,
-  # +#complete!+ or +#failure!+.
+  # +#complete!+ or +#failure!+. Solidus will not capture a payment again
+  # while it is +processing+.
   class PaymentMethod < Spree::Base
     include Spree::Preferences::Persistable
 

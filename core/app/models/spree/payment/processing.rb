@@ -71,6 +71,7 @@ module Spree
       # Can be used to capture partial amounts of a payment. The amount of this
       # payment is then set to the sum of its capture events.
       def capture!(capture_amount = nil)
+        return if processing?
         return true if completed?
         return false unless amount.positive?
 
