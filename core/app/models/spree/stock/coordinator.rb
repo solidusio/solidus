@@ -2,6 +2,10 @@
 
 module Spree
   module Stock
+    # This class is responsible for coordinating the building of shipments for
+    # an order. It takes in an order and an optional list of stock locations and
+    # inventory units, then builds shipments based on the available stock and
+    # the order's requirements for fulfillment.
     class Coordinator
       attr_reader :order
 
@@ -11,8 +15,8 @@ module Spree
       # @param order [Spree::Order] the order to build shipments for
       # @param inventory_units [Array<Spree::InventoryUnit>] the inventory units to build shipments for
       # @param stock_locations [Array<Spree::StockLocation>, nil] the stock
-      #   locations to build shipments from. Defaults to the stock locations
-      #   allowed by the configured location filter and sorter.
+      #   locations to build shipments from. Defaults to all active stock
+      #   locations.
       # @param config [Hash] the configuration options for the coordinator
       # @option config [Class] :package_builder_class
       # @option config [Class] :shipment_builder_class
@@ -34,6 +38,10 @@ module Spree
         @splitters = config.fetch(:splitters, Spree::Config.environment.stock_splitters)
       end
 
+      # Builds packages, then splits them, and converts them into shipments. The
+      # resulting shipments are not added to the order.
+      #
+      # @return [Array<Spree::Shipment>] the shipments built for the order
       def shipments
         @shipments ||= begin
           packages = build_packages
