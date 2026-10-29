@@ -598,7 +598,7 @@ module Spree
       # complete the order, which sends the order back to the 'payment' state.
       authorized_total = payments.pending.sum(:amount)
 
-      remaining_total = outstanding_balance - authorized_total
+      remaining_total = [outstanding_balance - authorized_total, 0].max
 
       matching_store_credits = user.store_credits.where(currency:)
 
@@ -638,8 +638,12 @@ module Spree
 
       payments.reset
 
-      if payments.where(state: %w[checkout pending completed]).sum(:amount) != total
+      payments_total = payments.where(state: %w[checkout pending completed]).sum(:amount)
+
+      if payments_total < total
         errors.add(:base, I18n.t("spree.store_credit.errors.unable_to_fund")) && (return false)
+      elsif payments_total > total
+        errors.add(:base, I18n.t("spree.payment_total_mismatch")) && (return false)
       end
     end
 
