@@ -943,50 +943,37 @@ module Spree::Api
       end
     end
 
-    context "as an admin" do
-      sign_in_as_admin!
+    describe "GET #index" do
+      before { create :order }
 
-      context "with no orders" do
-        before { Spree::Order.delete_all }
-        it "still returns a root :orders key" do
-          get spree.api_orders_path
-          expect(json_response["orders"]).to eq([])
-        end
-      end
+      context "as an admin" do
+        sign_in_as_admin!
 
-      context "caching enabled" do
-        before do
-          ActionController::Base.perform_caching = true
-          3.times { Spree::Order.create }
+        context "with no orders" do
+          before { Spree::Order.delete_all }
+          it "still returns a root :orders key" do
+            get spree.api_orders_path
+            expect(json_response["orders"]).to eq([])
+          end
         end
 
-        it "returns unique orders" do
-          get spree.api_orders_path
+        context "caching enabled" do
+          before do
+            ActionController::Base.perform_caching = true
 
-          orders = json_response[:orders]
-          expect(orders.count).to be >= 3
-          expect(orders.map { |order| order[:id] }).to match_array Spree::Order.pluck(:id)
+            create_list(:order, 3)
+          end
+
+          it "returns unique orders" do
+            get spree.api_orders_path
+
+            orders = json_response[:orders]
+            expect(orders.count).to be >= 3
+            expect(orders.map { |order| order[:id] }).to match_array Spree::Order.pluck(:id)
+          end
+
+          after { ActionController::Base.perform_caching = false }
         end
-
-        after { ActionController::Base.perform_caching = false }
-      end
-
-      it "lists payments source with gateway info" do
-        order.payments.push payment = create(:payment)
-        get spree.api_order_path(order)
-
-        source = json_response[:payments].first[:source]
-        expect(source[:name]).to eq payment.source.name
-        expect(source[:cc_type]).to eq payment.source.cc_type
-        expect(source[:last_digits]).to eq payment.source.last_digits
-        expect(source[:month]).to eq payment.source.month
-        expect(source[:year]).to eq payment.source.year
-        expect(source[:gateway_customer_profile_id]).to eq payment.source.gateway_customer_profile_id
-        expect(source[:gateway_payment_profile_id]).to eq payment.source.gateway_payment_profile_id
-      end
-
-      context "with two orders" do
-        before { create(:order) }
 
         it "can view all orders" do
           get spree.api_orders_path
@@ -1005,25 +992,40 @@ module Spree::Api
           expect(json_response["current_page"]).to eq(1)
           expect(json_response["pages"]).to eq(2)
         end
+
+        context "search" do
+          before do
+            create(:order, user: nil, email: "solidus@solidus.io")
+          end
+
+          it "can query the results through a parameter" do
+            get spree.api_orders_path, params: {q: {email_cont: "solidus"}}
+            expect(json_response["orders"].count).to eq(1)
+            expect(json_response["orders"].first).to have_attributes(attributes)
+            expect(json_response["orders"].first["email"]).to eq("solidus@solidus.io")
+            expect(json_response["count"]).to eq(1)
+            expect(json_response["current_page"]).to eq(1)
+            expect(json_response["pages"]).to eq(1)
+          end
+        end
       end
+    end
 
-      context "search" do
-        before do
-          create(:order)
-          Spree::Order.last.update_attribute(:email, "solidus@solidus.io")
-        end
+    context "as an admin" do
+      sign_in_as_admin!
 
-        let(:expected_result) { Spree::Order.last }
+      it "lists payments source with gateway info" do
+        order.payments.push payment = create(:payment)
+        get spree.api_order_path(order)
 
-        it "can query the results through a parameter" do
-          get spree.api_orders_path, params: {q: {email_cont: "solidus"}}
-          expect(json_response["orders"].count).to eq(1)
-          expect(json_response["orders"].first).to have_attributes(attributes)
-          expect(json_response["orders"].first["email"]).to eq(expected_result.email)
-          expect(json_response["count"]).to eq(1)
-          expect(json_response["current_page"]).to eq(1)
-          expect(json_response["pages"]).to eq(1)
-        end
+        source = json_response[:payments].first[:source]
+        expect(source[:name]).to eq payment.source.name
+        expect(source[:cc_type]).to eq payment.source.cc_type
+        expect(source[:last_digits]).to eq payment.source.last_digits
+        expect(source[:month]).to eq payment.source.month
+        expect(source[:year]).to eq payment.source.year
+        expect(source[:gateway_customer_profile_id]).to eq payment.source.gateway_customer_profile_id
+        expect(source[:gateway_payment_profile_id]).to eq payment.source.gateway_payment_profile_id
       end
 
       context "creation" do
