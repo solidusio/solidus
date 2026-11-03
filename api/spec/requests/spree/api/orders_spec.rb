@@ -9,12 +9,11 @@ module Spree::Api
     let(:line_item) { create(:line_item) }
 
     let(:attributes) {
-      [:number, :item_total, :display_total, :total,
-        :state, :adjustment_total,
-        :user_id, :created_at, :updated_at,
-        :completed_at, :payment_total, :shipment_state,
-        :payment_state, :email, :special_instructions,
-        :total_quantity, :display_item_total, :currency, :customer_metadata]
+      [:number, :item_total, :display_total, :total, :state, :adjustment_total,
+        :user_id, :created_at, :updated_at, :completed_at, :payment_total,
+        :shipment_state, :payment_state, :email, :special_instructions,
+        :total_quantity, :display_item_total, :currency, :customer_metadata,
+        :token]
     }
 
     let(:address_params) { {country_id: Country.first.id, state_id: State.first.id} }
@@ -898,6 +897,23 @@ module Spree::Api
 
     describe "GET #index" do
       before { create :order }
+
+      context "as an admin without access to editing orders" do
+        let!(:current_api_user) { create(:user, spree_roles: [limited_role]) }
+        let(:limited_role) { create(:role, name: "limited") }
+
+        before do
+          Spree::Config.roles.assign_permissions "limited", [Spree::PermissionSets::OrderDisplay]
+        end
+
+        it "is not shown guest tokens" do
+          get spree.api_orders_path
+
+          json_response["orders"].each do |order|
+            expect(order).not_to have_key("token")
+          end
+        end
+      end
 
       context "as an admin" do
         sign_in_as_admin!
