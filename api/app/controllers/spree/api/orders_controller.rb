@@ -169,7 +169,7 @@ module Spree
 
       def permitted_order_attributes
         if can?(:admin, Spree::Order)
-          super + admin_order_attributes
+          permit_payment_amount(super) + admin_order_attributes
         else
           # We need to remove the `:amount` attribute from payments_attributes
           # for non-admin users. Unfortunately, order_attributes uses the
@@ -186,6 +186,16 @@ module Spree
           payments_attributes[:payments_attributes] -= [:amount]
 
           order_attributes
+        end
+      end
+
+      def permit_payment_amount(attributes)
+        attributes.map do |attribute|
+          if attribute.is_a?(Hash) && attribute.key?(:payments_attributes)
+            attribute.merge(payments_attributes: attribute[:payments_attributes] | [:amount])
+          else
+            attribute
+          end
         end
       end
 
