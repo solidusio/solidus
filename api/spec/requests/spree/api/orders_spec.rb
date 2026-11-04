@@ -298,6 +298,18 @@ module Spree::Api
               }.not_to change { Spree::Payment.count }
             end
           end
+
+          context "when passing an amount" do
+            let!(:payment_method) { create(:check_payment_method, name: "allowed") }
+            let(:order_params) { super().merge(payments_attributes: [{ payment_method_id: payment_method.id, amount: 100 }]) }
+
+            it "ignores the amount parameter" do
+              expected_amount = order.order_total_after_store_credit
+
+              expect { subject }.to change { Spree::Payment.count }.by(1)
+              expect(Spree::Payment.last.amount).to eq(expected_amount)
+            end
+          end
         end
       end
 
@@ -315,6 +327,16 @@ module Spree::Api
         it "updates the otherwise forbidden attributes" do
           expect{ subject }.to change{ order.reload.number }.
             to("anothernumber")
+        end
+
+        context "when passing a payment amount" do
+          let!(:payment_method) { create(:check_payment_method) }
+          let(:order_params) { super().merge(payments_attributes: [{ payment_method_id: payment_method.id, amount: 100 }]) }
+
+          it "uses the amount parameter" do
+            expect { subject }.to change { Spree::Payment.count }.by(1)
+            expect(Spree::Payment.last.amount).to eq(100)
+          end
         end
       end
     end
