@@ -89,11 +89,7 @@ module Spree
       end
 
       def massaged_params
-        massaged_params = params.deep_dup
-
-        set_payment_parameters_amount(massaged_params, @order)
-
-        massaged_params
+        params.deep_dup
       end
 
       # Should be overridden if you have areas of your checkout that don't match
