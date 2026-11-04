@@ -97,6 +97,7 @@ module Spree
               before_transition to: :complete, do: :ensure_line_item_variants_are_not_deleted
               before_transition to: :complete, do: :ensure_inventory_units
               if states[:payment]
+                before_transition to: :complete, do: :ensure_payments_match_order_total
                 before_transition to: :complete, do: :process_payments_before_complete
               end
 

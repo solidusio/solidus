@@ -305,6 +305,12 @@ module Spree
     #   @return [Boolean] Require a price on the master variant of a product (default: +true+)
     preference :require_master_price, :boolean, default: true
 
+    # @!attribute [rw] require_payments_to_match_order_total
+    #   @return [Boolean] Whether the order total must match the sum of its payments.
+    #     When this is enabled, it will prevent checkout unless the total of the valid payments on the order is equal to the total.
+    #     (default: +false+)
+    versioned_preference :require_payments_to_match_order_total, :boolean, initial_value: false, boundaries: {"5.0.0.alpha" => true}
+
     # @!attribute [rw] require_refundable_payment_state
     #   @return [Boolean] Whether creating a refund for a payment outside Spree::Config.refundable_payment_states is a validation error rather than a deprecation warning (default: +false+)
     versioned_preference :require_refundable_payment_state, :boolean, initial_value: false, boundaries: {"5.0.0.alpha" => true}

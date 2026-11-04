@@ -742,6 +742,17 @@ module Spree
 
     private
 
+    def ensure_payments_match_order_total
+      return unless Spree::Config.require_payments_to_match_order_total
+      return unless payment_required?
+
+      valid_payments = payments.valid
+      return if valid_payments.empty? || valid_payments.sum(:amount) == total
+
+      errors.add(:base, I18n.t("spree.payment_total_mismatch"))
+      false
+    end
+
     def process_payments_before_complete
       return if !payment_required?
 
