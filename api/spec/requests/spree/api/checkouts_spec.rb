@@ -209,6 +209,26 @@ module Spree::Api
           expect(response.status).to eq(200)
           expect(json_response['payments'][0]['amount']).to eq(order.total.to_s)
         end
+
+        context "when passing amounts for multiple payments" do
+          let(:params) do
+            {
+              order_token: order.guest_token,
+              order: {
+                payments_attributes: [
+                  { payment_method_id: @payment_method.id.to_s, amount: order.total, source_attributes: attributes_for(:credit_card) },
+                  { payment_method_id: @payment_method.id.to_s, amount: 1, source_attributes: attributes_for(:credit_card) }
+                ]
+              }
+            }
+          end
+
+          it "ignores the amounts and balances the payments against the order total" do
+            put(spree.api_checkout_path(order), params:)
+            expect(response.status).to eq(200)
+            expect(order.reload.payments.valid.sum(:amount)).to eq(order.total)
+          end
+        end
       end
 
       describe 'payment method with source and transition from payment to confirm' do
