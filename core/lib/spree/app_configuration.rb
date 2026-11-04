@@ -64,6 +64,18 @@ module Spree
     #   @return [Boolean] When false, customers must create an account to complete an order (default: +true+)
     preference :allow_guest_checkout, :boolean, default: true
 
+    # @!attribute [rw] balance_checkout_payment_on_create
+    #   @return [Boolean] When true, this will have non-store-credit checkout
+    #     payments with an initial amount of zero set to the remaining balance of
+    #     the order on create. (default: +true+)
+    #
+    #     Customers can't set payment amounts, so when this is false, checkout
+    #     payments keep an amount of zero unless your store sets them some other
+    #     way. If you disable this, also enable
+    #     +require_payments_to_match_order_total+ so that underpaid orders can't
+    #     be completed.
+    preference :balance_checkout_payment_on_create, :boolean, default: true
+
     # @!attribute [rw] guest_token_cookie_options
     #   @return [Hash] Add additional guest_token cookie options here (ie. domain or path)
     preference :guest_token_cookie_options, :hash, default: {}

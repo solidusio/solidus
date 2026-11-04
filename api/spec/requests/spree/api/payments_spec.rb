@@ -50,6 +50,28 @@ module Spree::Api
             expect(json_response).to have_attributes(attributes)
           end
 
+          it "sets the payment amount to the order total" do
+            post spree.api_order_payments_path(order), params: {payment: {payment_method_id: Spree::PaymentMethod.first.id}}
+            expect(response.status).to eq(201)
+            expect(json_response["amount"]).to eq(order.total.to_s)
+          end
+
+          it "ignores a submitted amount" do
+            post spree.api_order_payments_path(order), params: {payment: {payment_method_id: Spree::PaymentMethod.first.id, amount: 1}}
+            expect(response.status).to eq(201)
+            expect(json_response["amount"]).to eq(order.total.to_s)
+          end
+
+          context "when balance_checkout_payment_on_create is disabled" do
+            before { stub_spree_preferences(balance_checkout_payment_on_create: false) }
+
+            it "does not set the payment amount" do
+              post spree.api_order_payments_path(order), params: {payment: {payment_method_id: Spree::PaymentMethod.first.id}}
+              expect(response.status).to eq(201)
+              expect(json_response["amount"]).to eq("0.0")
+            end
+          end
+
           it "allows creating payment with customer metadata but not admin metadata" do
             post spree.api_order_payments_path(order),
               params: {
@@ -149,6 +171,18 @@ module Spree::Api
         get spree.api_order_payments_path(order)
         expect(response.status).to eq(200)
         expect(json_response["payments"].first).to have_attributes(attributes)
+      end
+
+      context "creating a payment with an amount" do
+        before do
+          allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:source_required?).and_return(false)
+        end
+
+        it "uses the submitted amount" do
+          post spree.api_order_payments_path(order), params: {payment: {payment_method_id: Spree::PaymentMethod.first.id, amount: 5}}
+          expect(response.status).to eq(201)
+          expect(json_response["amount"]).to eq("5.0")
+        end
       end
 
       context "multiple payments" do
