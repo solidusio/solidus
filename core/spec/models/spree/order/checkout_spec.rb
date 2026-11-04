@@ -535,6 +535,46 @@ RSpec.describe Spree::Order, type: :model do
       end
     end
 
+    context "when the valid payments do not match the order total" do
+      let(:order) { create :order_ready_to_complete }
+
+      before do
+        stub_spree_preferences(require_payments_to_match_order_total: true)
+        order.payments.valid.first.update!(amount: order.total - 1)
+      end
+
+      it "does not allow the order to complete" do
+        expect { order.complete! }.to raise_exception(StateMachines::InvalidTransition)
+        expect(order.errors[:base]).to include(I18n.t("spree.payment_total_mismatch"))
+      end
+
+      it "does not process the payments" do
+        expect { order.complete }.not_to change { order.payments.first.reload.state }.from("checkout")
+      end
+
+      context "when require_payments_to_match_order_total is disabled" do
+        before { stub_spree_preferences(require_payments_to_match_order_total: false) }
+
+        it "allows the order to complete" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+        end
+      end
+    end
+
+    context "when the valid payments match the order total across store credit and other payments" do
+      let(:order) { create :order_ready_to_complete }
+
+      before do
+        stub_spree_preferences(require_payments_to_match_order_total: true)
+        order.payments.valid.first.update!(amount: order.total - 10)
+        create(:store_credit_payment, order:, amount: 10)
+      end
+
+      it "allows the order to complete" do
+        expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+      end
+    end
+
     context "exchange order completion" do
       before do
         order.email = 'solidus@example.org'
@@ -575,6 +615,7 @@ RSpec.describe Spree::Order, type: :model do
         order.line_items << FactoryBot.create(:line_item)
         order.create_proposed_shipments
         Spree::OrderUpdater.new(order).recalculate
+        order.payments.first.update!(amount: order.total)
 
         order.save!
       end
@@ -608,6 +649,7 @@ RSpec.describe Spree::Order, type: :model do
         order.line_items << FactoryBot.create(:line_item)
         order.create_proposed_shipments
         Spree::OrderUpdater.new(order).recalculate
+        payment.update!(amount: order.total)
       end
 
       it "transitions to the payment state" do
