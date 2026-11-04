@@ -1961,6 +1961,7 @@ en:
       pending: Pending
       processing: Processing
       void: Void
+    payment_total_mismatch: Payment total does not match order total
     payment_updated: Payment Updated
     payments: Payments
     payments_failed_count:

@@ -266,6 +266,12 @@ module Spree
     #   @return [Boolean] Require a price on the master variant of a product (default: +true+)
     preference :require_master_price, :boolean, default: true
 
+    # @!attribute [rw] require_payments_to_match_order_total
+    #   @return [Boolean] Whether the order total must match the sum of its payments.
+    #     When this is enabled, it will prevent checkout unless the total of the valid payments on the order is equal to the total.
+    #     (default: +false+)
+    versioned_preference :require_payments_to_match_order_total, :boolean, initial_value: false, boundaries: {"5.0.0.alpha" => true}
+
     # @!attribute [rw] require_payment_to_ship
     #   @return [Boolean] Allows shipments to be ready to ship regardless of the order being paid if false (default: +true+)
     preference :require_payment_to_ship, :boolean, default: true # Allows shipments to be ready to ship regardless of the order being paid if false
