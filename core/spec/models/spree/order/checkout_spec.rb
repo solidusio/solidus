@@ -539,7 +539,7 @@ RSpec.describe Spree::Order, type: :model do
       let(:order) { create :order_ready_to_complete }
 
       before do
-        stub_spree_preferences(require_payments_to_match_order_total: true)
+        stub_spree_preferences(require_payments_to_match_order_total: true, balance_checkout_payment_before_complete: false)
         order.payments.valid.first.update!(amount: order.total - 1)
       end
 
@@ -572,6 +572,56 @@ RSpec.describe Spree::Order, type: :model do
 
       it "allows the order to complete" do
         expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+      end
+    end
+
+    context "when the cart total rises after the checkout payment was created" do
+      let(:order) { create :order_ready_to_complete }
+      let(:balance_checkout_payment_before_complete) { true }
+
+      before do
+        stub_spree_preferences(balance_checkout_payment_before_complete:)
+        order.contents.add(create(:variant, price: 500), 1)
+        order.contents.advance
+      end
+
+      it "balances the checkout payment before completing" do
+        expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+        expect(order.payments.valid.sum(:amount)).to eq(order.total)
+      end
+
+      context "when the payments are already loaded with a stale amount", partial_double_verification: false do
+        before do
+          order.payments.first.update_column(:amount, 10)
+          order.payments.reload
+        end
+
+        it "processes the payment for the balanced amount" do
+          expected_cents = (order.total * 100).to_i
+          expect_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:authorize)
+            .with(expected_cents, anything, anything)
+            .and_call_original
+
+          order.complete!
+        end
+      end
+
+      context "when balance_checkout_payment_on_create is disabled" do
+        before { stub_spree_preferences(balance_checkout_payment_on_create: false) }
+
+        it "still balances the checkout payment before completing" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to eq(order.total)
+        end
+      end
+
+      context "when balance_checkout_payment_before_complete is disabled" do
+        let(:balance_checkout_payment_before_complete) { false }
+
+        it "completes with the stale payment amount" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to be < order.total
+        end
       end
     end
 
