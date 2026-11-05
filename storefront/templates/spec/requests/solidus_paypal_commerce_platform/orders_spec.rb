@@ -41,6 +41,32 @@ RSpec.describe "Paypal Orders", type: :request do
       )
     end
 
+    context "when payment attributes are provided" do
+      let(:payment_method) { create(:check_payment_method) }
+      let(:params) {
+        {
+          order: {
+            line_items_attributes: [
+              {
+                variant_id: variant.id,
+                quantity: 1
+              }
+            ],
+            payments_attributes: [
+              {
+                payment_method_id: payment_method.id,
+                amount: 1
+              }
+            ]
+          }
+        }
+      }
+
+      it "does not create a payment" do
+        expect { subject }.not_to change(Spree::Payment, :count)
+      end
+    end
+
     context "when the order is invalid" do
       let(:params) {
         {
