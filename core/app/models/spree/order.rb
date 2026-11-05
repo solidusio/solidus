@@ -742,6 +742,13 @@ module Spree
 
     private
 
+    def balance_checkout_payment_amount
+      return unless Spree::Config.balance_checkout_payment_before_complete
+      return unless payment_required?
+
+      payments.select { |payment| payment.checkout? && !payment.store_credit? }.max_by(&:id)&.balance_amount!
+    end
+
     def ensure_payments_match_order_total
       return unless Spree::Config.require_payments_to_match_order_total
       return unless payment_required?
