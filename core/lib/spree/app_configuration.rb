@@ -76,6 +76,21 @@ module Spree
     #     be completed.
     preference :balance_checkout_payment_on_create, :boolean, default: true
 
+    # @!attribute [rw] balance_checkout_payment_before_complete
+    #   @return [Boolean] When true, the most recent non-store-credit checkout
+    #     payment is set to the remaining balance of the order just before the
+    #     order transitions to complete. This catches changes to the order total
+    #     made after the payment was created. (default: +true+)
+    #
+    #     This applies whatever the payment's amount is, including amounts set
+    #     by admins, for example a partial payment entered in the backend before
+    #     the order is completed.
+    #
+    #     If you disable this, also enable
+    #     +require_payments_to_match_order_total+ so that orders whose total
+    #     changed after payment can't be completed underpaid.
+    preference :balance_checkout_payment_before_complete, :boolean, default: true
+
     # @!attribute [rw] guest_token_cookie_options
     #   @return [Hash] Add additional guest_token cookie options here (ie. domain or path)
     preference :guest_token_cookie_options, :hash, default: {}
