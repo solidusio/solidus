@@ -577,6 +577,46 @@ describe Spree::Admin::UsersController, type: :controller do
     end
   end
 
+  describe "#addresses" do
+    context "with the user display permission set" do
+      stub_authorization! do |_user|
+        Spree::PermissionSets::UserDisplay.new(self).activate!
+      end
+
+      it "can view the addresses" do
+        get :addresses, params: {id: user.id}
+        expect(response).to be_successful
+      end
+
+      it "cannot update the addresses" do
+        put :addresses, params: {id: user.id, user: {ship_address_attributes: valid_address_attributes}}
+
+        expect(response).to redirect_to "/unauthorized"
+        expect(user.reload.ship_address).to be_nil
+      end
+
+      it "cannot update the customer metadata" do
+        put :addresses, params: {id: user.id, user: {customer_metadata: {"foo" => "bar"}}}
+
+        expect(response).to redirect_to "/unauthorized"
+        expect(user.reload.customer_metadata).to eq({})
+      end
+    end
+
+    context "with the user management permission set" do
+      stub_authorization! do |_user|
+        Spree::PermissionSets::UserManagement.new(self).activate!
+      end
+
+      it "can update the addresses" do
+        put :addresses, params: {id: user.id, user: {ship_address_attributes: valid_address_attributes}}
+
+        expect(response).to be_successful
+        expect(user.reload.ship_address.name).to eq("Foo Bar")
+      end
+    end
+  end
+
   describe "#orders" do
     stub_authorization! do |_user|
       can :manage, Spree.user_class
