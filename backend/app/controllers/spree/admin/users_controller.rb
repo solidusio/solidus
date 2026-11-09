@@ -59,6 +59,8 @@ module Spree
 
       def addresses
         if request.put?
+          authorize! :update, @user
+
           if @user.update(user_params)
             flash.now[:success] = t("spree.account_updated")
           end
