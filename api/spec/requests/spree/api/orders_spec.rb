@@ -897,6 +897,8 @@ module Spree::Api
     end
 
     describe "GET #index" do
+      subject { get spree.api_orders_path }
+
       before { create :order }
 
       context "as an admin" do
@@ -960,6 +962,20 @@ module Spree::Api
             expect(json_response["current_page"]).to eq(1)
             expect(json_response["pages"]).to eq(1)
           end
+        end
+      end
+
+      context "when the user can only read orders from some stores" do
+        custom_authorization! do |_|
+          can [:read, :admin], Spree::Order, store: {code: "accessible"}
+        end
+
+        let!(:accessible_order) { create(:order, store: create(:store, code: "accessible")) }
+        let!(:inaccessible_order) { create(:order, store: create(:store, code: "inaccessible")) }
+
+        it "only lists orders from those stores" do
+          subject
+          expect(json_response["orders"].map { |order| order["number"] }).to contain_exactly(accessible_order.number)
         end
       end
     end

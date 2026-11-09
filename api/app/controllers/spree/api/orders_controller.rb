@@ -70,6 +70,7 @@ module Spree
         ]
         @orders = paginate(
           Spree::Order
+            .accessible_by(current_ability, :index)
             .ransack(params[:q])
             .result
             .includes(orders_includes)
