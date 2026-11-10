@@ -40,7 +40,7 @@ module Spree
 
       Spree::Api::Config.metadata_permit_parameters.each do |resource|
         define_method("permitted_#{resource.to_s.underscore}_attributes") do
-          if can?(:admin, "Spree::#{resource}".constantize)
+          if can_admin_action?("Spree::#{resource}".constantize)
             super() + admin_metadata_attributes
           else
             super()
@@ -50,7 +50,7 @@ module Spree
 
       # users should be able to set price when importing orders via api
       def permitted_line_item_attributes
-        if can?(:admin, Spree::LineItem)
+        if can_admin_action?(Spree::LineItem)
           super + admin_line_item_attributes + admin_metadata_attributes
         else
           super
@@ -58,7 +58,11 @@ module Spree
       end
 
       def permitted_user_attributes
-        can?(:admin, Spree.user_class) ? super + admin_metadata_attributes : super
+        can_admin_action?(Spree.user_class) ? super + admin_metadata_attributes : super
+      end
+
+      def can_admin_action?(subject)
+        can?((action_name == "create") ? :admin_create : :admin_update, subject)
       end
 
       def current_api_user
