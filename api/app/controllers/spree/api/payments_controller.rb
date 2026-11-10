@@ -83,7 +83,7 @@ module Spree
       end
 
       def permitted_payment_attributes
-        if can?(:admin, Spree::Payment)
+        if can_admin_action?(Spree::Payment)
           super + admin_payment_attributes
         else
           super

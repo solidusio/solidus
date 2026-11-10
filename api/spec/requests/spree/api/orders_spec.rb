@@ -39,9 +39,9 @@ module Spree::Api
         response
       end
 
-      context "when the current user cannot administrate the order" do
+      context "when the current user can admin but cannot admin_create orders" do
         custom_authorization! do |_|
-          can :create, Spree::Order
+          can [:admin], Spree::Order
         end
 
         it "does not include unpermitted params, or allow overriding the user" do
@@ -154,9 +154,9 @@ module Spree::Api
         end
       end
 
-      context "when the current user can administrate the order" do
+      context "when the current user can admin_create orders" do
         custom_authorization! do |_|
-          can [:admin, :create], Spree::Order
+          can [:admin_create], Spree::Order
           can :show, Spree.user_class
         end
 
@@ -171,9 +171,24 @@ module Spree::Api
         it { is_expected.to be_successful }
       end
 
-      context "when the current user can administrate the order but cannot see users" do
+      context "when the current user can admin_update but cannot admin_create orders" do
         custom_authorization! do |_|
-          can [:admin, :create], Spree::Order
+          can [:admin_update, :create], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "does not include unpermitted params, or allow overriding the user" do
+          subject
+          expect(response).to be_successful
+          order = Spree::Order.last
+          expect(order.user).to eq current_api_user
+          expect(order.created_at).not_to eq date_override
+        end
+      end
+
+      context "when the current user can admin_create orders but cannot see users" do
+        custom_authorization! do |_|
+          can [:admin_create], Spree::Order
         end
 
         it { is_expected.to be_not_found }
@@ -324,13 +339,45 @@ module Spree::Api
         end
       end
 
-      context "when the user can administer the order" do
+      context "when the user can admin and update but cannot admin_update the order" do
         custom_authorization! do |_|
           can [:admin, :update], Spree::Order
           can :show, Spree.user_class
         end
 
-        it "will associate users" do
+        it "does not associate users" do
+          expect {
+            subject
+          }.not_to change { order.reload.user }
+        end
+      end
+
+      context "when the user can admin_create and update but cannot admin_update the order" do
+        custom_authorization! do |_|
+          can [:admin_create, :update], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "does not associate users" do
+          expect {
+            subject
+          }.not_to change { order.reload.user }
+        end
+
+        it "does not change forbidden attributes" do
+          expect {
+            subject
+          }.not_to change { order.reload.number }
+        end
+      end
+
+      context "when the user can admin_update the order" do
+        custom_authorization! do |_|
+          can [:admin_update], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "associates the user" do
           expect {
             subject
           }.to change { order.reload.user }.to(user)
@@ -342,9 +389,9 @@ module Spree::Api
         end
       end
 
-      context "when the user can administer the order but cannot see users" do
+      context "when the user can admin_update the order but cannot see users" do
         custom_authorization! do |_|
-          can [:admin, :update], Spree::Order
+          can [:admin_update], Spree::Order
         end
 
         it { is_expected.to be_not_found }

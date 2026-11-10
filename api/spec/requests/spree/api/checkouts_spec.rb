@@ -416,9 +416,9 @@ module Spree::Api
         end
       end
 
-      context "when the current user can administer orders but cannot see users" do
+      context "when the current user can admin_update orders but cannot see users" do
         custom_authorization! do |_|
-          can :manage, Spree::Order
+          can :admin_update, Spree::Order
         end
 
         it "cannot assign a user to the order" do
@@ -429,6 +429,21 @@ module Spree::Api
           }.not_to change { order.reload.attributes.slice("user_id", "email", "state") }
 
           expect(response.status).to eq(404)
+        end
+      end
+
+      context "when the current user can admin but cannot admin_update orders" do
+        custom_authorization! do |_|
+          can :admin, Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "cannot assign a user to the order" do
+          user = create(:user)
+
+          expect {
+            put spree.api_checkout_path(order.to_param), params: { order_token: order.guest_token, order: { user_id: user.id, email: "guest@solidus.io" } }
+          }.not_to change { order.reload.user_id }
         end
       end
 

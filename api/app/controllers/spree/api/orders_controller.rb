@@ -37,7 +37,7 @@ module Spree
       def create
         authorize! :create, Order
 
-        if can?(:admin, Order)
+        if can?(:admin_create, Order)
           @order = Spree::Core::Importer::Order.import(determine_order_user, order_params)
           respond_with(@order, default_template: :show, status: 201)
         else
@@ -86,7 +86,7 @@ module Spree
         authorize! :update, @order, order_token
 
         user_id = params[:order][:user_id]
-        if can?(:admin, @order) && user_id
+        if can?(:admin_update, @order) && user_id
           user = Spree.user_class.accessible_by(current_ability, :show).find(user_id)
         end
 
@@ -168,7 +168,7 @@ module Spree
       end
 
       def permitted_order_attributes
-        if can?(:admin, Spree::Order)
+        if can_admin_action?(Spree::Order)
           super + admin_order_attributes
         else
           # We need to remove the `:amount` attribute from payments_attributes
@@ -190,7 +190,7 @@ module Spree
       end
 
       def permitted_shipment_attributes
-        if can?(:admin, Spree::Shipment)
+        if can_admin_action?(Spree::Order)
           super + admin_shipment_attributes
         else
           super
@@ -204,7 +204,7 @@ module Spree
           "permitted_order_attributes uses the permitted_checkout_payment_attributes " \
           "method to determine the permitted attributes for payments."
         )
-        if can?(:admin, Spree::Payment)
+        if can_admin_action?(Spree::Order)
           super + admin_payment_attributes
         else
           super
