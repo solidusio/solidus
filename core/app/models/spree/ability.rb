@@ -29,6 +29,9 @@ module Spree
     def initialize(current_user)
       @user = current_user || Spree.user_class.new
 
+      alias_action :admin, :create, to: :admin_create
+      alias_action :admin, :update, to: :admin_update
+
       activate_permission_sets
       register_extension_abilities
     end
