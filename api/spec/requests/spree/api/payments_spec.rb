@@ -151,6 +151,26 @@ module Spree::Api
         expect(json_response["payments"].first).to have_attributes(attributes)
       end
 
+      context "with read-only permissions" do
+        let!(:current_api_user) { create :user, :with_api_key }
+        let!(:order) { create(:order_with_line_items, user: current_api_user) }
+
+        custom_authorization! do |_|
+          can [:admin, :update], Spree::Payment
+        end
+
+        before do
+          payment.update(state: "pending")
+        end
+
+        it "cannot update the amount on a payment" do
+          expect {
+            put spree.api_order_payment_path(order, payment), params: {payment: {amount: 2.01}}
+          }.not_to change { payment.reload.amount }
+            .from(10)
+        end
+      end
+
       context "multiple payments" do
         before { @payment = create(:payment, order:) }
 
