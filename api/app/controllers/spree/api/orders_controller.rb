@@ -167,7 +167,7 @@ module Spree
 
       def permitted_order_attributes
         if can?(:admin, Spree::Order)
-          super + admin_order_attributes
+          super + admin_order_attributes.reject { |attribute| attribute == :user_id && action_name == "update" }
         else
           # We need to remove the `:amount` attribute from payments_attributes
           # for non-admin users. Unfortunately, order_attributes uses the
