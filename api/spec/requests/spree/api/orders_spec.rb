@@ -340,6 +340,12 @@ module Spree::Api
           expect { subject }.to change { order.reload.number }
             .to("anothernumber")
         end
+
+        it "rotates the guest token when updating the user" do
+          expect {
+            subject
+          }.to change { order.reload.guest_token }
+        end
       end
 
       context "when the user can administer the order but cannot see users" do
