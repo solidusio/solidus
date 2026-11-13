@@ -3,6 +3,8 @@
 module SolidusPaypalCommercePlatform
   class OrdersController < ::Spree::Api::BaseController
     skip_before_action :authenticate_user
+    protect_from_forgery with: :exception
+
     include ::Spree::Core::ControllerHelpers::Auth
 
     def create
