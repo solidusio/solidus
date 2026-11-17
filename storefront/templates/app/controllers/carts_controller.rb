@@ -55,9 +55,20 @@ class CartsController < StoreController
 
   def order_params
     if params[:order]
+      prevent_line_item_variant_update
       params[:order].permit(*permitted_cart_attributes)
     else
       {}
+    end
+  end
+
+  def prevent_line_item_variant_update
+    line_items_attributes = params[:order][:line_items_attributes]
+    return unless line_items_attributes
+
+    line_items_attributes = line_items_attributes.values unless line_items_attributes.is_a?(Array)
+    line_items_attributes.each do |line_item_attributes|
+      line_item_attributes.delete(:variant_id) if line_item_attributes[:id].present?
     end
   end
 

@@ -75,6 +75,34 @@ RSpec.describe "Cart", type: :request do
         end
       end
 
+      context "when submitting a variant id for new and existing line items" do
+        let(:line_item) { order.line_items.first }
+        let(:new_variant) { create(:variant) }
+        let(:new_line_item_variant) { create(:variant) }
+        let(:params) {
+          {
+            order: {
+              line_items_attributes: {
+                "0" => {id: line_item.id, variant_id: new_variant.id},
+                "1" => {variant_id: new_line_item_variant.id, quantity: 1}
+              }
+            }
+          }
+        }
+
+        it "doesn't change the variant on the existing line item" do
+          expect { subject }.not_to change { line_item.reload.variant_id }
+        end
+
+        it "creates a new line item" do
+          expect { subject }
+            .to change { order.reload.line_items.count }
+            .by(1)
+
+          expect(order.line_items.last.variant).to eq(new_line_item_variant)
+        end
+      end
+
       context "when sending payment attributes" do
         let(:check) { create(:check_payment_method) }
         let(:params) { {order: {payments_attributes: [{amount: 10.0, payment_method_id: check.id}]}} }
