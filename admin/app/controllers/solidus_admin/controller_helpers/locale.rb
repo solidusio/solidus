@@ -18,7 +18,8 @@ module SolidusAdmin::ControllerHelpers::Locale
       session[set_user_language_locale_key] = requested_locale
 
       flash[:notice] = t("spree.locale_changed")
-      redirect_to params.except(:switch_to_locale).permit!.to_h.merge(account_menu_open: true)
+      query = request.query_parameters.except("switch_to_locale").merge("account_menu_open" => true)
+      redirect_to "#{request.path}?#{query.to_query}"
     end
   end
 
