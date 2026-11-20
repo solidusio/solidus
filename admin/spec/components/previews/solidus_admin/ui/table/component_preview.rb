@@ -32,7 +32,10 @@ class SolidusAdmin::UI::Table::ComponentPreview < ViewComponent::Preview
     if sortable == "handle"
       columns.unshift({
         header: "",
-        data: ->(_) { component("ui/icon").new(name: "draggable", class: "w-5 h-5 cursor-pointer handle") }
+        data: ->(_) {
+          component("ui/icon").new(name: "draggable", class: "w-5 h-5 cursor-pointer handle")
+        },
+        col: {class: "w-[40px]"}
       })
     end
     {
