@@ -3,6 +3,22 @@
 class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
   include SolidusAdmin::Layout::PageHelpers
 
+  # Defines the default sortable options that are rendered to index tables.
+  #
+  # - +:animation+ defines the animation time in milliseconds for reordering
+  #   table rows.
+  # - +:param+ is the record attribute to use for updating sort orders.
+  # - +:handle+ defines handle settings. Use a false value to disable the
+  #   handle column entirely while keeping the table rows sortable. The handle
+  #   +:position+ can be either +:before+ or +:after+ and +:class+ defines
+  #   the CSS class used in the data attribute that initialize handle
+  #   functionality in JavaScript.
+  DEFAULT_SORTABLE_OPTIONS = {
+    animation: 150,
+    param: :position,
+    handle: {class: "handle", position: :after}
+  }
+
   Tab = Struct.new(:text, :href, :current, keyword_init: true)
 
   # Template methods
@@ -122,14 +138,14 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
         fade: -> { row_fade(_1) },
         prev: prev_page_path,
         next: next_page_path,
-        columns:,
+        columns: render_columns(columns),
         batch_actions:,
         url: -> { row_url(_1) },
         page: @page&.current_page,
         per_page: @page&.limit_value
       },
       search: search_options,
-      sortable: sortable_options
+      sortable: render_sortable(sortable_options)
     )
   end
 
@@ -139,7 +155,46 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     page_with_sidebar_aside { sidebar } if sidebar
   end
 
+  # Helper utility to provide the structure for a standard, draggable handle.
+  #
+  # @see +SolidusAdmin::UI::Table::Component+
+  # @return [Hash] a hash that conforms to the shape of a "ui/table"
+  #   component table column
+  def sortable_handle_column
+    {
+      header: -> { tag.span(t(".sortable_handle"), class: "sr-only") },
+      data: ->(_) {
+        handle_class = render_sortable(sortable_options).dig(:handle, :class)
+
+        render component("ui/icon").new(
+          name: "draggable",
+          class: "w-6 h-6 ml-0.5 cursor-grab #{handle_class} fill-gray-500"
+        )
+      },
+      col: {class: "w-12"}
+    }
+  end
+
   def turbo_frames
     []
+  end
+
+  private
+
+  def render_columns(cols)
+    return cols unless (sortable = render_sortable(sortable_options))
+    return cols unless (handle_settings = sortable.dig(:handle))
+
+    case handle_settings.dig(:position)
+    when :before then cols.prepend(sortable_handle_column)
+    when :after then cols.append(sortable_handle_column)
+    else cols
+    end
+  end
+
+  def render_sortable(options)
+    return false if options.blank?
+
+    DEFAULT_SORTABLE_OPTIONS.deep_merge(options)
   end
 end

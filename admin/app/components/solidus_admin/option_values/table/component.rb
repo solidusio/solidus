@@ -23,8 +23,9 @@ class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::BaseComponent
         ]
       },
       sortable: {
-        url: ->(option_value) { solidus_admin.move_option_value_path(option_value) },
-        param: "position"
+        url: ->(option_value) {
+          solidus_admin.move_option_value_path(option_value)
+        }
       },
       embedded: true
     )
@@ -47,6 +48,16 @@ class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::BaseComponent
             class: "body-link",
             data: {turbo_frame: :option_value_modal}
         end
+      },
+      {
+        header: "",
+        data: ->(_) {
+          render component("ui/icon").new(
+            name: "draggable",
+            class: "w-6 h-6 cursor-grab handle fill-gray-500"
+          )
+        },
+        col: {class: "w-[40px]"}
       }
     ]
   end

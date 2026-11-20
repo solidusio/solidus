@@ -158,6 +158,7 @@ describe "Option Types", :js, type: :feature do
       let(:factory) { :option_type }
       let(:displayed_attribute) { :name }
       let(:path) { solidus_admin.option_types_path }
+      let(:handle) { ".handle" }
     end
   end
 
