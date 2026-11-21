@@ -55,6 +55,7 @@ module SolidusAdmin
 
     def destroy
       @resources = Spree.user_class.where(id: params[:id])
+      authorize_each! @resources
 
       Spree.user_class.transaction { @resources.destroy_all }
 

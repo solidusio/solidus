@@ -81,4 +81,74 @@ RSpec.describe "SolidusAdmin::StoresController", type: :request do
       end
     end
   end
+
+  context "with store management restricted to one store" do
+    let(:admin_user) { create(:user, spree_roles: [create(:role, name: "store_manager")]) }
+    let!(:managed_store) { create(:store, name: "Managed Store") }
+    let!(:other_store) { create(:store, name: "Other Store") }
+
+    before do
+      managed_store_id = managed_store.id
+      permission_set = stub_const("ManagedStoreManagement", Class.new(Spree::PermissionSets::Base) {
+        define_method(:activate!) { can :manage, Spree::Store, id: managed_store_id }
+      })
+      Spree::Config.roles.assign_permissions "store_manager", [permission_set]
+      allow_any_instance_of(SolidusAdmin::BaseController).to receive(:spree_current_user).and_return(admin_user)
+    end
+
+    after { Spree::Config.roles.roles.delete("store_manager") }
+
+    it "lists only the managed store" do
+      get solidus_admin.stores_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Managed Store")
+      expect(response.body).not_to include("Other Store")
+    end
+
+    it "allows editing and updating the managed store" do
+      get solidus_admin.edit_store_path(managed_store)
+      expect(response).to have_http_status(:ok)
+
+      patch solidus_admin.store_path(managed_store), params: {store: {name: "Renamed Store"}}
+      expect(managed_store.reload.name).to eq("Renamed Store")
+    end
+
+    it "forbids editing another store" do
+      get solidus_admin.edit_store_path(other_store)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "forbids updating another store" do
+      patch solidus_admin.store_path(other_store), params: {store: {name: "Renamed Store"}}
+
+      expect(response).to have_http_status(:forbidden)
+      expect(other_store.reload.name).to eq("Other Store")
+    end
+
+    it "forbids destroying another store" do
+      expect {
+        delete solidus_admin.store_path(other_store)
+      }.not_to change(Spree::Store, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "destroys nothing when any of the given stores is forbidden" do
+      expect {
+        delete solidus_admin.stores_path, params: {id: [managed_store.id, other_store.id]}
+      }.not_to change(Spree::Store, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "forbids creating a store" do
+      expect {
+        post solidus_admin.stores_path, params: {store: {name: "New", code: "new", url: "new.example.com", mail_from_address: "new@example.com"}}
+      }.not_to change(Spree::Store, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end
