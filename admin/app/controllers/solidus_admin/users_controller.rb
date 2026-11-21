@@ -15,7 +15,7 @@ module SolidusAdmin
 
     def index
       users = apply_search_to(
-        Spree.user_class.order(created_at: :desc, id: :desc),
+        accessible(Spree.user_class).order(created_at: :desc, id: :desc),
         param: :q
       )
 
@@ -74,6 +74,7 @@ module SolidusAdmin
 
     def destroy
       @users = Spree.user_class.where(id: params[:id])
+      authorize_each! @users
 
       Spree.user_class.transaction { @users.destroy_all }
 
@@ -85,6 +86,7 @@ module SolidusAdmin
 
     def set_user
       @user = Spree.user_class.find(params[:id])
+      authorize! action_name.to_sym, @user
     end
 
     def user_params

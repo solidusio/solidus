@@ -24,6 +24,18 @@ module SolidusAdmin::ControllerHelpers::Authorization
     authorize! action_name.to_sym, subject
   end
 
+  # Rules defined with a block can't be turned into a query, so the scope is
+  # left as it is for them, like in the legacy backend.
+  def accessible(scope)
+    return scope if current_ability.has_block?(:index, scope.all.klass)
+
+    scope.accessible_by(current_ability, :index)
+  end
+
+  def authorize_each!(records)
+    records.each { authorize! action_name.to_sym, _1 }
+  end
+
   def authorization_subject
     "Spree::#{controller_name.classify}".constantize
   rescue NameError

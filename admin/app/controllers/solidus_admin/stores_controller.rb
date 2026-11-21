@@ -6,7 +6,7 @@ module SolidusAdmin
 
     def index
       stores = apply_search_to(
-        Spree::Store.order(id: :desc),
+        accessible(Spree::Store).order(id: :desc),
         param: :q
       )
 
@@ -19,6 +19,7 @@ module SolidusAdmin
 
     def destroy
       @resource = resource_class.where(id: params[:id])
+      authorize_each! @resource
 
       failed = @resource.destroy_all.reject(&:destroyed?)
       if failed.none?
