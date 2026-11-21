@@ -65,18 +65,18 @@ module Spree
 
       def orders
         params[:q] ||= {}
-        @search = Spree::Order.reverse_chronological.ransack(params[:q].merge(user_id_eq: @user.id))
+        @search = Spree::Order.where(user_id: @user.id).reverse_chronological.ransack(params[:q])
         @orders = @search.result.page(params[:page]).per(Spree::Config[:admin_products_per_page])
       end
 
       def items
         params[:q] ||= {}
 
-        @search = Spree::Order.includes(
+        @search = Spree::Order.where(user_id: @user.id).includes(
           line_items: {
             variant: [:product, { option_values: :option_type }]
           }
-).ransack(params[:q].merge(user_id_eq: @user.id))
+).ransack(params[:q])
 
         @orders = @search.result.page(params[:page]).per(Spree::Config[:admin_products_per_page])
       end

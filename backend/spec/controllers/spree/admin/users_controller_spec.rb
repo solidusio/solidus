@@ -554,6 +554,14 @@ describe Spree::Admin::UsersController, type: :controller do
       expect(assigns[:orders].first).to eq order
     end
 
+    it "does not assign other orders when the search combines conditions with OR" do
+      create(:order)
+
+      get :orders, params: { id: user.id, q: { m: "or", id_gt: 0 } }
+
+      expect(assigns[:orders]).to eq [order]
+    end
+
     it "assigns a ransack search for Spree::Order" do
       get :orders, params: { id: user.id }
       expect(assigns[:search]).to be_a Ransack::Search
@@ -573,6 +581,14 @@ describe Spree::Admin::UsersController, type: :controller do
       get :items, params: { id: user.id }
       expect(assigns[:orders].count).to eq 1
       expect(assigns[:orders].first).to eq order
+    end
+
+    it "does not assign other orders when the search combines conditions with OR" do
+      create(:order)
+
+      get :items, params: { id: user.id, q: { m: "or", id_gt: 0 } }
+
+      expect(assigns[:orders]).to eq [order]
     end
 
     it "assigns a ransack search for Spree::Order" do
