@@ -25,6 +25,7 @@ class SolidusAdmin::CustomersController < SolidusAdmin::BaseController
 
   def load_order
     @order = Spree::Order.find_by!(number: params[:order_id])
+    authorize! action_name.to_sym, @order
   end
 
   def authorization_subject

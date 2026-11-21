@@ -13,7 +13,7 @@ module SolidusAdmin
 
     def index
       products = apply_search_to(
-        Spree::Product.includes(
+        accessible(Spree::Product).includes(
           :variant_images,
           master: :prices,
           variants: :prices,
@@ -36,6 +36,7 @@ module SolidusAdmin
 
     def show
       @product = Spree::Product.with_discarded.friendly.find(params[:id])
+      authorize! :show, @product
 
       respond_to do |format|
         format.html { render component("products/show").new(product: @product) }
@@ -44,6 +45,7 @@ module SolidusAdmin
 
     def update
       @product = Spree::Product.friendly.find(params[:id])
+      authorize! :update, @product
 
       if @product.update(product_params)
         flash[:success] = t(".success")
@@ -59,6 +61,7 @@ module SolidusAdmin
 
     def destroy
       @products = Spree::Product.where(id: params[:id])
+      authorize_each! @products
 
       Spree::Product.transaction do
         @products.discard_all
@@ -70,6 +73,7 @@ module SolidusAdmin
 
     def discontinue
       @products = Spree::Product.where(id: params[:id])
+      authorize_each! @products
 
       Spree::Product.transaction do
         @products
@@ -82,6 +86,7 @@ module SolidusAdmin
 
     def activate
       @products = Spree::Product.where(id: params[:id])
+      authorize_each! @products
 
       Spree::Product.transaction do
         @products
