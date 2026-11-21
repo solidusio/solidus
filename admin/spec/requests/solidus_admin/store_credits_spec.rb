@@ -340,4 +340,77 @@ RSpec.describe SolidusAdmin::StoreCreditsController, type: :request do
       end
     end
   end
+
+  describe "store credits of another user" do
+    let(:other_user) { create(:user) }
+
+    it "does not find a store credit through a user it does not belong to" do
+      expect {
+        put solidus_admin.update_amount_user_store_credit_path(other_user, store_credit), params: {store_credit: valid_params}
+      }.to raise_error(ActiveRecord::RecordNotFound)
+
+      expect(store_credit.reload.amount).to eq(150)
+    end
+  end
+
+  context "with store credit management restricted to one user" do
+    let(:admin_user) { create(:user, spree_roles: [create(:role, name: "credit_manager")]) }
+    let(:other_user) { create(:user) }
+    let!(:other_store_credit) { create(:store_credit, user: other_user) }
+
+    before do
+      managed_user_id = user.id
+      permission_set = stub_const("ManagedUserStoreCredits", Class.new(Spree::PermissionSets::Base) {
+        define_method(:activate!) { can :manage, Spree::StoreCredit, user_id: managed_user_id }
+      })
+      Spree::Config.roles.assign_permissions "credit_manager", [permission_set]
+    end
+
+    after { Spree::Config.roles.roles.delete("credit_manager") }
+
+    it "allows managing the store credits of the managed user" do
+      get solidus_admin.user_store_credits_path(user)
+      expect(response).to have_http_status(:ok)
+
+      put solidus_admin.update_amount_user_store_credit_path(user, store_credit), params: {store_credit: valid_params}
+      expect(store_credit.reload.amount).to eq(100)
+
+      expect {
+        post solidus_admin.user_store_credits_path(user), params: valid_create_params
+      }.to change(user.store_credits, :count).by(1)
+    end
+
+    it "does not list the store credits of another user" do
+      get solidus_admin.user_store_credits_path(other_user)
+
+      expect(response.body).not_to include(solidus_admin.user_store_credit_path(other_user, other_store_credit))
+    end
+
+    it "forbids showing a store credit of another user" do
+      get solidus_admin.user_store_credit_path(other_user, other_store_credit)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "forbids changing a store credit of another user" do
+      put solidus_admin.update_amount_user_store_credit_path(other_user, other_store_credit), params: {store_credit: valid_params}
+      expect(response).to have_http_status(:forbidden)
+
+      put solidus_admin.update_memo_user_store_credit_path(other_user, other_store_credit), params: {store_credit: valid_memo_params}
+      expect(response).to have_http_status(:forbidden)
+
+      put solidus_admin.invalidate_user_store_credit_path(other_user, other_store_credit), params: {store_credit: valid_params}
+      expect(response).to have_http_status(:forbidden)
+
+      expect(other_store_credit.reload).to have_attributes(amount: 150, memo: nil, invalidated_at: nil)
+    end
+
+    it "forbids creating a store credit for another user" do
+      expect {
+        post solidus_admin.user_store_credits_path(other_user), params: valid_create_params
+      }.not_to change(Spree::StoreCredit, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end
