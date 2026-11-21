@@ -23,7 +23,7 @@ module SolidusAdmin
     def update_addresses
       set_address_from_params
 
-      if @address.valid? && @resource.update(permitted_resource_params)
+      if @address.valid? && @resource.update(address_params)
         flash[:notice] = t(".#{@type}.success")
 
         respond_to do |format|
@@ -79,6 +79,13 @@ module SolidusAdmin
       )
     end
 
+    def address_params
+      params.require(:user).permit(
+        bill_address_attributes: permitted_address_attributes,
+        ship_address_attributes: permitted_address_attributes
+      )
+    end
+
     def resource_class = Spree.user_class
 
     def resource_collection = Spree.user_class.all
@@ -93,14 +100,14 @@ module SolidusAdmin
     #   Since the update is being performed via the @resource, and not directly on
     #   the address, we sadly don't seem to get these errors automatically.
     def set_address_from_params
-      if permitted_resource_params.key?(:bill_address_attributes)
+      if address_params.key?(:bill_address_attributes)
         @address = Spree::Address.new(
-          permitted_resource_params[:bill_address_attributes]
+          address_params[:bill_address_attributes]
         )
         @type = "bill"
-      elsif permitted_resource_params.key?(:ship_address_attributes)
+      elsif address_params.key?(:ship_address_attributes)
         @address = Spree::Address.new(
-          permitted_resource_params[:ship_address_attributes]
+          address_params[:ship_address_attributes]
         )
         @type = "ship"
       end
