@@ -899,6 +899,16 @@ module Spree::Api
     context "as an admin" do
       sign_in_as_admin!
 
+      it "can change the tracking of a shipment of a completed order" do
+        order = create(:shipped_order)
+        shipment = order.shipments.first
+
+        put spree.api_order_path(order), params: {order: {shipments_attributes: {"0" => {id: shipment.id, tracking: "TRACKING-123"}}}}
+
+        expect(response.status).to eq(200)
+        expect(shipment.reload.tracking).to eq("TRACKING-123")
+      end
+
       context "with no orders" do
         before { Spree::Order.delete_all }
         it "still returns a root :orders key" do
