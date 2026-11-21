@@ -135,4 +135,39 @@ RSpec.describe "SolidusAdmin::UsersController", type: :request do
       expect(response.body).not_to include("another@example.com")
     end
   end
+
+  context "as a user manager" do
+    let(:admin_user) { create(:user, spree_roles: [create(:role, name: "user_manager")]) }
+    let(:staff_user) { create(:user_with_addresses, email: "staff@example.com", spree_roles: [create(:role, name: "staff")]) }
+
+    before do
+      Spree::Config.roles.assign_permissions "user_manager", ["Spree::PermissionSets::UserManagement"]
+    end
+
+    after { Spree::Config.roles.roles.delete("user_manager") }
+
+    describe "PUT /update_addresses" do
+      before do
+        stub_const("UpdateUserAddresses", Class.new(Spree::PermissionSets::Base) {
+          def activate!
+            can :update_addresses, Spree.user_class
+          end
+        })
+        Spree::Config.roles.assign_permissions "user_manager", [UpdateUserAddresses]
+      end
+
+      it "updates the address but not the password or email" do
+        staff_user
+        expect_any_instance_of(Spree.user_class).not_to receive(:password=)
+
+        put solidus_admin.update_addresses_user_path(staff_user), params: {
+          user: valid_address_params[:user].merge(email: "changed@example.com", password: "new-password", password_confirmation: "new-password")
+        }
+
+        expect(response).to have_http_status(:ok)
+        expect(staff_user.reload.bill_address.address1).to eq(address.address1)
+        expect(staff_user.email).to eq("staff@example.com")
+      end
+    end
+  end
 end
