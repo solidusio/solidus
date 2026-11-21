@@ -141,6 +141,28 @@ module Spree::Api
         end
       end
 
+      it "cannot change the stock location or tracking of a shipment in the delivery step" do
+        order.update_column(:state, "delivery")
+        shipment = create(:shipment, order:)
+        shipment.refresh_rates
+        shipping_rate = shipment.shipping_rates.where(selected: false).first
+        other_stock_location = create(:stock_location)
+        original_stock_location = shipment.stock_location
+        original_tracking = shipment.tracking
+
+        put spree.api_checkout_path(order.to_param), params: {order_token: order.guest_token, order: {shipments_attributes: {"0" => {
+          id: shipment.id,
+          selected_shipping_rate_id: shipping_rate.id,
+          stock_location_id: other_stock_location.id,
+          tracking: "SET-BY-CUSTOMER"
+        }}}}
+
+        expect(response.status).to eq(200)
+        expect(shipment.reload.selected_shipping_rate).to eq(shipping_rate)
+        expect(shipment.stock_location).to eq(original_stock_location)
+        expect(shipment.tracking).to eq(original_tracking)
+      end
+
       it "can update shipping method and transition from delivery to payment" do
         order.update_column(:state, "delivery")
         shipment = create(:shipment, order:)
