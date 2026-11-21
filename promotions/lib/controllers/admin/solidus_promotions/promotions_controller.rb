@@ -12,7 +12,7 @@ module SolidusPromotions
 
     def index
       promotions = apply_search_to(
-        SolidusPromotions::Promotion.order(id: :desc),
+        accessible_promotions.order(id: :desc),
         param: :q
       )
 
@@ -25,6 +25,7 @@ module SolidusPromotions
 
     def destroy
       @promotions = SolidusPromotions::Promotion.where(id: params[:id])
+      @promotions.each { authorize! :destroy, _1 }
 
       SolidusPromotions::Promotion.transaction { @promotions.destroy_all }
 
@@ -33,6 +34,12 @@ module SolidusPromotions
     end
 
     private
+
+    def accessible_promotions
+      return SolidusPromotions::Promotion.all if current_ability.has_block?(:index, SolidusPromotions::Promotion)
+
+      SolidusPromotions::Promotion.accessible_by(current_ability, :index)
+    end
 
     def load_promotion
       @promotion = SolidusPromotions::Promotion.find_by!(number: params[:id])
