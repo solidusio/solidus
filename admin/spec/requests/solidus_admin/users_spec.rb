@@ -67,6 +67,15 @@ RSpec.describe "SolidusAdmin::UsersController", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(order.number)
     end
+
+    it "does not display other orders when the search combines conditions with OR" do
+      other_order = create(:order)
+
+      get solidus_admin.orders_user_path(user), params: {q: {m: "or", id_gt: 0}}
+
+      expect(response.body).to include(order.number)
+      expect(response.body).not_to include(other_order.number)
+    end
   end
 
   describe "GET /items" do
@@ -76,6 +85,15 @@ RSpec.describe "SolidusAdmin::UsersController", type: :request do
       get solidus_admin.items_user_path(user)
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(order.number)
+    end
+
+    it "does not display items of other orders when the search combines conditions with OR" do
+      other_order = create(:order_with_line_items)
+
+      get solidus_admin.items_user_path(user), params: {q: {m: "or", id_gt: 0}}
+
+      expect(response.body).to include(order.number)
+      expect(response.body).not_to include(other_order.number)
     end
   end
 
