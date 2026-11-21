@@ -166,18 +166,24 @@ module Spree
       end
 
       def permitted_order_attributes
+        # We're doing a deep_dup here to avoid modifying the original
+        # permitted attributes, which could have unintended side effects.
+        order_attributes = super.deep_dup
+
         if can?(:admin, Spree::Order)
-          super + admin_order_attributes
+          # order_attributes only has the shipment attributes customers can
+          # set at checkout. Admins can set all of them.
+          shipments_attributes = order_attributes.find do |attribute|
+            attribute.is_a?(Hash) && attribute.key?(:shipments_attributes)
+          end
+          shipments_attributes[:shipments_attributes] |= permitted_attributes.shipment_attributes
+
+          order_attributes + admin_order_attributes
         else
           # We need to remove the `:amount` attribute from payments_attributes
           # for non-admin users. Unfortunately, order_attributes uses the
           # checkout_payment_attributes instead of the payment_attributes, which
           # needs to be able to set the amount.
-          #
-          # We're doing a deep_dup here to avoid modifying the original
-          # permitted attributes, which could have unintended side effects.
-          order_attributes = super.deep_dup
-
           payments_attributes = order_attributes.find do |attribute|
             attribute.is_a?(Hash) && attribute.key?(:payments_attributes)
           end
