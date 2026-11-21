@@ -4,6 +4,7 @@ module Spree
   module Api
     class AddressesController < Spree::Api::BaseController
       before_action :find_order
+      around_action :lock_order, only: :update
 
       def show
         authorize! :show, @order, order_token
@@ -12,6 +13,8 @@ module Spree
       end
 
       def update
+        # The order may have changed between being loaded and being locked.
+        @order.reload
         authorize! :update, @order, order_token
         find_address
 
