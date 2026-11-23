@@ -160,13 +160,17 @@ module Spree
 
         if response.success?
           self.response_code = response.authorization
-          void
+          async_response?(response) ? started_processing! : void!
         else
           gateway_error(response)
         end
       end
 
       private
+
+      def async_response?(response)
+        ActiveModel::Type::Boolean.new.cast(response.params.fetch("asynchronous", false))
+      end
 
       # @raises Spree::Core::GatewayError
       def check_payment_preconditions!
@@ -209,7 +213,7 @@ module Spree
           end
         end
 
-        !ActiveModel::Type::Boolean.new.cast(response.params.fetch("asynchronous", false))
+        !async_response?(response)
       end
 
       def record_response(response)

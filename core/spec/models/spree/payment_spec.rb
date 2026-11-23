@@ -733,6 +733,34 @@ RSpec.describe Spree::Payment, type: :model do
             subject
             expect(payment.response_code).to eq("12345")
           end
+
+          it "should void the payment" do
+            expect { subject }.to change { payment.state }.from("pending").to("void")
+          end
+
+          context "and the void processes asynchronously" do
+            let(:async_response) do
+              ActiveMerchant::Billing::Response.new(true, "", {asynchronous: true}, {
+                authorization: "456"
+              })
+            end
+
+            before do
+              allow(gateway).to receive_messages void: async_response
+            end
+
+            it "should leave the payment in the processing state" do
+              allow(payment).to receive(:void!).and_call_original
+              expect { subject }.to change { payment.state }.from("pending").to("processing")
+              expect(payment).not_to have_received(:void!)
+              expect(payment.reload).to be_processing
+            end
+
+            it "persists the response_code from the gateway" do
+              subject
+              expect(payment.reload.response_code).to eq("456")
+            end
+          end
         end
 
         context "if unsuccessful" do
