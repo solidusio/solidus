@@ -10,7 +10,7 @@ class SolidusAdmin::Calculators::Form::Component < SolidusAdmin::BaseComponent
     field_type = calculator.preference_type(preference_name)
 
     component("ui/preference_fields/#{field_type}").new(
-      type: params.dig(:shipping_method, :calculator_type) || calculator.type,
+      type: calculator.class.name,
       name: "shipping_method[calculator_attributes][preferred_#{preference_name}]",
       preference_name:,
       value: (

@@ -2,6 +2,8 @@
 
 module SolidusAdmin
   class ShippingMethodsController < SolidusAdmin::ResourcesController
+    before_action :validate_calculator_type, only: [:create, :update]
+
     private
 
     def resource_class = Spree::ShippingMethod
@@ -22,19 +24,30 @@ module SolidusAdmin
         stock_location_ids: [],
         zone_ids: [],
         shipping_category_ids: [],
-        calculator_attributes: [
-          :id,
-          :preferred_amount,
-          :preferred_currency,
-          :preferred_flat_percent,
-          :preferred_first_item,
-          :preferred_additional_item,
-          :preferred_max_items,
-          :preferred_minimal_amount,
-          :preferred_normal_amount,
-          :preferred_discount_amount
-        ]
+        calculator_attributes:
       )
+    end
+
+    def calculator_attributes
+      calculators.flat_map do |calculator_class|
+        # Use `calculator_class.permitted_preference_attributes` once solidus_core >= 4.8.1 is required.
+        calculator_class.new.admin_form_preference_names.map { :"preferred_#{_1}" }
+      end
+    end
+
+    def calculators
+      Rails.application.config.spree.calculators.shipping_methods
+    end
+
+    def validate_calculator_type
+      calculator_type = params.dig(:shipping_method, :calculator_type)
+      return if calculator_type.nil? || calculators.map(&:name).include?(calculator_type)
+
+      @resource ||= resource_class.new(permitted_resource_params.except(:calculator_type, :calculator_attributes))
+      @resource.errors.add(:calculator_type, :invalid)
+
+      page_component = @resource.persisted? ? edit_component.new(@resource) : new_component.new(@resource)
+      render_resource_form_with_errors(page_component)
     end
   end
 end

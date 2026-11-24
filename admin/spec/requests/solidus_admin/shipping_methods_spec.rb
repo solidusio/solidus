@@ -17,4 +17,100 @@ RSpec.describe "SolidusAdmin::ShippingMethodsController", type: :request do
     end
     let(:invalid_attributes) { {name: ""} }
   end
+
+  describe "calculators" do
+    let(:admin_user) { create(:admin_user) }
+    let(:shipping_category) { create(:shipping_category) }
+    let(:calculators) { Rails.application.config.spree.calculators.shipping_methods }
+
+    before do
+      allow_any_instance_of(SolidusAdmin::BaseController).to receive(:spree_current_user).and_return(admin_user)
+
+      stub_const("CustomShippingCalculator", Class.new(Spree::ShippingCalculator) {
+        preference :rate_table_id, :integer, default: 1
+      })
+      calculators << "CustomShippingCalculator"
+    end
+
+    after { calculators.delete("CustomShippingCalculator") }
+
+    it "saves the preferences of a registered custom calculator" do
+      post solidus_admin.shipping_methods_path, params: {
+        shipping_method: {
+          name: "Custom",
+          calculator_type: "CustomShippingCalculator",
+          shipping_category_ids: [shipping_category.id],
+          calculator_attributes: {preferred_rate_table_id: "42"}
+        }
+      }
+
+      expect(Spree::ShippingMethod.find_by(name: "Custom").calculator.preferred_rate_table_id).to eq(42)
+    end
+
+    it "rejects a calculator type that is not registered and keeps the submitted input" do
+      expect {
+        post solidus_admin.shipping_methods_path, params: {
+          shipping_method: {
+            name: "Unregistered",
+            code: "unregistered",
+            calculator_type: "Spree::Calculator::Returns::DefaultRefundAmount",
+            shipping_category_ids: [shipping_category.id]
+          }
+        }
+      }.not_to change(Spree::ShippingMethod, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include('value="Unregistered"', 'value="unregistered"')
+    end
+
+    it "rejects a calculator type that is not a class" do
+      expect {
+        post solidus_admin.shipping_methods_path, params: {
+          shipping_method: {
+            name: "Not a class",
+            calculator_type: "NotAClass",
+            shipping_category_ids: [shipping_category.id]
+          }
+        }
+      }.not_to change(Spree::ShippingMethod, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "switches a shipping method to another registered calculator" do
+      shipping_method = create(:shipping_method)
+
+      patch solidus_admin.shipping_method_path(shipping_method), params: {
+        shipping_method: {
+          calculator_type: "Spree::Calculator::Shipping::FlexiRate",
+          calculator_attributes: {preferred_first_item: "5", preferred_additional_item: "2"}
+        }
+      }
+
+      calculator = shipping_method.reload.calculator
+      expect(calculator).to be_a(Spree::Calculator::Shipping::FlexiRate)
+      expect(calculator.preferred_first_item).to eq(5)
+      expect(calculator.preferred_additional_item).to eq(2)
+    end
+
+    it "saves nothing when rejecting a calculator type on update" do
+      shipping_method = create(:shipping_method, name: "Ground")
+      other_category = create(:shipping_category)
+
+      patch solidus_admin.shipping_method_path(shipping_method), params: {
+        shipping_method: {
+          name: "Renamed",
+          calculator_type: "Spree::Order",
+          shipping_category_ids: [other_category.id]
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+
+      shipping_method.reload
+      expect(shipping_method.calculator).to be_a(Spree::Calculator::Shipping::FlatRate)
+      expect(shipping_method.name).to eq("Ground")
+      expect(shipping_method.shipping_categories).not_to include(other_category)
+    end
+  end
 end
