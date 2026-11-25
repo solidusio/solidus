@@ -69,14 +69,30 @@ module SolidusAdmin
     def authorization_subject = Spree.user_class
 
     def permitted_resource_params
-      params.require(:user).permit(
-        :email,
-        :user_id,
-        *permitted_user_attributes,
-        bill_address_attributes: permitted_address_attributes,
-        ship_address_attributes: permitted_address_attributes,
-        spree_role_ids: []
-      )
+      attributes = permitted_user_attributes
+
+      if action_name == "create" || can?(:update_email, @resource)
+        attributes |= [:email]
+      end
+
+      unless action_name == "create" || can?(:update_password, @resource)
+        attributes -= [:password, :password_confirmation]
+      end
+
+      params.require(:user).permit(*attributes, spree_role_ids: []).tap do |user_params|
+        if user_params.key?(:spree_role_ids)
+          user_params[:spree_role_ids] = assignable_role_ids(user_params[:spree_role_ids])
+        end
+      end
+    end
+
+    # Only roles the current user can manage are added or removed. The other
+    # roles of the user are kept.
+    def assignable_role_ids(requested_ids)
+      manageable_ids = Spree::Role.accessible_by(current_ability, :manage).ids
+      kept_ids = @resource ? @resource.spree_role_ids - manageable_ids : []
+
+      kept_ids + (requested_ids.compact_blank.map(&:to_i) & manageable_ids)
     end
 
     def address_params
