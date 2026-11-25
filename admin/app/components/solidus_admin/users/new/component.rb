@@ -4,6 +4,6 @@ class SolidusAdmin::Users::New::Component < SolidusAdmin::Resources::New::Compon
   private
 
   def role_options
-    Spree::Role.all.map { {label: _1.name, id: _1.id} }
+    @role_options ||= Spree::Role.accessible_by(helpers.current_ability, :manage).map { {label: _1.name, id: _1.id} }
   end
 end

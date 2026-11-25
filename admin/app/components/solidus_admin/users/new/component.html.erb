@@ -11,7 +11,9 @@
             <%= f.select(:timezone, ActiveSupport::TimeZone.all.map { [_1.to_s, _1.name] }, include_blank: t("spree.none")) %>
           </div>
         <% end %>
-        <%= f.checkbox_row(:spree_role_ids, options: role_options, row_title: t(".roles"), layout: :subsection) %>
+        <% if role_options.any? %>
+          <%= f.checkbox_row(:spree_role_ids, options: role_options, row_title: t(".roles"), layout: :subsection) %>
+        <% end %>
       </div>
 
       <% modal.with_actions do %>

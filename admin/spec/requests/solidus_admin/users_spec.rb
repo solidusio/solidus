@@ -183,6 +183,22 @@ RSpec.describe "SolidusAdmin::UsersController", type: :request do
       end
     end
 
+    describe "GET /edit" do
+      it "hides the email, password and role fields for a user with roles" do
+        get solidus_admin.edit_user_path(staff_user)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include("user[email]", "user[password]", "user[spree_role_ids]")
+      end
+
+      it "shows the email and password fields for a user without roles" do
+        get solidus_admin.edit_user_path(user)
+
+        expect(response.body).to include("user[email]", "user[password]")
+        expect(response.body).not_to include("user[spree_role_ids]")
+      end
+    end
+
     describe "PATCH /update" do
       it "does not change the email, password or roles of a user with roles" do
         admin_role = create(:role, name: "admin")
@@ -233,6 +249,13 @@ RSpec.describe "SolidusAdmin::UsersController", type: :request do
           end
         })
         Spree::Config.roles.assign_permissions "user_manager", [ManageSupportRole]
+      end
+
+      it "offers only that role on the edit form" do
+        get solidus_admin.edit_user_path(staff_user)
+
+        expect(response.body).to include("support")
+        expect(response.body).not_to include(%(value="#{admin_role.id}"))
       end
 
       it "adds and removes only that role when updating" do
