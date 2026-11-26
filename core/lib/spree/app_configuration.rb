@@ -305,6 +305,19 @@ module Spree
     #   @return [Integer] Maximum length that value can have in customer and admin metadata column (default: +256+)
     preference :meta_data_max_value_length, :integer, default: 256
 
+    # @!attribute [rw] order_payment_ready_checks
+    #   @return [Array<Symbol>] List of checks to perform before an order is considered ready for payment.
+    #     Each symbol represents a method that will be called on the order to validate its readiness for payment. Procs can also be used to define custom checks.
+    #     (default: +[:validate_line_item_availability, :ensure_promotions_eligible, :ensure_line_item_variants_are_not_deleted, :ensure_inventory_units, :balance_checkout_payment_amount, :ensure_payments_match_order_total]+)
+    preference :order_payment_ready_checks, :array, default: [
+      :validate_line_item_availability,
+      :ensure_promotions_eligible,
+      :ensure_line_item_variants_are_not_deleted,
+      :ensure_inventory_units,
+      :balance_checkout_payment_amount,
+      :ensure_payments_match_order_total
+    ]
+
     # @!attribute [rw] properties_per_page
     #   @return [Integer] Properties to show per-page in the admin (default: +15+)
     preference :properties_per_page, :integer, default: 15

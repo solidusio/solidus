@@ -92,14 +92,9 @@ module Spree
               # Sequence of before_transition to: :complete
               # calls matter so that we do not process payments
               # until validations have passed
-              before_transition to: :complete, do: :validate_line_item_availability
-              before_transition to: :complete, do: :ensure_promotions_eligible
-              before_transition to: :complete, do: :ensure_line_item_variants_are_not_deleted
-              before_transition to: :complete, do: :ensure_inventory_units
+              before_transition to: :complete, do: :order_ready_for_complete
               around_transition to: :complete, do: :claim_promotion_usage
               if states[:payment]
-                before_transition to: :complete, do: :balance_checkout_payment_amount
-                before_transition to: :complete, do: :ensure_payments_match_order_total
                 before_transition to: :complete, do: :process_payments_before_complete
               end
 
