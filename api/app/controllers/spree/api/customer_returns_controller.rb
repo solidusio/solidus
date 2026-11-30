@@ -10,7 +10,7 @@ module Spree
       rescue_from Spree::Order::InsufficientStock, with: :insufficient_stock_error
 
       def create
-        authorize! :create, CustomerReturn
+        authorize! :create, @customer_return
 
         if @customer_return.save
           respond_with(@customer_return, status: 201, default_template: :show)
@@ -73,12 +73,14 @@ module Spree
 
         @customer_return.return_items = return_items_params.map do |item_params|
           return_item = if item_params[:id]
-                          Spree::ReturnItem.find(item_params[:id])
+                          @order.return_items.find(item_params[:id])
                         else
                           Spree::ReturnItem.new
                         end
 
+          authorize! :update, return_item.customer_return if return_item.customer_return
           return_item.assign_attributes(item_params)
+          @order.inventory_units.find(return_item.inventory_unit_id) if return_item.inventory_unit_id
 
           return_item
         end
