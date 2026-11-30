@@ -129,7 +129,7 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     ]
   end
 
-  def render_table
+  def render_table(**options)
     render component("ui/table").new(
       id: stimulus_id,
       data: {
@@ -145,7 +145,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
         per_page: @page&.limit_value
       },
       search: search_options,
-      sortable: render_sortable(sortable_options)
+      sortable: render_sortable(sortable_options),
+      **options
     )
   end
 
