@@ -42,6 +42,7 @@ module Spree
     validate :eligible_exchange_variant
     validate :belongs_to_same_customer_order
     validate :belongs_to_return_authorization_order, if: -> { inventory_unit_id_changed? || return_authorization_id_changed? }
+    validate :inventory_unit_stays_on_same_order, on: :update, if: :inventory_unit_id_changed?
     validate :validate_acceptance_status_for_reimbursement
     validate :validate_no_other_completed_return_items
 
@@ -231,6 +232,15 @@ module Spree
       return unless return_authorization && inventory_unit
 
       if return_authorization.order_id != inventory_unit.order_id
+        errors.add(:base, I18n.t("spree.return_items_cannot_be_associated_with_multiple_orders"))
+      end
+    end
+
+    def inventory_unit_stays_on_same_order
+      previous_inventory_unit = Spree::InventoryUnit.find_by(id: inventory_unit_id_was)
+      return unless previous_inventory_unit && inventory_unit
+
+      if previous_inventory_unit.order_id != inventory_unit.order_id
         errors.add(:base, I18n.t("spree.return_items_cannot_be_associated_with_multiple_orders"))
       end
     end
