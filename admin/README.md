@@ -63,6 +63,15 @@ SolidusAdmin::Config.force_legacy_admin_proc = ->(req) {
 
 - Solidus Amidn delegates authentication to `solidus_backend` and relies on `solidus_core` for authorization.
 
+## Filtering orders by payment state
+
+The orders list has two payment filters. **Order Payment State** filters the
+order's balance status, such as Balance Due or Paid. **Payment State** finds
+orders with any payment in the selected state, such as Processing or Pending.
+Use both filters together to narrow the results. Orders with a processing
+payment show a Processing badge instead of their balance status, helping
+identify payments awaiting confirmation from a gateway.
+
 ## Development
 
 - [Customizing tailwind](docs/tailwindcss.md)

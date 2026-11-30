@@ -54,7 +54,17 @@ RSpec.describe Spree::Order, type: :model do
   describe ".ransackable_associations" do
     subject { described_class.ransackable_associations }
 
-    it { is_expected.to contain_exactly("user", "line_items", "shipments", "bill_address", "ship_address") }
+    it { is_expected.to contain_exactly("user", "line_items", "shipments", "bill_address", "ship_address", "payments") }
+  end
+
+  describe ".ransack" do
+    it "finds orders by the state of their payments" do
+      create(:payment, order: order, amount: 5, state: "processing")
+      create(:payment, amount: 5, state: "pending")
+      create(:order)
+
+      expect(described_class.ransack(payments_state_eq: "processing").result).to contain_exactly(order)
+    end
   end
 
   describe ".line_item_comparison_hooks=" do

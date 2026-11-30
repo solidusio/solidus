@@ -10,6 +10,79 @@ RSpec.describe "SolidusAdmin::OrdersController", type: :request do
     allow_any_instance_of(SolidusAdmin::BaseController).to receive(:spree_current_user).and_return(admin_user)
   end
 
+  describe "GET #index" do
+    let!(:processing_order) { create(:completed_order_with_totals) }
+    let!(:pending_order) { create(:completed_order_with_pending_payment) }
+    let!(:unpaid_order) { create(:completed_order_with_totals) }
+
+    before do
+      unpaid_order.recalculate
+      create(:payment, order: processing_order, amount: 5, state: "processing")
+      create(:payment, order: processing_order, amount: 5, state: "processing")
+      create(:payment, order: processing_order, amount: 5, state: "pending")
+    end
+
+    def listed_orders_text
+      Nokogiri::HTML(response.body).css("tbody tr").map(&:text).join(" ")
+    end
+
+    it "finds orders with any processing payment exactly once" do
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing"}}
+
+      expect(response).to have_http_status(:ok)
+      expect(listed_orders_text.scan(processing_order.number).size).to eq(1)
+      expect(listed_orders_text).not_to include(pending_order.number, unpaid_order.number)
+    end
+
+    it "combines payment states with OR within the payment filter" do
+      get solidus_admin.orders_path, params: {q: {g: {"0" => {
+        m: "or", c: {
+          "0" => {a: ["payments_state"], p: "eq", v: ["processing"]},
+          "1" => {a: ["payments_state"], p: "eq", v: ["pending"]}
+        }
+      }}}}
+
+      expect(listed_orders_text.scan(processing_order.number).size).to eq(1)
+      expect(listed_orders_text).to include(pending_order.number)
+      expect(listed_orders_text).not_to include(unpaid_order.number)
+    end
+
+    it "combines the payment filter with the order's balance state" do
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing", payment_state_eq: "balance_due"}}
+      expect(listed_orders_text).to include(processing_order.number)
+
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing", payment_state_eq: "paid"}}
+      expect(listed_orders_text).not_to include(processing_order.number)
+    end
+
+    it "keeps orders without payments in the balance due filter" do
+      get solidus_admin.orders_path, params: {q: {payment_state_eq: "balance_due"}}
+
+      expect(listed_orders_text).to include(processing_order.number, pending_order.number, unpaid_order.number)
+    end
+
+    it "shows processing payments even when filtering for a different payment on the order" do
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "pending"}}
+
+      row = Nokogiri::HTML(response.body).css("tbody tr").find { |tr| tr.text.include?(processing_order.number) }
+      expect(row.text).to include("Processing")
+      expect(row.text).not_to include("Balance due")
+    end
+
+    it "loads payments for the list in one query" do
+      expect { get solidus_admin.orders_path }
+        .to make_database_queries(matching: /SELECT .*FROM .spree_payments./im, count: 1)
+    end
+
+    it "stops matching once all processing payments have completed" do
+      processing_order.payments.processing.each(&:complete!)
+
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing"}}
+
+      expect(listed_orders_text).not_to include(processing_order.number, pending_order.number, unpaid_order.number)
+    end
+  end
+
   describe "GET #show" do
     let(:order) { create(:completed_order_with_totals, line_items_count: 3) }
 
