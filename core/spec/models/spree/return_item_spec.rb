@@ -539,7 +539,25 @@ RSpec.describe Spree::ReturnItem, type: :model do
     end
   end
 
-  describe 'validity for reimbursements' do
+  describe "changing the inventory unit" do
+    let(:order) { create(:shipped_order, line_items_count: 2) }
+    let(:return_item) { create(:return_item, inventory_unit: order.inventory_units.first, return_authorization: nil) }
+
+    it "allows an inventory unit on the same order" do
+      return_item.inventory_unit = order.inventory_units.last
+
+      expect(return_item).to be_valid
+    end
+
+    it "does not allow an inventory unit on a different order" do
+      return_item.inventory_unit = create(:shipped_order).inventory_units.first
+
+      expect(return_item).not_to be_valid
+      expect(return_item.errors[:base]).to include(I18n.t("spree.return_items_cannot_be_associated_with_multiple_orders"))
+    end
+  end
+
+  describe "validity for reimbursements" do
     let(:return_item) { create(:return_item, acceptance_status:) }
     let(:acceptance_status) { 'pending' }
 
