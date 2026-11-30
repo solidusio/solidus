@@ -58,7 +58,7 @@ class SolidusAdmin::Users::Orders::Component < SolidusAdmin::BaseComponent
           "canceled" => :blue,
           "cart" => :graphite_light
         }[order.state] || :yellow
-        component("ui/badge").new(name: I18n.t("spree.order_state.#{order.state}"), color: color)
+        component("ui/badge").new(name: order.state.humanize, color: color)
       end
     }
   end
@@ -85,7 +85,7 @@ class SolidusAdmin::Users::Orders::Component < SolidusAdmin::BaseComponent
     {
       header: :payment,
       data: ->(order) do
-        component("ui/badge").new(name: I18n.t("spree.payment_states.#{order.payment_state}"), color: order.paid? ? :green : :yellow) if order.payment_state?
+        component("ui/badge").new(name: order.payment_state.humanize, color: order.paid? ? :green : :yellow) if order.payment_state?
       end
     }
   end
@@ -94,7 +94,7 @@ class SolidusAdmin::Users::Orders::Component < SolidusAdmin::BaseComponent
     {
       header: :shipment,
       data: ->(order) do
-        component("ui/badge").new(name: I18n.t("spree.shipment_states.#{order.shipment_state}"), color: order.shipped? ? :green : :yellow) if order.shipment_state?
+        component("ui/badge").new(name: order.shipment_state.humanize, color: order.shipped? ? :green : :yellow) if order.shipment_state?
       end
     }
   end
