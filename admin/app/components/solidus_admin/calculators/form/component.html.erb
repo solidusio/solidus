@@ -1,8 +1,12 @@
-<div
-  id="calculator_fields"
-  data-controller="calculators--form"
->
-  <div>
+<% if unregistered_calculator? %>
+  <%= render component("ui/alert").new(
+    title: t(".unregistered_calculator.title"),
+    message: t(".unregistered_calculator.message", calculator: @form.object.calculator_type),
+    dismissable: false,
+    scheme: :danger
+  ) %>
+<% else %>
+  <%= tag.div(**stimulus_controller) do %>
     <div class="mb-3">
       <%= render component("ui/forms/field").select(
         @form.object_name,
@@ -11,27 +15,20 @@
         object: @form.object,
         value: @form.object.calculator_type,
         label: t('spree.calculator'),
-        data: {
-          "calculators--form-target": "select",
-          action: "change->calculators--form#toggle"
-        }
+        **stimulus_target("select"),
+        **stimulus_action("toggle", on: "change")
       ) %>
     </div>
 
     <% @calculators.each do |calculator_class| %>
       <% calculator = @form.object.calculator.class == calculator_class ? @form.object.calculator : calculator_class.new %>
-      <div
-        data-calculators--form-target="preferences"
-        data-calculator-type="<%= calculator_class %>"
-      >
-        <%= @form.fields_for :calculator, calculator do %>
-          <% calculator.admin_form_preference_names.each do |name| %>
-            <div class="mb-3">
-              <%= render field_for(name, calculator) %>
-            </div>
-          <% end %>
+      <%= tag.div(**stimulus_target("preferences"), data: { calculator_type: calculator_class.name }) do %>
+        <% calculator.admin_form_preference_names.each do |name| %>
+          <div class="mb-3">
+            <%= render field_for(name, calculator) %>
+          </div>
         <% end %>
-      </div>
+      <% end %>
     <% end %>
-  </div>
-</div>
+  <% end %>
+<% end %>

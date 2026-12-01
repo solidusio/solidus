@@ -6,6 +6,11 @@ class SolidusAdmin::Calculators::Form::Component < SolidusAdmin::BaseComponent
     @calculators = calculators
   end
 
+  def unregistered_calculator?
+    calculator = @form.object.calculator
+    calculator.present? && @calculators.none? { calculator.instance_of?(_1) }
+  end
+
   def field_for(preference_name, calculator)
     field_type = calculator.preference_type(preference_name)
     field_args = {
