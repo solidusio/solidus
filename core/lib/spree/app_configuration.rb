@@ -86,6 +86,11 @@ module Spree
     #     by admins, for example a partial payment entered in the backend before
     #     the order is completed.
     #
+    #     Payments whose payment method doesn't allow amount changes (see
+    #     {Spree::PaymentMethod#allows_amount_changes?}) are never changed.
+    #     Instead, if the payment doesn't cover the remaining balance, it is
+    #     invalidated and the order is not completed.
+    #
     #     If you disable this, also enable
     #     +require_payments_to_match_order_total+ so that orders whose total
     #     changed after payment can't be completed underpaid.

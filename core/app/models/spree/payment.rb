@@ -162,6 +162,12 @@ module Spree
       update!(amount: new_amount)
     end
 
+    # @return [Boolean] true when this payment's amount is less than what is
+    #   left to pay on the order after store credit and other valid payments
+    def insufficient?
+      amount < balanced_amount
+    end
+
     private
 
     def source_actions
