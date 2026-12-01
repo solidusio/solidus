@@ -115,7 +115,16 @@ RSpec.describe Spree::PaymentMethod, type: :model do
     end
   end
 
-  describe '#auto_capture?' do
+  describe "#allows_amount_changes?" do
+    it "is false unless the payment method opts in" do
+      expect(described_class.new.allows_amount_changes?).to be false
+      expect(Spree::PaymentMethod::StoreCredit.new.allows_amount_changes?).to be false
+      expect(Spree::PaymentMethod::CreditCard.new.allows_amount_changes?).to be true
+      expect(Spree::PaymentMethod::Check.new.allows_amount_changes?).to be true
+    end
+  end
+
+  describe "#auto_capture?" do
     let(:gateway) do
       gateway_class = Class.new(Spree::PaymentMethod::CreditCard) do
         def gateway_class
