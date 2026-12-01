@@ -103,4 +103,21 @@ describe "Shipping Methods", type: :feature do
       expect(shipping_method.calculator.preferred_amount).to eq(7)
     end
   end
+
+  context "when editing a shipping method with a discarded tax category" do
+    let(:tax_category) { create(:tax_category, name: "Old Shipping Tax") }
+    let!(:shipping_method) { create(:shipping_method, name: "Ground", tax_category:) }
+
+    before { tax_category.discard }
+
+    it "keeps the tax category when the shipping method is saved", :js do
+      visit solidus_admin.edit_shipping_method_path(shipping_method)
+
+      fill_in "Name", with: "Ground Renamed"
+      click_on "Save"
+
+      expect(page).to have_content("Shipping method was successfully updated.")
+      expect(shipping_method.reload.tax_category_id).to eq(tax_category.id)
+    end
+  end
 end

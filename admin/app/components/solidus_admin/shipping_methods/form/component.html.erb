@@ -34,7 +34,7 @@
           <%= render component("ui/forms/field").select(
             f.object_name,
             :tax_category_id,
-            Spree::TaxCategory.pluck(:name, :id),
+            tax_category_options,
             object: @shipping_method,
             value: @shipping_method.tax_category_id,
             include_blank: true,
