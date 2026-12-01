@@ -34,6 +34,8 @@
           <%= render component("products/form/media").new(form: f) %>
         <% end %>
 
+        <%= render component("products/form/variants").new(product: @product) %>
+
         <%= render component("products/form/pricing").new(form: f) %>
 
         <%= render component("ui/panel").new(title: t(".stock")) do |panel| %>

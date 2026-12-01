@@ -45,6 +45,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     []
   end
 
+  def embedded? = false
+
   def columns
     []
   end
@@ -109,9 +111,10 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     ]
   end
 
-  def render_table
+  def render_table(**options)
     render component("ui/table").new(
       id: stimulus_id,
+      embedded: embedded?,
       data: {
         class: model_class,
         rows:,
