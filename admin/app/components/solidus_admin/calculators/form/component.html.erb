@@ -24,18 +24,10 @@
         data-calculators--form-target="preferences"
         data-calculator-type="<%= calculator_class %>"
       >
-        <%= @form.fields_for :calculator, calculator do |calculator_form| %>
+        <%= @form.fields_for :calculator, calculator do %>
           <% calculator.admin_form_preference_names.each do |name| %>
             <div class="mb-3">
-              <%=
-                current_value = params.dig(
-                    :shipping_method,
-                    :calculator_attributes,
-                    "preferred_#{name}".to_sym
-                  ).presence || calculator_form.object.preferences[name]
-
-                render field_for(name, current_value, calculator)
-              %>
+              <%= render field_for(name, calculator) %>
             </div>
           <% end %>
         <% end %>

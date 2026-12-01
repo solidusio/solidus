@@ -112,5 +112,33 @@ RSpec.describe "SolidusAdmin::ShippingMethodsController", type: :request do
       expect(shipping_method.name).to eq("Ground")
       expect(shipping_method.shipping_categories).not_to include(other_category)
     end
+
+    context "with an encrypted preference" do
+      before do
+        stub_const("EncryptedShippingCalculator", Class.new(Spree::ShippingCalculator) {
+          preference :api_key, :encrypted_string, encryption_key: "a" * 32
+        })
+        calculators << "EncryptedShippingCalculator"
+      end
+
+      after { calculators.delete("EncryptedShippingCalculator") }
+
+      it "shows the decrypted value and keeps it on save" do
+        shipping_method = create(:shipping_method, calculator: EncryptedShippingCalculator.new(preferred_api_key: "secret"))
+
+        get solidus_admin.edit_shipping_method_path(shipping_method)
+        expect(response.body).to include('value="secret"')
+
+        patch solidus_admin.shipping_method_path(shipping_method), params: {
+          shipping_method: {
+            name: "Renamed",
+            calculator_type: "EncryptedShippingCalculator",
+            calculator_attributes: {preferred_api_key: "secret"}
+          }
+        }
+
+        expect(shipping_method.reload.calculator.preferred_api_key).to eq("secret")
+      end
+    end
   end
 end

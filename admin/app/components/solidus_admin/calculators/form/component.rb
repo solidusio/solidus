@@ -6,16 +6,15 @@ class SolidusAdmin::Calculators::Form::Component < SolidusAdmin::BaseComponent
     @calculators = calculators
   end
 
-  def field_for(preference_name, current_value, calculator)
+  def field_for(preference_name, calculator)
     field_type = calculator.preference_type(preference_name)
-
-    component("ui/preference_fields/#{field_type}").new(
+    field_args = {
       type: calculator.class.name,
       name: "shipping_method[calculator_attributes][preferred_#{preference_name}]",
       preference_name:,
-      value: (
-        (field_type == :boolean) ? current_value&.to_s&.presence : current_value
-      ) || calculator.preference_default(preference_name)
-    )
+      value: calculator.public_send("preferred_#{preference_name}")
+    }
+
+    component("ui/preference_fields/#{field_type}").new(**field_args)
   end
 end
