@@ -18,6 +18,16 @@ RSpec.describe "SolidusAdmin::ShippingMethodsController", type: :request do
     let(:invalid_attributes) { {name: ""} }
   end
 
+  it "soft deletes shipping methods" do
+    allow_any_instance_of(SolidusAdmin::BaseController).to receive(:spree_current_user).and_return(create(:admin_user))
+    shipping_methods = create_list(:shipping_method, 2)
+
+    delete solidus_admin.shipping_methods_path, params: {id: shipping_methods.map(&:id)}
+
+    expect(Spree::ShippingMethod.where(id: shipping_methods)).to be_empty
+    expect(Spree::ShippingMethod.with_discarded.where(id: shipping_methods).discarded.count).to eq(2)
+  end
+
   describe "calculators" do
     let(:admin_user) { create(:admin_user) }
     let(:shipping_category) { create(:shipping_category) }

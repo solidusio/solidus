@@ -4,6 +4,20 @@ module SolidusAdmin
   class ShippingMethodsController < SolidusAdmin::ResourcesController
     before_action :validate_calculator_type, only: [:create, :update]
 
+    def destroy
+      @resource = resource_class.where(id: params[:id])
+      authorize_each! @resource
+
+      resource_class.transaction { @resource.discard_all }
+
+      flash[:notice] = t(".success")
+
+      respond_to do |format|
+        format.html { redirect_back_or_to after_destroy_path, status: :see_other }
+        format.turbo_stream if prefer_turbo_stream?
+      end
+    end
+
     private
 
     def resource_class = Spree::ShippingMethod
