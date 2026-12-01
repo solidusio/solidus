@@ -140,5 +140,25 @@ RSpec.describe "SolidusAdmin::ShippingMethodsController", type: :request do
         expect(shipping_method.reload.calculator.preferred_api_key).to eq("secret")
       end
     end
+
+    context "with a preference type that has no component" do
+      before do
+        stub_const("ColorShippingCalculator", Class.new(Spree::ShippingCalculator) {
+          preference :color, :color
+
+          def self.allowed_admin_form_preference_types = super + [:color]
+        })
+        calculators << "ColorShippingCalculator"
+      end
+
+      after { calculators.delete("ColorShippingCalculator") }
+
+      it "renders an error for that preference instead of failing" do
+        get solidus_admin.new_shipping_method_path
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("cannot be rendered")
+      end
+    end
   end
 end

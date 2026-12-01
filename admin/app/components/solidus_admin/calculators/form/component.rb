@@ -16,5 +16,7 @@ class SolidusAdmin::Calculators::Form::Component < SolidusAdmin::BaseComponent
     }
 
     component("ui/preference_fields/#{field_type}").new(**field_args)
+  rescue SolidusAdmin::ComponentRegistry::ComponentNotFoundError => error
+    component("ui/preference_fields/error").new(**field_args, error:, preference_type: field_type)
   end
 end
