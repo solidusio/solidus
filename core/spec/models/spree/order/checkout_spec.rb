@@ -622,6 +622,53 @@ RSpec.describe Spree::Order, type: :model do
           expect(order.payments.valid.sum(:amount)).to be < order.total
         end
       end
+
+      context "when the payment method does not allow amount changes" do
+        before do
+          allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:allows_amount_changes?).and_return(false)
+        end
+
+        it "invalidates the payment and returns the order to payment" do
+          payment = order.payments.sole
+
+          expect(order.complete).to be false
+          expect(order.errors[:base]).to eq [I18n.t("spree.payment_insufficient")]
+          expect(order.reload.state).to eq "payment"
+          expect(payment.reload).to have_attributes(state: "invalid", amount: be < order.total)
+        end
+
+        it "does not process the payment" do
+          expect_any_instance_of(Spree::PaymentMethod::BogusCreditCard).not_to receive(:authorize)
+
+          order.complete
+        end
+
+        it "completes once there is a new payment for the total" do
+          order.complete
+          create(:payment, order:, payment_method: order.payments.sole.payment_method, amount: order.total)
+          order.reload.next!
+
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to eq(order.total)
+        end
+
+        context "when the cart total falls again" do
+          before do
+            order.contents.remove(order.line_items.last.variant, 1)
+            order.contents.remove(order.line_items.first.variant, 1)
+            order.contents.add(create(:variant, price: 1), 1)
+            order.contents.advance
+          end
+
+          it "completes without changing the payment amount" do
+            amount = order.payments.sole.amount
+
+            expect(order.total).to be < amount
+            expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+            expect(order.payments.sole.amount).to eq amount
+          end
+        end
+      end
     end
 
     context "exchange order completion" do
