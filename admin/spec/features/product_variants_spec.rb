@@ -21,4 +21,24 @@ describe "Product variants", type: :feature do
     end
     expect(page).to be_axe_clean
   end
+
+  it "deletes variants in batch", :js do
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Polyester")])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      select_row("Cotton")
+      click_on "Delete"
+    end
+    within("dialog") { click_on "Delete" }
+
+    expect(page).to have_content("One variant was successfully deleted.")
+    within(panel(title: "Variants")) do
+      expect(page).to have_no_content("Cotton")
+      expect(page).to have_content("Polyester")
+    end
+  end
 end
