@@ -15,7 +15,7 @@ class SolidusAdmin::Calculators::Form::Component < SolidusAdmin::BaseComponent
     field_type = calculator.preference_type(preference_name)
     field_args = {
       type: calculator.class.name,
-      name: "shipping_method[calculator_attributes][preferred_#{preference_name}]",
+      name: "#{@form.object_name}[calculator_attributes][preferred_#{preference_name}]",
       preference_name:,
       value: calculator.public_send("preferred_#{preference_name}")
     }
