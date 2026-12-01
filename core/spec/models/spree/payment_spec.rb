@@ -1378,6 +1378,38 @@ RSpec.describe Spree::Payment, type: :model do
     end
   end
 
+  describe "#insufficient?" do
+    subject { payment.insufficient? }
+
+    let(:order) { create(:order_with_line_items) }
+    let(:payment_method) { create(:check_payment_method) }
+    let(:payment) { create(:payment, order:, payment_method:, amount:, state: "checkout") }
+
+    context "when the amount is less than the remaining balance" do
+      let(:amount) { order.total - 1 }
+
+      it { is_expected.to be true }
+
+      context "with another valid payment that covers the rest" do
+        before { create(:payment, order:, payment_method:, amount: 1, state: "pending") }
+
+        it { is_expected.to be false }
+      end
+    end
+
+    context "when the amount is the remaining balance" do
+      let(:amount) { order.total }
+
+      it { is_expected.to be false }
+    end
+
+    context "when the amount is more than the remaining balance" do
+      let(:amount) { order.total + 1 }
+
+      it { is_expected.to be false }
+    end
+  end
+
   describe "balancing the amount on create" do
     let(:order) { create(:order_with_line_items) }
     let(:payment_method) { create(:check_payment_method) }
