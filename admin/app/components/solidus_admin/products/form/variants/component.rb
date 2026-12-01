@@ -11,6 +11,18 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def rows = @product.variants
 
+  def batch_actions
+    [
+      {
+        label: t(".batch_actions.delete"),
+        action: solidus_admin.product_variants_path(@product),
+        method: :delete,
+        icon: "delete-bin-7-line",
+        require_confirmation: true
+      }
+    ]
+  end
+
   def columns
     [
       {
