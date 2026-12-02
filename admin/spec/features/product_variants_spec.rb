@@ -71,6 +71,26 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "searches variants", :js do
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Polyester")])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      fill_in "Search all Variants", with: "Cotton"
+
+      expect(page).to have_no_content("Polyester")
+      expect(page).to have_content("Cotton")
+
+      find_field("Search all Variants").send_keys(:enter)
+    end
+
+    expect(page).to have_current_path(/option_values_presentation_cont%5D=Cotton/)
+    expect(page).to have_no_content("Product was successfully updated")
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
