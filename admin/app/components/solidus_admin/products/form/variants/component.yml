@@ -2,3 +2,6 @@ en:
   batch_actions:
     delete: "Delete"
   add_image: "Add image"
+  available:
+    one: "%{on_hand} available at 1 location"
+    other: "%{on_hand} available at %{count} locations"
