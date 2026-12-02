@@ -227,6 +227,35 @@ describe "Product", type: :feature do
     end
   end
 
+  describe "pricing", :js do
+    before do
+      allow(Spree::Config).to receive(:available_currencies) { [Money::Currency.find("USD"), Money::Currency.find("EUR")] }
+    end
+
+    let!(:product) { create(:product, slug: "just-a-prod", price: 19.99, cost_price: 17) }
+
+    it "formats amounts as currency and lets the cost currency be chosen" do
+      visit "/admin/products/just-a-prod"
+
+      within(panel(title: "Pricing")) do
+        expect(page).to have_field("Master Price", with: "19.99")
+        expect(page).to have_field("Cost Price", with: "17.00")
+        expect(page).to have_select("Cost Currency", options: %w[USD EUR], selected: "USD")
+        expect(find_field("Cost Price").sibling("span")).to have_text("$")
+
+        fill_in "Cost Price", with: "12.50"
+        select "EUR", from: "Cost Currency"
+        expect(find_field("Cost Price").sibling("span")).to have_text("€")
+      end
+      within("header") { click_on "Save" }
+
+      expect(page).to have_content("Product was successfully updated.")
+      expect(product.reload.cost_price).to eq(12.5)
+      expect(product.cost_currency).to eq("EUR")
+      expect(page).to be_axe_clean
+    end
+  end
+
   describe "product organization", :js do
     let(:taxonomy) { create(:taxonomy, name: "Apparel") }
     let(:root_taxon) { taxonomy.root }

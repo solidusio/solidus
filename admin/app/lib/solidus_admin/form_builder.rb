@@ -9,6 +9,10 @@ class SolidusAdmin::FormBuilder < ActionView::Helpers::FormBuilder
     render component("ui/forms/field").text_field(self, method, **options)
   end
 
+  def money_field(method, **options)
+    render component("ui/forms/money_field").new(form: self, method:, **options)
+  end
+
   def text_area(method, **options)
     render component("ui/forms/field").text_area(self, method, **options)
   end
