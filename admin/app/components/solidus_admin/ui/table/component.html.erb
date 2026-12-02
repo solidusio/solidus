@@ -94,6 +94,9 @@
   <% end %>
 
   <table class="table-fixed w-full border-collapse">
+    <% if @summary %>
+      <caption class="sr-only"><%= @summary %></caption>
+    <% end %>
     <colgroup>
       <% @data.columns.each do |column| %>
         <col <%= tag.attributes(**column.col) if column.col %>>
@@ -106,7 +109,7 @@
     >
       <tr>
         <% @data.columns.each do |column| %>
-          <%= render_header_cell(column.header) %>
+          <%= render_column_header_cell(column) %>
         <% end %>
       </tr>
     </thead>
