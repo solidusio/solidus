@@ -5,11 +5,12 @@ module SolidusAdmin
     include SolidusAdmin::Moveable
 
     before_action :load_product
+    before_action :load_viewable, only: [:new, :create]
     before_action :load_image, only: [:edit, :update]
 
     def new
-      @image = @product.master.images.new
-      render component("products/show/images/new").new(product: @product, image: @image)
+      @image = @viewable.images.new
+      render image_upload_component(image: @image)
     end
 
     def create
@@ -21,7 +22,7 @@ module SolidusAdmin
         return
       end
 
-      @images = attachments.map { Spree::Image.new(viewable: @product.master, attachment: _1) }
+      @images = attachments.map { Spree::Image.new(viewable: @viewable, attachment: _1) }
 
       if @images.all?(&:save)
         respond_to do |format|
@@ -39,7 +40,7 @@ module SolidusAdmin
           format.turbo_stream {
             render turbo_stream: turbo_stream.replace(
               :new_product_image,
-              component("products/show/images/new").new(product: @product, flash:)
+              image_upload_component(flash:)
             ),
               status: :unprocessable_entity
           }
@@ -74,6 +75,18 @@ module SolidusAdmin
 
     def load_product
       @product = Spree::Product.friendly.find(params[:product_id])
+    end
+
+    def load_viewable
+      @viewable = params[:variant_id] ? @product.variants.find(params[:variant_id]) : @product.master
+    end
+
+    def image_upload_component(**options)
+      component("ui/image_upload").new(
+        url: solidus_admin.product_images_path(@product, variant_id: params[:variant_id]),
+        turbo_frame: :new_product_image,
+        **options
+      )
     end
 
     def load_image

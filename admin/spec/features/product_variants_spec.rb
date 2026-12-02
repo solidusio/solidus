@@ -22,6 +22,35 @@ describe "Product variants", type: :feature do
     expect(page).to be_axe_clean
   end
 
+  it "adds an image to a variant", :js do
+    product = create(:product, slug: "just-a-prod")
+    variant = create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      within("tr", text: "Cotton") { find_link("Add image").find("div").click }
+    end
+    attach_file("image_attachment", File.join(
+      Spree::Core::Engine.root, "lib/spree/testing_support/fixtures/blank.jpg"
+    ), make_visible: true)
+
+    expect(page).not_to have_css("dialog")
+    expect(variant.images.count).to eq(1)
+    expect(product.master.images.count).to eq(0)
+  end
+
+  it "does not link to the image uploader when a variant has an image", :js do
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, images: [create(:image)], option_values: [create(:option_value, presentation: "Cotton")])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      within("tr", text: "Cotton") { expect(page).to have_no_link("Add image") }
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])

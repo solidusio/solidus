@@ -28,7 +28,19 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
       {
         col: {class: "w-[72px]"},
         header: tag.span("aria-label": Spree::Image.model_name.human, role: "text"),
-        data: ->(variant) { component("ui/thumbnail").for(variant) }
+        data: ->(variant) {
+          thumbnail = begin
+            render(component("ui/thumbnail").for(variant))
+          rescue
+            render(component("ui/thumbnail").for(:variant_fallback))
+          end
+          next thumbnail if variant.images.any?
+
+          link_to thumbnail, solidus_admin.new_product_image_path(@product, variant_id: variant.id),
+            "aria-label": t(".add_image"),
+            class: "block",
+            data: {turbo_frame: :new_product_image}
+        }
       },
       {
         header: :variant,
