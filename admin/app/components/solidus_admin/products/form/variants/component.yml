@@ -5,3 +5,6 @@ en:
   available:
     one: "%{on_hand} available at 1 location"
     other: "%{on_hand} available at %{count} locations"
+  showing:
+    one: "Showing 1 variant"
+    other: "Showing %{count} variants"
