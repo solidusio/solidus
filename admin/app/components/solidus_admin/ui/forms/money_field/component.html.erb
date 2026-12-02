@@ -1,0 +1,42 @@
+<div class="flex flex-col gap-2 w-full">
+  <div class="flex gap-1 items-center">
+    <label class="text-gray-700 font-semibold" for="<%= input_id %>"><%= label %></label>
+    <%= render component("ui/toggletip").new(text: @tip) if @tip.present? %>
+  </div>
+
+  <div class="flex w-full" data-controller="<%= stimulus_id %>">
+    <div class="relative flex-1">
+      <%= render component("ui/forms/input").new(
+        id: input_id,
+        name: "#{@form.object_name}[#{@method}]",
+        type: :number,
+        step: "any",
+        min: 0,
+        inputmode: "decimal",
+        value: amount,
+        error: errors&.to_sentence,
+        class: "pl-9 rounded-r-none text-right tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+        **@attributes
+      ) %>
+      <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm text-gray-500" aria-hidden="true" data-<%= stimulus_id %>-target="symbol"><%= symbol_for(@currency) %></span>
+    </div>
+    <% if @currency_method %>
+      <%= tag.select(
+        options_for_select(currency_choices.map { [_1, _1, { data: { symbol: symbol_for(_1) } }] }, @currency),
+        name: "#{@form.object_name}[#{@currency_method}]",
+        "aria-label": @form.object.class.human_attribute_name(@currency_method),
+        "data-action": "#{stimulus_id}#updateSymbol",
+        class: "form-select bg-arrow-down-s-fill-gray-700 h-9 w-20 shrink-0 -ml-px pl-3 pr-8 py-1.5 text-sm text-black border border-gray-300 rounded-sm rounded-l-none hover:border-gray-500 focus:ring focus:ring-gray-300 focus:ring-0.5 focus:ring-offset-0 focus:border-gray-300"
+      ) %>
+    <% else %>
+      <span class="flex items-center shrink-0 h-9 w-20 -ml-px px-3 text-sm text-gray-500 bg-gray-15 border border-gray-300 rounded-sm rounded-l-none"><%= @currency %></span>
+    <% end %>
+  </div>
+
+  <% if @hint.present? || errors.present? %>
+    <div class="font-normal text-gray-500 flex gap-1 flex-col">
+      <%= tag.span @hint if @hint.present? %>
+      <%= tag.span safe_join(errors, tag.br), class: "error text-red-600" if errors.present? %>
+    </div>
+  <% end %>
+</div>
