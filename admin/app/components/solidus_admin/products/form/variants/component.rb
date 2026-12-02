@@ -11,6 +11,8 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def rows = @product.variants
 
+  def table_summary = t(".showing", count: rows.size)
+
   def batch_actions
     [
       {

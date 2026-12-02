@@ -15,6 +15,7 @@ describe "Product variants", type: :feature do
     visit "/admin/products/just-a-prod"
 
     within(panel(title: "Variants")) do
+      expect(page).to have_content("Showing 1 variant")
       expect(page).to have_css("td", text: "Cotton")
       expect(page).to have_css("td", text: "$12.34")
       expect(page).to have_css("td", text: "available at")

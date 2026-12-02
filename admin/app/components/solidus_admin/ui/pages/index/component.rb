@@ -63,6 +63,9 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
 
   def embedded? = false
 
+  def table_summary
+  end
+
   def columns
     []
   end
@@ -148,7 +151,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
         per_page: @page&.limit_value
       },
       search: search_options,
-      sortable: render_sortable(sortable_options)
+      sortable: render_sortable(sortable_options),
+      summary: table_summary
     )
   end
 
