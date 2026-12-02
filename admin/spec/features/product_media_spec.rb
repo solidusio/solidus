@@ -63,12 +63,14 @@ describe "Product Media Management", :js, type: :feature do
     it "displays existing images with correct featured status" do
       visit "/admin/products/test-product"
 
-      expect(page).to have_css("tbody tr", count: 2)
+      within_section "Media" do
+        expect(page).to have_css("tbody tr", count: 2)
 
-      expect(page).to have_css("tbody tr", text: "Featured", count: 1)
+        expect(page).to have_css("tbody tr", text: "Featured", count: 1)
 
-      second_row = page.all("tbody tr")[1]
-      expect(second_row).not_to have_css('div[class*="bg-seafoam"]', text: "Featured")
+        second_row = page.all("tbody tr")[1]
+        expect(second_row).not_to have_css('div[class*="bg-seafoam"]', text: "Featured")
+      end
     end
   end
 
@@ -236,9 +238,9 @@ describe "Product Media Management", :js, type: :feature do
     it "updates the featured badge to the new first image after drag and drop" do
       visit "/admin/products/test-product"
 
-      expect(page).to have_css("tbody tr", text: "Featured")
+      expect(page).to have_css("#product_media_frame tbody tr", text: "Featured")
 
-      rows = find_all("tbody tr")
+      rows = find_all("#product_media_frame tbody tr")
       third_row = rows.last
       first_row = rows.first
       third_image_id = third_row.find("input[type='checkbox']").value
@@ -246,9 +248,9 @@ describe "Product Media Management", :js, type: :feature do
 
       draggable_handle.drag_to(first_row)
 
-      expect(page).to have_css("tbody tr:first-child", text: "Featured")
-      expect(page).to have_css("tbody tr", text: "Featured", count: 1)
-      expect(find("tbody tr:first-child input[type='checkbox']").value).to eq(third_image_id)
+      expect(page).to have_css("#product_media_frame tbody tr:first-child", text: "Featured")
+      expect(page).to have_css("#product_media_frame tbody tr", text: "Featured", count: 1)
+      expect(find("#product_media_frame tbody tr:first-child input[type='checkbox']").value).to eq(third_image_id)
     end
   end
 

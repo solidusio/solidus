@@ -42,6 +42,29 @@ RSpec.describe "SolidusAdmin::ProductImagesController", type: :request do
       end
     end
 
+    context "with a variant_id" do
+      let!(:variant) { create(:variant, product:) }
+
+      it "creates a new image on the variant" do
+        post solidus_admin.product_images_path(product, variant_id: variant.id),
+          params: {image: {attachment: [upload_image("blank.jpg")]}}
+
+        expect(variant.images.count).to eq(1)
+        expect(product.master.images.count).to eq(0)
+      end
+
+      it "does not allow variants of other products" do
+        other_variant = create(:variant)
+
+        expect {
+          post solidus_admin.product_images_path(product, variant_id: other_variant.id),
+            params: {image: {attachment: [upload_image("blank.jpg")]}}
+        }.to raise_error(ActiveRecord::RecordNotFound)
+
+        expect(other_variant.images.count).to eq(0)
+      end
+    end
+
     context "without attachments" do
       it "does not create an image and renders unprocessable entity" do
         expect {
