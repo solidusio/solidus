@@ -82,6 +82,8 @@ describe "Product", type: :feature do
     it "shows the product form panels" do
       visit "/admin/products/new"
 
+      expect(find("aside")).to have_css("section", text: "Pricing")
+
       expect(page).to have_content("SEO")
       expect(page).to have_content("Pricing")
       expect(page).to have_content("Stock")
@@ -236,6 +238,8 @@ describe "Product", type: :feature do
 
     it "formats amounts as currency and lets the cost currency be chosen" do
       visit "/admin/products/just-a-prod"
+
+      expect(find("aside")).to have_css("section", text: "Pricing")
 
       within(panel(title: "Pricing")) do
         expect(page).to have_field("Master Price", with: "19.99")
