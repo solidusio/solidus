@@ -1,5 +1,7 @@
-<%= render component("ui/panel").new(title: title) do |panel| %>
-  <% panel.with_section(high: true, wide: true) do %>
-    <%= render_table %>
+<div id="<%= dom_id(@product, :variants) %>">
+  <%= render component("ui/panel").new(title: title) do |panel| %>
+    <% panel.with_section(high: true, wide: true) do %>
+      <%= render_table %>
+    <% end %>
   <% end %>
-<% end %>
+</div>

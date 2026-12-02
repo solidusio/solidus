@@ -1,6 +1,6 @@
-<%= turbo_frame_tag :new_product_image do %>
+<%= turbo_frame_tag @turbo_frame do %>
   <%= render component("ui/modal").new(title: t(".title")) do |modal| %>
-    <%= form_for @image, url: solidus_admin.product_images_path(@product), html: { id: dom_id(@image), multipart: true } do |f| %>
+    <%= form_for @image, url: @url, html: { id: dom_id(@image), multipart: true } do |f| %>
       <div class="flex flex-col gap-6 pb-4">
         <% if error_message.present? %>
           <%= render component("ui/alert").new(
@@ -15,12 +15,12 @@
           id: "drop-zone",
           class: "relative w-full border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer transition-colors duration-200 hover:bg-gray-100",
           data: {
-            controller: "products--form--media",
+            controller: stimulus_id,
             action: [
-              "dragover->products--form--media#highlight:prevent:stop",
-              "dragenter->products--form--media#highlight:prevent:stop",
-              "dragleave->products--form--media#unhighlight:prevent:stop",
-              "drop->products--form--media#onDrop:prevent:stop"
+              "dragover->#{stimulus_id}#highlight:prevent:stop",
+              "dragenter->#{stimulus_id}#highlight:prevent:stop",
+              "dragleave->#{stimulus_id}#unhighlight:prevent:stop",
+              "drop->#{stimulus_id}#onDrop:prevent:stop"
             ].join(" ")
           }
         ) do %>
@@ -29,16 +29,16 @@
             multiple: true,
             class: "required absolute inset-0 w-full h-full opacity-0 cursor-pointer",
             data: {
-              "products--form--media-target": "fileInput",
-              action: "change->products--form--media#submitForm"
+              "#{stimulus_id}-target": "fileInput",
+              action: "change->#{stimulus_id}#submitForm"
             }
           ) %>
           <div class="relative z-10 pointer-events-none">
-            <div id="media-loading" class="hidden" data-products--form--media-target="loading">
+            <div id="media-loading" class="hidden" data-<%= stimulus_id %>-target="loading">
               <%= render component("ui/loading").new %>
             </div>
-            <div id="media-upload-content" data-products--form--media-target="uploadContent">
-              <%= button_tag type: "button", class: "inline-block", data: { action: "click->products--form--media#openFileInput" } do %>
+            <div id="media-upload-content" data-<%= stimulus_id %>-target="uploadContent">
+              <%= button_tag type: "button", class: "inline-block", data: { action: "click->#{stimulus_id}#openFileInput" } do %>
                 <%= render component("ui/button").new(scheme: :secondary, icon: "upload-2-fill", text: t('.add_files')) %>
               <% end %>
               <p class="mt-2 text-sm text-gray-500"><%= t('.drag_and_drop') %></p>
