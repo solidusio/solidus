@@ -17,9 +17,28 @@ describe "Product variants", type: :feature do
     within(panel(title: "Variants")) do
       expect(page).to have_css("td", text: "Cotton")
       expect(page).to have_css("td", text: "$12.34")
-      expect(page).to have_css("td", text: "in stock")
+      expect(page).to have_css("td", text: "available at")
     end
     expect(page).to be_axe_clean
+  end
+
+  it "shows how many units are available at how many active stock locations", :js do
+    ny = create(:stock_location, name: "NY")
+    la = create(:stock_location, name: "LA")
+    inactive = create(:stock_location, name: "Closed")
+    product = create(:product, slug: "just-a-prod")
+    variant = create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    variant.stock_items.find_by(stock_location: ny).set_count_on_hand(3)
+    variant.stock_items.find_by(stock_location: la).set_count_on_hand(4)
+    variant.stock_items.find_by(stock_location: inactive).set_count_on_hand(100)
+    inactive.update!(active: false)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      expect(page).to have_css("tr", text: "Cotton")
+      within("tr", text: "Cotton") { expect(page).to have_content("7 available at 2 locations") }
+    end
   end
 
   it "adds an image to a variant", :js do

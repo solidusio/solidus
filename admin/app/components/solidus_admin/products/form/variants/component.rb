@@ -49,11 +49,27 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
       {
         header: :price,
         data: ->(variant) {
-          tag.div(class: "text-right") do
-            safe_join([variant.display_price&.to_html, render(component("products/stock").from_variant(variant))], tag.br)
+          tag.div(class: "flex flex-col items-end gap-1") do
+            on_hand, locations = stock_by_variant.fetch(variant.id, [0, 0])
+            safe_join(
+              [
+                tag.span(variant.display_price&.to_html),
+                tag.span(t(".available", on_hand:, count: locations))
+              ]
+            )
           end
         }
       }
     ]
+  end
+
+  def stock_by_variant
+    @stock_by_variant ||= Spree::StockItem
+      .joins(:stock_location)
+      .merge(Spree::StockLocation.active)
+      .where(variant_id: rows.map(&:id))
+      .group(:variant_id)
+      .pluck(:variant_id, Arel.sql("SUM(count_on_hand)"), Arel.sql("COUNT(*)"))
+      .to_h { |variant_id, on_hand, locations| [variant_id, [on_hand, locations]] }
   end
 end
