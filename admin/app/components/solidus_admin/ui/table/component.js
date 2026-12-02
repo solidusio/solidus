@@ -10,7 +10,6 @@ export default class extends Controller {
     "scopesToolbar",
     "searchToolbar",
     "searchField",
-    "searchForm",
     "filterToolbar",
     "defaultHeader",
     "batchHeader",
@@ -25,10 +24,13 @@ export default class extends Controller {
     sortable: { type: Boolean, default: false },
     batchActionsFormId: String,
     batchActionsFormToken: String,
+    searchFormId: String,
+    searchFormUrl: String,
   }
 
   connect() {
     this.ensureBatchActionsForm()
+    this.ensureSearchForm()
   }
 
   initialize() {
@@ -60,7 +62,7 @@ export default class extends Controller {
   }
 
   search() {
-    this.searchFormTarget.requestSubmit()
+    document.getElementById(this.searchFormIdValue).requestSubmit()
   }
 
   clearSearch() {
@@ -74,7 +76,7 @@ export default class extends Controller {
     }
 
     this.searchFieldTarget.disabled = true
-    this.searchFormTarget.submit()
+    document.getElementById(this.searchFormIdValue).submit()
   }
 
   selectRow(event) {
@@ -194,6 +196,21 @@ export default class extends Controller {
      * if the user visits a page by clicking their browser's "back" button,
      * they won't encounter an error when submitting a stale form.)
      ***/
+    form.setAttribute("data-turbo-temporary", "");
+    document.body.appendChild(form);
+  }
+
+  ensureSearchForm() {
+    const id = this.searchFormIdValue;
+    if (!id) return;
+    if (document.getElementById(id)) return;
+
+    const form = document.createElement("form");
+    form.id = id;
+    form.method = "get";
+    form.action = this.searchFormUrlValue;
+    form.hidden = true;
+    form.setAttribute("data-turbo-action", "replace");
     form.setAttribute("data-turbo-temporary", "");
     document.body.appendChild(form);
   }

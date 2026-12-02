@@ -9,7 +9,11 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def model_class = Spree::Variant
 
-  def rows = @product.variants
+  def search_url = solidus_admin.product_path(@product)
+
+  def search_key = :sku_or_option_values_name_or_option_values_presentation_cont
+
+  def rows = @product.variants.ransack(search_params).result(distinct: true)
 
   def table_summary = t(".showing", count: rows.size)
 
