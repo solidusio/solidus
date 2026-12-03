@@ -14,6 +14,8 @@ RSpec.describe Spree::PermissionSets::UserManagement do
     end
 
     it { is_expected.to be_able_to(:admin, Spree.user_class) }
+    it { is_expected.to be_able_to(:admin_create, Spree.user_class) }
+    it { is_expected.to be_able_to(:admin_update, Spree.user_class) }
     it { is_expected.to be_able_to(:read, Spree.user_class) }
     it { is_expected.to be_able_to(:create, Spree.user_class) }
     it { is_expected.to be_able_to(:update, Spree.user_class) }

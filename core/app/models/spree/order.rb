@@ -624,7 +624,16 @@ module Spree
       if remaining_total.zero?
         other_payments.each(&:invalidate!)
       elsif other_payments.size == 1
-        other_payments.first.update!(amount: remaining_total)
+        payment = other_payments.first
+
+        if payment.amount < remaining_total && !payment.payment_method.allows_amount_changes?
+          payment.invalidate!
+          payments.reset
+          errors.add(:base, I18n.t("spree.payment_insufficient"))
+          return false
+        end
+
+        payment.update!(amount: remaining_total)
       end
 
       payments.reset
@@ -739,6 +748,34 @@ module Spree
     end
 
     private
+
+    def balance_checkout_payment_amount
+      return unless Spree::Config.balance_checkout_payment_before_complete
+      return unless payment_required?
+
+      payment = payments.select { |payment| payment.checkout? && !payment.store_credit? }.max_by(&:id)
+      return unless payment
+
+      if payment.payment_method.allows_amount_changes?
+        payment.balance_amount!
+      elsif payment.insufficient?
+        payment.invalidate!
+        payment_failed! if can_payment_failed?
+        errors.add(:base, I18n.t("spree.payment_insufficient"))
+        false
+      end
+    end
+
+    def ensure_payments_match_order_total
+      return unless Spree::Config.require_payments_to_match_order_total
+      return unless payment_required?
+
+      valid_payments = payments.valid
+      return if valid_payments.empty? || valid_payments.sum(:amount) == total
+
+      errors.add(:base, I18n.t("spree.payment_total_mismatch"))
+      false
+    end
 
     def process_payments_before_complete
       return if !payment_required?

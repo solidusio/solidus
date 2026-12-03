@@ -2,6 +2,10 @@
 
 module Spree
   class PaymentMethod::Check < PaymentMethod
+    def allows_amount_changes?
+      true
+    end
+
     def actions
       %w{capture void credit}
     end

@@ -63,6 +63,38 @@ module Spree
     #   @return [Boolean] When false, customers must create an account to complete an order (default: +true+)
     preference :allow_guest_checkout, :boolean, default: true
 
+    # @!attribute [rw] balance_checkout_payment_on_create
+    #   @return [Boolean] When true, this will have non-store-credit checkout
+    #     payments with an initial amount of zero set to the remaining balance of
+    #     the order on create. (default: +true+)
+    #
+    #     Customers can't set payment amounts, so when this is false, checkout
+    #     payments keep an amount of zero unless your store sets them some other
+    #     way. If you disable this, also enable
+    #     +require_payments_to_match_order_total+ so that underpaid orders can't
+    #     be completed.
+    preference :balance_checkout_payment_on_create, :boolean, default: true
+
+    # @!attribute [rw] balance_checkout_payment_before_complete
+    #   @return [Boolean] When true, the most recent non-store-credit checkout
+    #     payment is set to the remaining balance of the order just before the
+    #     order transitions to complete. This catches changes to the order total
+    #     made after the payment was created. (default: +true+)
+    #
+    #     This applies whatever the payment's amount is, including amounts set
+    #     by admins, for example a partial payment entered in the backend before
+    #     the order is completed.
+    #
+    #     Payments whose payment method doesn't allow amount changes (see
+    #     {Spree::PaymentMethod#allows_amount_changes?}) are never changed.
+    #     Instead, if the payment doesn't cover the remaining balance, it is
+    #     invalidated and the order is not completed.
+    #
+    #     If you disable this, also enable
+    #     +require_payments_to_match_order_total+ so that orders whose total
+    #     changed after payment can't be completed underpaid.
+    preference :balance_checkout_payment_before_complete, :boolean, default: true
+
     # @!attribute [rw] guest_token_cookie_options
     #   @return [Hash] Add additional guest_token cookie options here (ie. domain or path)
     preference :guest_token_cookie_options, :hash, default: {}
@@ -248,6 +280,12 @@ module Spree
     # @!attribute [rw] require_master_price
     #   @return [Boolean] Require a price on the master variant of a product (default: +true+)
     preference :require_master_price, :boolean, default: true
+
+    # @!attribute [rw] require_payments_to_match_order_total
+    #   @return [Boolean] Whether the order total must match the sum of its payments.
+    #     When this is enabled, it will prevent checkout unless the total of the valid payments on the order is equal to the total.
+    #     (default: +false+)
+    versioned_preference :require_payments_to_match_order_total, :boolean, initial_value: false, boundaries: { "5.0.0.alpha" => true }
 
     # @!attribute [rw] require_payment_to_ship
     #   @return [Boolean] Allows shipments to be ready to ship regardless of the order being paid if false (default: +true+)

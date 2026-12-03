@@ -64,7 +64,8 @@ module Spree
         end
 
         def new_order_params
-          current_order_params.merge(last_ip_address: ip_address)
+          order_params = current_order_params.merge(last_ip_address: ip_address)
+          spree_current_user ? order_params.except(:guest_token) : order_params
         end
 
         def find_order_by_token_or_user(options = {})

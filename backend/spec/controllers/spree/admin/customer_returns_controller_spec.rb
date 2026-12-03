@@ -191,6 +191,28 @@ module Spree
         end
       end
 
+      describe "#update" do
+        let(:order) { create(:shipped_order, line_items_count: 1) }
+        let(:return_item) { create(:return_item, inventory_unit: order.inventory_units.first, return_authorization: nil) }
+        let(:customer_return) { create(:customer_return_without_return_items, return_items: [return_item]) }
+        let(:other_unit) { create(:shipped_order).inventory_units.first }
+
+        it "does not move a return item to an inventory unit on a different order" do
+          put :update, params: {
+            order_id: customer_return.order.to_param,
+            id: customer_return.to_param,
+            customer_return: {
+              return_items_attributes: {
+                "0" => { id: return_item.id, inventory_unit_id: other_unit.id, reception_status_event: "receive" }
+              }
+            }
+          }
+
+          expect(return_item.reload.inventory_unit).not_to eq(other_unit)
+          expect(other_unit.reload).to be_shipped
+        end
+      end
+
       describe "#create" do
         let(:order) { create(:shipped_order, line_items_count: 1) }
         let(:reception_status_event) { 'receive' }

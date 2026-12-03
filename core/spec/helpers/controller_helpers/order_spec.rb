@@ -49,6 +49,23 @@ RSpec.describe Spree::Core::ControllerHelpers::Order, type: :controller do
           Spree::Order.last&.last_ip_address
         }.from(nil).to("0.0.0.0")
       end
+
+      context "with a guest token cookie" do
+        before { allow(controller).to receive_messages(cookies: double(signed: { guest_token: "guest-token" })) }
+
+        it "gives the user's order a new guest token" do
+          expect(subject.guest_token).to be_present
+          expect(subject.guest_token).not_to eq "guest-token"
+        end
+
+        context "without a signed in user" do
+          let(:user) { nil }
+
+          it "uses the guest token from the cookie" do
+            expect(subject.guest_token).to eq "guest-token"
+          end
+        end
+      end
     end
 
     context 'build_order_if_necessary option is true' do

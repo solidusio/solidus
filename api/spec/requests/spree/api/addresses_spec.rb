@@ -34,6 +34,27 @@ module Spree::Api
           expect(json_response['errors']).not_to be_nil
           expect(json_response['errors']['address1'].first).to eq "can't be blank"
         end
+
+        it "cannot update the address while the order is locked" do
+          Spree::OrderMutex.with_lock!(@order) do
+            put spree.api_order_address_path(@order, @address.id), params: { address: { address1: "123 Test Lane" } }
+          end
+
+          expect(response.status).to eq(409)
+          expect(@order.reload.bill_address_id).to eq @address.id
+        end
+
+        it "cannot update the address of an order that is completed before the lock is obtained" do
+          allow(Spree::OrderMutex).to receive(:with_lock!).and_wrap_original do |original, order, &block|
+            Spree::Order.where(id: order.id).update_all(state: "complete", completed_at: Time.current)
+            original.call(order, &block)
+          end
+
+          put spree.api_order_address_path(@order, @address.id), params: { address: { address1: "123 Test Lane" } }
+
+          assert_unauthorized!
+          expect(@order.reload.bill_address_id).to eq @address.id
+        end
       end
     end
 

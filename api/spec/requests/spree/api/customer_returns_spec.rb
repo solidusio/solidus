@@ -140,7 +140,7 @@ module Spree::Api
       context "when creating new return items" do
         it "can create a new customer return" do
           stock_location = FactoryBot.create(:stock_location)
-          unit = FactoryBot.create(:inventory_unit, state: "shipped")
+          unit = order.inventory_units.first
           cr_params = { stock_location_id: stock_location.id,
                          return_items_attributes: [{
                            inventory_unit_id: unit.id,
@@ -213,6 +213,112 @@ module Spree::Api
               from("awaiting").to("received")
           end
         end
+      end
+    end
+
+    context "as a user who can only manage some customer returns" do
+      let(:current_api_user) { create(:user) }
+      let(:order) { create(:shipped_order, user: current_api_user) }
+      let(:other_order) { create(:shipped_order) }
+      let(:other_unit) { other_order.inventory_units.first }
+      let(:other_return_item) { create(:return_item, inventory_unit: other_unit, return_authorization: nil) }
+      let(:stock_location) { create(:stock_location) }
+
+      custom_authorization! do |user|
+        can :show, Spree::Order
+        can :manage, Spree::CustomerReturn, return_items: { inventory_unit: { shipment: { order: { user_id: user.id } } } }
+      end
+
+      def create_customer_return(order, return_item_attributes)
+        post spree.api_order_customer_returns_path(order), params: {
+          customer_return: { stock_location_id: stock_location.id, return_items_attributes: [return_item_attributes] }
+        }
+      end
+
+      it "can create a customer return for a permitted order" do
+        create_customer_return(order, { inventory_unit_id: order.inventory_units.first.id, reception_status_event: "receive" })
+
+        expect(response.status).to eq(201)
+      end
+
+      it "can create a customer return from an existing return item on a permitted order" do
+        return_item = create(:return_item, inventory_unit: order.inventory_units.first, return_authorization: nil)
+        create_customer_return(order, { id: return_item.id, inventory_unit_id: order.inventory_units.first.id })
+
+        expect(response.status).to eq(201)
+      end
+
+      it "cannot create a customer return for another order" do
+        create_customer_return(other_order, { inventory_unit_id: other_unit.id, reception_status_event: "receive" })
+
+        assert_unauthorized!
+        expect(other_unit.reload).to be_shipped
+      end
+
+      it "cannot use an existing return item from another order" do
+        expect { create_customer_return(order, { id: other_return_item.id, amount: 0.01 }) }
+          .not_to change { other_return_item.reload.attributes }
+
+        assert_not_found!
+      end
+
+      it "cannot move a return item from another order to its own order" do
+        expect { create_customer_return(order, { id: other_return_item.id, inventory_unit_id: order.inventory_units.first.id }) }
+          .not_to change { other_return_item.reload.attributes }
+
+        assert_not_found!
+      end
+
+      it "cannot return an inventory unit from another order" do
+        create_customer_return(order, { inventory_unit_id: other_unit.id, reception_status_event: "receive" })
+
+        assert_not_found!
+        expect(other_unit.reload).to be_shipped
+      end
+
+      it "cannot move a return item to an inventory unit from another order" do
+        return_item = create(:return_item, inventory_unit: order.inventory_units.first, return_authorization: nil)
+        customer_return = create(:customer_return_without_return_items, return_items: [return_item])
+
+        put spree.api_order_customer_return_path(order, customer_return), params: {
+          customer_return: {
+            return_items_attributes: [{ id: return_item.id, inventory_unit_id: other_unit.id, reception_status_event: "receive" }]
+          }
+        }
+
+        expect(response.status).to eq(422)
+        expect(other_unit.reload).to be_shipped
+      end
+    end
+
+    context "as a user who can only manage customer returns at some stock locations" do
+      let(:current_api_user) { create(:user) }
+      let!(:stock_location) { create(:stock_location, code: "permitted") }
+      let(:return_item) { create(:return_item, inventory_unit: order.inventory_units.first, return_authorization: nil) }
+
+      custom_authorization! do |_user|
+        can :show, Spree::Order
+        can :manage, Spree::CustomerReturn, stock_location: { code: "permitted" }
+      end
+
+      subject do
+        post spree.api_order_customer_returns_path(order), params: {
+          customer_return: { stock_location_id: stock_location.id, return_items_attributes: [{ id: return_item.id, amount: 0.01 }] }
+        }
+      end
+
+      it "can move a return item from a customer return at a permitted location" do
+        create(:customer_return_without_return_items, stock_location:, return_items: [return_item])
+        subject
+
+        expect(response.status).to eq(201)
+      end
+
+      it "cannot move a return item from a customer return at another location" do
+        create(:customer_return_without_return_items, stock_location: create(:stock_location), return_items: [return_item])
+
+        expect { subject }.not_to change { return_item.reload.attributes }
+        assert_unauthorized!
       end
     end
   end
