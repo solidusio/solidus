@@ -162,6 +162,11 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     cell
   end
 
+  def embedded_alignment_classes
+    "[&_[role=search]>div]:px-6 [&_[role=toolbar]]:px-6 " \
+      "[&_th:first-child]:pl-6 [&_td:first-child]:pl-6 [&_th:last-child]:pr-6 [&_td:last-child]:pr-6"
+  end
+
   def render_header_cell(cell, **attrs)
     content_tag(:th, header_content(cell), class: %(
       border-b

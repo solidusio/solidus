@@ -1,6 +1,7 @@
 <div
   class="
     <%= 'rounded-lg border border-gray-100' unless @options[:embedded] %>
+    <%= embedded_alignment_classes if @options[:embedded] %>
     <%= 'overflow-hidden' unless @search %>
   "
   data-controller="<%= stimulus_id %>"
