@@ -1,0 +1,6 @@
+<% form = SolidusAdmin::FormBuilder.new(:product, Spree::Product.new(price: 19.99, cost_price: 17, cost_currency: "USD"), self, {}) %>
+
+<div class="mb-8 flex flex-col gap-6 max-w-md">
+  <%= render current_component.new(form:, method: :price, hint: "Fixed currency") %>
+  <%= render current_component.new(form:, method: :cost_price, currency_method: :cost_currency, currencies: %w[USD EUR GBP JPY]) %>
+</div>
