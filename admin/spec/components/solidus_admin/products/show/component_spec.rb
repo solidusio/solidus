@@ -11,7 +11,7 @@ RSpec.describe SolidusAdmin::Products::Show::Component, type: :component do
       image1 = create(:image, viewable: product.master, attachment: File.open(Spree::Core::Engine.root.join("lib", "spree", "testing_support", "fixtures", "blank.jpg")))
       image2 = create(:image, viewable: product.master, attachment: File.open(Spree::Core::Engine.root.join("lib", "spree", "testing_support", "fixtures", "blank.jpg")))
 
-      ActiveStorage::Current.url_options = {host: "example.com"}
+      stub_image_urls
       render_inline(component)
 
       expect(page).to have_content(image1.filename)

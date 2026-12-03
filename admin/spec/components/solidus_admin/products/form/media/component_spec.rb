@@ -26,6 +26,7 @@ RSpec.describe SolidusAdmin::Products::Form::Media::Component, type: :component 
     let!(:second_image) { create(:image, viewable: product.master, position: 2) }
 
     before do
+      stub_image_urls
       allow(product.master).to receive(:images).and_return([first_image, second_image])
     end
 
@@ -59,7 +60,7 @@ RSpec.describe SolidusAdmin::Products::Form::Media::Component, type: :component 
     it "renders image thumbnails" do
       render_inline(component)
 
-      expect(page).to have_selector("td")
+      expect(page).to have_selector("td img[src='#{ImageUrlStubs::FIXTURE_IMAGE_URL}']", count: 2)
     end
 
     it "renders date added column" do
