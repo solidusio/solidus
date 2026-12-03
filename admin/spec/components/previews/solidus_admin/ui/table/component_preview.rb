@@ -8,24 +8,17 @@ class SolidusAdmin::UI::Table::ComponentPreview < ViewComponent::Preview
   # @param filters toggle "Visible only with the Search Bar enabled"
   # @param batch_actions toggle
   # @param scopes toggle
-  # @param sortable select :sortable_select
-  def overview(search_bar: false, filters: false, batch_actions: false, scopes: false, sortable: nil)
+  # @param sortable select { choices: [disabled, handle, row] }
+  def overview(search_bar: false, filters: false, batch_actions: false, scopes: false, sortable: "disabled")
     render current_component.new(
       id: "simple-list",
       data: table_data(batch_actions, sortable),
       search: search_bar ? search_options(filters, scopes) : nil,
-      sortable: sortable ? sortable_options(sortable) : nil
+      sortable: sortable_options(sortable)
     )
   end
 
   private
-
-  def sortable_select
-    {
-      choices: %i[row handle],
-      include_blank: true
-    }
-  end
 
   def table_data(batch_actions, sortable)
     columns = [
@@ -39,7 +32,10 @@ class SolidusAdmin::UI::Table::ComponentPreview < ViewComponent::Preview
     if sortable == "handle"
       columns.unshift({
         header: "",
-        data: ->(_) { component("ui/icon").new(name: "draggable", class: "w-5 h-5 cursor-pointer handle") }
+        data: ->(_) {
+          component("ui/icon").new(name: "draggable", class: "w-5 h-5 cursor-pointer handle")
+        },
+        col: {class: "w-[40px]"}
       })
     end
     {
@@ -107,11 +103,10 @@ class SolidusAdmin::UI::Table::ComponentPreview < ViewComponent::Preview
   end
 
   def sortable_options(sortable)
-    options = {
-      url: ->(_) { "#" },
-      param: "position"
-    }
-    options[:handle] = ".handle" if sortable == "handle"
+    return nil if sortable == "disabled"
+
+    options = {url: ->(_) { "#" }}
+    options[:handle] = false if sortable == "row"
     options
   end
 end

@@ -27,5 +27,6 @@ describe "Taxonomies", :js, type: :feature do
     let(:factory) { :taxonomy }
     let(:displayed_attribute) { :name }
     let(:path) { solidus_admin.taxonomies_path }
+    let(:handle) { ".handle" }
   end
 end

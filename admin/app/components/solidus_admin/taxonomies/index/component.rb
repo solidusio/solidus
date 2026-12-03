@@ -11,8 +11,7 @@ class SolidusAdmin::Taxonomies::Index::Component < SolidusAdmin::UI::Pages::Inde
 
   def sortable_options
     {
-      url: ->(taxonomy) { solidus_admin.move_taxonomy_path(taxonomy) },
-      param: "position"
+      url: ->(taxonomy) { solidus_admin.move_taxonomy_path(taxonomy) }
     }
   end
 
