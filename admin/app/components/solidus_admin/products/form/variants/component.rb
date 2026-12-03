@@ -13,6 +13,18 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def search_key = :sku_or_option_values_name_or_option_values_presentation_cont
 
+  def filters
+    [
+      {
+        label: chosen_stock_location_ids.any? ? t(".locations", count: chosen_stock_location_ids.size) : t(".all_locations"),
+        combinator: "or",
+        attribute: "stock_items_stock_location_id",
+        predicate: "in",
+        options: Spree::StockLocation.pluck(:name, :id)
+      }
+    ]
+  end
+
   def rows = @product.variants.ransack(search_params).result(distinct: true)
 
   def table_summary = t(".showing", count: rows.size)
@@ -60,7 +72,7 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
             safe_join(
               [
                 tag.span(variant.display_price&.to_html),
-                tag.span(t(".available", on_hand:, count: locations))
+                tag.span(t(".available", on_hand:, count: locations), class: "text-xs")
               ]
             )
           end
@@ -69,13 +81,29 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
     ]
   end
 
+  def chosen_stock_location_ids
+    conditions = search_params
+      &.dig(:g)
+      &.values
+      &.flat_map { _1[:c]&.values || [] } || []
+
+    conditions
+      .select { _1[:a]&.include?("stock_items_stock_location_id") }
+      .flat_map { _1[:v] }.map(&:to_i)
+  end
+
   def stock_by_variant
-    @stock_by_variant ||= Spree::StockItem
-      .joins(:stock_location)
-      .merge(Spree::StockLocation.active)
-      .where(variant_id: rows.map(&:id))
-      .group(:variant_id)
-      .pluck(:variant_id, Arel.sql("SUM(count_on_hand)"), Arel.sql("COUNT(*)"))
-      .to_h { |variant_id, on_hand, locations| [variant_id, [on_hand, locations]] }
+    @stock_by_variant ||= begin
+      stock_items = Spree::StockItem
+        .joins(:stock_location)
+        .merge(Spree::StockLocation.active)
+        .where(variant_id: rows.map(&:id))
+      stock_items = stock_items.where(stock_location_id: chosen_stock_location_ids) if chosen_stock_location_ids.any?
+
+      stock_items
+        .group(:variant_id)
+        .pluck(:variant_id, Arel.sql("SUM(count_on_hand)"), Arel.sql("COUNT(*)"))
+        .to_h { |variant_id, on_hand, locations| [variant_id, [on_hand, locations]] }
+    end
   end
 end
