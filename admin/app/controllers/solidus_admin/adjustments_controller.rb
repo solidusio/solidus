@@ -18,6 +18,7 @@ class SolidusAdmin::AdjustmentsController < SolidusAdmin::BaseController
 
   def lock
     @adjustments = @order.all_adjustments.not_finalized.where(id: params[:id])
+    authorize_each! @adjustments
     @adjustments.each(&:finalize!)
     flash[:notice] = t(".success")
 
@@ -26,6 +27,7 @@ class SolidusAdmin::AdjustmentsController < SolidusAdmin::BaseController
 
   def unlock
     @adjustments = @order.all_adjustments.finalized.where(id: params[:id])
+    authorize_each! @adjustments
     @adjustments.each(&:unfinalize!)
     flash[:notice] = t(".success")
 
@@ -34,6 +36,7 @@ class SolidusAdmin::AdjustmentsController < SolidusAdmin::BaseController
 
   def destroy
     @adjustments = @order.all_adjustments.where(id: params[:id])
+    authorize_each! @adjustments
     @adjustments.destroy_all
     flash[:notice] = t(".success")
 
@@ -43,8 +46,7 @@ class SolidusAdmin::AdjustmentsController < SolidusAdmin::BaseController
   private
 
   def load_adjustments
-    @adjustments = @order
-      .all_adjustments
+    @adjustments = accessible(@order.all_adjustments)
       .order("adjustable_type ASC, created_at ASC")
       .ransack(params[:q])
       .result
@@ -52,5 +54,6 @@ class SolidusAdmin::AdjustmentsController < SolidusAdmin::BaseController
 
   def load_order
     @order = Spree::Order.find_by!(number: params[:order_id])
+    authorize! :show, @order
   end
 end

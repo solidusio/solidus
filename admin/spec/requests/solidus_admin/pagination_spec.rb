@@ -32,4 +32,28 @@ RSpec.describe "SolidusAdmin pagination", type: :request do
       expect(current_page.to_sql).to match(/ORDER BY .*.name. ASC, .*.id. ASC/i)
     end
   end
+
+  describe "page links" do
+    before do
+      stub_const("SolidusAdmin::ResourcesController::DEFAULT_PER_PAGE", 1)
+      create_list(:tax_category, 3)
+    end
+
+    def page_link(rel)
+      Nokogiri::HTML(response.body).at_css("a[rel=#{rel}]")["href"]
+    end
+
+    it "links to the previous and next pages, keeping the other query parameters" do
+      get solidus_admin.tax_categories_path(page: 2, q: {name_cont: "Tax"})
+
+      expect(page_link(:prev)).to eq(solidus_admin.tax_categories_path(page: 1, q: {name_cont: "Tax"}))
+      expect(page_link(:next)).to eq(solidus_admin.tax_categories_path(page: 3, q: {name_cont: "Tax"}))
+    end
+
+    it "does not let request parameters change where the links point" do
+      get solidus_admin.tax_categories_path, params: {script_name: "//evil.example", host: "evil.example"}
+
+      expect(page_link(:next)).to start_with("#{solidus_admin.tax_categories_path}?")
+    end
+  end
 end

@@ -7,7 +7,7 @@ module SolidusAdmin
 
     def index
       taxonomies = apply_search_to(
-        Spree::Taxonomy.all,
+        accessible(Spree::Taxonomy),
         param: :q
       )
 
@@ -20,6 +20,7 @@ module SolidusAdmin
 
     def destroy
       @taxonomies = Spree::Taxonomy.where(id: params[:id])
+      authorize_each! @taxonomies
 
       Spree::Taxonomy.transaction { @taxonomies.destroy_all }
 

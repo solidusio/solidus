@@ -6,7 +6,7 @@ module SolidusAdmin
 
     def index
       shipping_methods = apply_search_to(
-        Spree::ShippingMethod.order(id: :desc),
+        accessible(Spree::ShippingMethod).order(id: :desc),
         param: :q
       )
 
@@ -19,6 +19,7 @@ module SolidusAdmin
 
     def destroy
       @shipping_methods = Spree::ShippingMethod.where(id: params[:id])
+      authorize_each! @shipping_methods
 
       Spree::ShippingMethod.transaction { @shipping_methods.destroy_all }
 

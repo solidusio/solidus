@@ -15,7 +15,7 @@ module SolidusAdmin
 
     def index
       users = apply_search_to(
-        Spree.user_class.order(created_at: :desc, id: :desc),
+        accessible(Spree.user_class).order(created_at: :desc, id: :desc),
         param: :q
       )
 
@@ -36,7 +36,7 @@ module SolidusAdmin
     def update_addresses
       set_address_from_params
 
-      if @address.valid? && @user.update(user_params)
+      if @address.valid? && @user.update(address_params)
         flash[:notice] = t(".#{@type}.success")
 
         respond_to do |format|
@@ -74,6 +74,7 @@ module SolidusAdmin
 
     def destroy
       @users = Spree.user_class.where(id: params[:id])
+      authorize_each! @users
 
       Spree.user_class.transaction { @users.destroy_all }
 
@@ -85,12 +86,11 @@ module SolidusAdmin
 
     def set_user
       @user = Spree.user_class.find(params[:id])
+      authorize! action_name.to_sym, @user
     end
 
-    def user_params
+    def address_params
       params.require(:user).permit(
-        :user_id,
-        permitted_user_attributes,
         bill_address_attributes: permitted_address_attributes,
         ship_address_attributes: permitted_address_attributes
       )
@@ -100,24 +100,24 @@ module SolidusAdmin
     #   Since the update is being performed via the @user, and not directly on
     #   the @address, we sadly don't seem to get these errors automatically.
     def set_address_from_params
-      if user_params.key?(:bill_address_attributes)
-        @address = Spree::Address.new(user_params[:bill_address_attributes])
+      if address_params.key?(:bill_address_attributes)
+        @address = Spree::Address.new(address_params[:bill_address_attributes])
         @type = "bill"
-      elsif user_params.key?(:ship_address_attributes)
-        @address = Spree::Address.new(user_params[:ship_address_attributes])
+      elsif address_params.key?(:ship_address_attributes)
+        @address = Spree::Address.new(address_params[:ship_address_attributes])
         @type = "ship"
       end
     end
 
     def set_orders
       params[:q] ||= {}
-      @search = Spree::Order.reverse_chronological.ransack(params[:q].merge(user_id_eq: @user.id))
+      @search = Spree::Order.where(user_id: @user.id).reverse_chronological.ransack(params[:q])
       @orders = @search.result.page(params[:page]).per(Spree::Config.admin_products_per_page)
     end
 
     def set_items
       params[:q] ||= {}
-      @search = Spree::Order.reverse_chronological.includes(line_items: {variant: [:product, {option_values: :option_type}]}).ransack(params[:q].merge(user_id_eq: @user.id))
+      @search = Spree::Order.where(user_id: @user.id).reverse_chronological.includes(line_items: {variant: [:product, {option_values: :option_type}]}).ransack(params[:q])
       @orders = @search.result.page(params[:page]).per(Spree::Config.admin_products_per_page)
       @items = @orders&.map(&:line_items)&.flatten
     end

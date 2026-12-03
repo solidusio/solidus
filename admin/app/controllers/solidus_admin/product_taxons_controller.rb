@@ -31,6 +31,7 @@ module SolidusAdmin
 
     def load_product
       @product = Spree::Product.friendly.find(params[:product_id])
+      authorize! action_name.to_sym, Spree::Classification.new(product_id: @product.id)
     end
 
     def init_taxon

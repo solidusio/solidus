@@ -20,7 +20,8 @@ module SolidusAdmin::ControllerHelpers::Theme
       session[session_key] = requested_theme
 
       flash[:notice] = t("spree.theme_changed")
-      redirect_to params.except(:switch_to_theme, :system_theme).permit!.to_h.merge(account_menu_open: true)
+      query = request.query_parameters.except("switch_to_theme", "system_theme").merge("account_menu_open" => true)
+      redirect_to "#{request.path}?#{query.to_query}"
     end
   end
 
