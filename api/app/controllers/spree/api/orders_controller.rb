@@ -37,7 +37,7 @@ module Spree
       def create
         authorize! :create, Order
 
-        if can?(:admin, Order)
+        if can?(:admin_create, Order)
           @order = Spree::Core::Importer::Order.import(determine_order_user, order_params)
           respond_with(@order, default_template: :show, status: 201)
         else
@@ -70,6 +70,7 @@ module Spree
         ]
         @orders = paginate(
           Spree::Order
+            .accessible_by(current_ability, :index)
             .ransack(params[:q])
             .result
             .includes(orders_includes)
@@ -86,7 +87,7 @@ module Spree
         authorize! :update, @order, order_token
 
         user_id = params[:order][:user_id]
-        if can?(:admin, @order) && user_id
+        if can?(:admin_update, @order) && user_id
           user = Spree.user_class.accessible_by(current_ability, :show).find(user_id)
         end
 
@@ -168,29 +169,37 @@ module Spree
       end
 
       def permitted_order_attributes
-        if can?(:admin, Spree::Order)
-          super + admin_order_attributes
-        else
-          # We need to remove the `:amount` attribute from payments_attributes
-          # for non-admin users. Unfortunately, order_attributes uses the
-          # checkout_payment_attributes instead of the payment_attributes, which
-          # needs to be able to set the amount.
-          #
-          # We're doing a deep_dup here to avoid modifying the original
-          # permitted attributes, which could have unintended side effects.
-          order_attributes = super.deep_dup
+        # We're doing a deep_dup here to avoid modifying the original
+        # permitted attributes, which could have unintended side effects.
+        order_attributes = super.deep_dup
 
-          payments_attributes = order_attributes.find do |attribute|
-            attribute.is_a?(Hash) && attribute.has_key?(:payments_attributes)
+        if can_admin_action?(Spree::Order)
+          # order_attributes only has the shipment attributes customers can
+          # set at checkout. Admins can set all of them.
+          shipments_attributes = order_attributes.find do |attribute|
+            attribute.is_a?(Hash) && attribute.has_key?(:shipments_attributes)
           end
-          payments_attributes[:payments_attributes] -= [:amount]
+          shipments_attributes[:shipments_attributes] |= permitted_attributes.shipment_attributes
 
+          permit_payment_amount(order_attributes) +
+            admin_order_attributes.reject { |attribute| attribute == :user_id && action_name == "update" }
+        else
           order_attributes
         end
       end
 
+      def permit_payment_amount(attributes)
+        attributes.map do |attribute|
+          if attribute.is_a?(Hash) && attribute.key?(:payments_attributes)
+            attribute.merge(payments_attributes: attribute[:payments_attributes] | [:amount])
+          else
+            attribute
+          end
+        end
+      end
+
       def permitted_shipment_attributes
-        if can?(:admin, Spree::Shipment)
+        if can_admin_action?(Spree::Order)
           super + admin_shipment_attributes
         else
           super
@@ -204,7 +213,7 @@ module Spree
           "permitted_order_attributes uses the permitted_checkout_payment_attributes " \
           "method to determine the permitted attributes for payments."
         )
-        if can?(:admin, Spree::Payment)
+        if can_admin_action?(Spree::Order)
           super + admin_payment_attributes
         else
           super

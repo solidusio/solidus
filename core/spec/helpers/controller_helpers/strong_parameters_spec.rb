@@ -19,6 +19,18 @@ RSpec.describe Spree::Core::ControllerHelpers::StrongParameters, type: :controll
     end
   end
 
+  describe "#permitted_checkout_payment_attributes" do
+    subject(:payments_attributes) do
+      controller.permitted_checkout_payment_attributes.find { |attribute|
+        attribute.is_a?(Hash) && attribute.key?(:payments_attributes)
+      }[:payments_attributes]
+    end
+
+    it "does not permit the payment amount" do
+      expect(payments_attributes).not_to include(:amount)
+    end
+  end
+
   describe "#permitted_order_attributes" do
     it "returns Array class" do
       expect(controller.permitted_order_attributes.class).to eq Array

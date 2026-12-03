@@ -117,6 +117,12 @@ module Spree
       params
     end
 
+    # @deprecated This method is deprecated and will be removed in Solidus 5.0.0.
+    #
+    # This behaviour is no longer needed since the amount is no longer a
+    # permitted attribute. Instead, payment amounts are set automatically in an
+    # after_create callback for payments with an amount of zero.
+    #
     # This is a strange thing to do since an order can have multiple payments
     # but we always assume that it only has a single payment and that its
     # amount should be the current order total after store credit is applied.
@@ -160,5 +166,11 @@ module Spree
 
       params
     end
+    deprecate set_payment_parameters_amount: <<~MSG.squish, deprecator: Spree.deprecator
+      Remove this call from your controllers. Payment amounts are no longer
+      permitted parameters, so the amount it sets is ignored. New checkout
+      payments are now set to the order's remaining balance automatically (see
+      `Spree::Config.balance_checkout_payment_on_create`).
+    MSG
   end
 end

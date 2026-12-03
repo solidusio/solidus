@@ -38,35 +38,78 @@ RSpec.describe "Cart", type: :request do
   end
 
   context "#update" do
+    subject { patch cart_path, params: }
+
     let(:order) { create(:order_with_line_items, user: nil, store: store) }
 
-    context "when authorization", with_guest_session: true do
-      it "renders the edit view (on failure)" do
-        # email validation is only after address state
-        order.update_column(:state, "delivery")
-        patch cart_path, params: {order: {email: ""}}
-        expect(response).to render_template :show
+    context "with guest authorization", with_guest_session: true do
+      context "with an invalid email" do
+        let(:params) { {order: {email: ""}} }
+
+        it "renders the edit view (on failure)" do
+          # email validation is only after address state
+          order.update_column(:state, "delivery")
+          subject
+          expect(response).to render_template :show
+        end
       end
 
-      it "redirects to cart path (on success)" do
-        patch cart_path, params: {order: {email: "test@email.com"}}
-        expect(response).to redirect_to(cart_path)
+      context "with a valid email" do
+        let(:params) { {order: {email: "test@email.com"}} }
+
+        it "redirects to cart path (on success)" do
+          subject
+          expect(response).to redirect_to(cart_path)
+        end
       end
 
-      it "advances the order if :checkout button is pressed" do
-        expect do
-          patch cart_path, params: {checkout: true}
-        end.to change { order.reload.state }.from("cart").to("address")
+      context "when checkout button is pressed" do
+        let(:params) { {checkout: true} }
 
-        expect(response).to redirect_to checkout_state_path("address")
+        it "advances the order" do
+          expect do
+            subject
+          end.to change { order.reload.state }.from("cart").to("address")
+
+          expect(response).to redirect_to checkout_state_path("address")
+        end
+      end
+
+      context "when submitting a variant id for new and existing line items" do
+        let(:line_item) { order.line_items.first }
+        let(:new_variant) { create(:variant) }
+        let(:new_line_item_variant) { create(:variant) }
+        let(:params) {
+          {
+            order: {
+              line_items_attributes: {
+                "0" => {id: line_item.id, variant_id: new_variant.id},
+                "1" => {variant_id: new_line_item_variant.id, quantity: 1}
+              }
+            }
+          }
+        }
+
+        it "doesn't change the variant on the existing line item" do
+          expect { subject }.not_to change { line_item.reload.variant_id }
+        end
+
+        it "creates a new line item" do
+          expect { subject }
+            .to change { order.reload.line_items.count }
+            .by(1)
+
+          expect(order.line_items.last.variant).to eq(new_line_item_variant)
+        end
       end
 
       context "when sending payment attributes" do
         let(:check) { create(:check_payment_method) }
+        let(:params) { {order: {payments_attributes: [{amount: 10.0, payment_method_id: check.id}]}} }
 
         it "does not allow creating a payment" do
           expect {
-            patch cart_path, params: {order: {payments_attributes: [{amount: 10.0, payment_method_id: check.id}]}}
+            subject
           }.not_to change { order.reload.payments.count }
         end
       end

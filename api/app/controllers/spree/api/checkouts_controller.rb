@@ -42,7 +42,7 @@ module Spree
       def update
         authorize! :update, @order, order_token
 
-        if can?(:admin, @order) && user_id.present?
+        if can?(:admin_update, @order) && user_id.present?
           user = Spree.user_class.accessible_by(current_ability, :show).find(user_id)
         end
 
@@ -89,11 +89,7 @@ module Spree
       end
 
       def massaged_params
-        massaged_params = params.deep_dup
-
-        set_payment_parameters_amount(massaged_params, @order)
-
-        massaged_params
+        params.deep_dup
       end
 
       # Should be overridden if you have areas of your checkout that don't match

@@ -5,6 +5,10 @@ module Spree
   #
   # It's a good candidate as base class for other credit card based payment methods.
   class PaymentMethod::CreditCard < PaymentMethod
+    def allows_amount_changes?
+      true
+    end
+
     def payment_source_class
       Spree::CreditCard
     end

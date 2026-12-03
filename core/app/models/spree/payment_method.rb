@@ -141,6 +141,17 @@ module Spree
       type.demodulize.underscore
     end
 
+    # Whether the amount of a payment using this payment method can be changed
+    # after the customer has submitted it. Only return true if the payment
+    # gateway charges the amount it is sent when the payment is processed, not
+    # an amount the customer approved earlier.
+    #
+    # @see Spree::AppConfiguration#balance_checkout_payment_before_complete
+    # @return [Boolean] whether the amount can be changed (default: +false+)
+    def allows_amount_changes?
+      false
+    end
+
     def payment_profiles_supported?
       false
     end
