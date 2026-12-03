@@ -8,3 +8,7 @@ en:
   showing:
     one: "Showing 1 variant"
     other: "Showing %{count} variants"
+  all_locations: "All locations"
+  locations:
+    one: "1 location"
+    other: "%{count} locations"

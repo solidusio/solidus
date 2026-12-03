@@ -18,7 +18,7 @@ describe "Product variants", type: :feature do
       expect(page).to have_content("Showing 1 variant")
       expect(page).to have_css("td", text: "Cotton")
       expect(page).to have_css("td", text: "$12.34")
-      expect(page).to have_css("td", text: "available at")
+      expect(page).to have_css("td", text: "available")
     end
     expect(page).to be_axe_clean
   end
@@ -38,7 +38,7 @@ describe "Product variants", type: :feature do
 
     within(panel(title: "Variants")) do
       expect(page).to have_css("tr", text: "Cotton")
-      within("tr", text: "Cotton") { expect(page).to have_content("7 available at 2 locations") }
+      within("tr", text: "Cotton") { expect(page).to have_css("span", exact_text: "7 available at 2 locations") }
     end
   end
 
@@ -89,6 +89,69 @@ describe "Product variants", type: :feature do
 
     expect(page).to have_current_path(/option_values_presentation_cont%5D=Cotton/)
     expect(page).to have_no_content("Product was successfully updated")
+  end
+
+  it "shows stock available only at the chosen stock locations", :js do
+    ny = create(:stock_location, name: "NY")
+    la = create(:stock_location, name: "LA")
+    product = create(:product, slug: "just-a-prod")
+    variant = create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    variant.stock_items.find_by(stock_location: ny).set_count_on_hand(3)
+    variant.stock_items.find_by(stock_location: la).set_count_on_hand(4)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      within("tr", text: "Cotton") { expect(page).to have_content("7 available at 2 locations") }
+
+      find("summary", text: "All locations").click
+      check "LA"
+
+      within("tr", text: "Cotton") { expect(page).to have_content("4 available at 1 location") }
+      expect(page).to have_css("summary", text: "1 location")
+      expect(page).to have_no_css("summary", text: "All locations")
+    end
+  end
+
+  it "counts only chosen stock locations the variant is stocked at", :js do
+    ny = create(:stock_location, name: "NY")
+    create(:stock_location_without_variant_propagation, name: "SF")
+    product = create(:product, slug: "just-a-prod")
+    variant = create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    variant.stock_items.find_by(stock_location: ny).set_count_on_hand(3)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      find("summary", text: "All locations").click
+      check "NY"
+      find("summary", text: "1 location").click
+      check "SF"
+
+      expect(page).to have_css("summary", text: "2 locations")
+      within("tr", text: "Cotton") { expect(page).to have_content("3 available at 1 location") }
+    end
+  end
+
+  it "hides variants without a stock item at the chosen stock locations", :js do
+    create(:stock_location, name: "NY")
+    sf = create(:stock_location_without_variant_propagation, name: "SF")
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    polyester = create(:variant, product:, option_values: [create(:option_value, presentation: "Polyester")])
+    sf.propagate_variant(polyester)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      expect(page).to have_css("td", text: "Cotton")
+
+      find("summary", text: "All locations").click
+      check "SF"
+
+      expect(page).to have_no_css("td", text: "Cotton")
+      within("tr", text: "Polyester") { expect(page).to have_content("0 available at 1 location") }
+    end
   end
 
   it "deletes variants in batch", :js do
