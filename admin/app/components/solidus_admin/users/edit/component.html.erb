@@ -19,23 +19,29 @@
 
       <%= render component('ui/panel').new(title: Spree.user_class.model_name.human) do %>
         <%= solidus_form_for @resource, url: form_url, html: { id: form_id, autocomplete: "off" } do |f| %>
-          <div class="py-1.5">
-            <%= f.text_field(:email) %>
-          </div>
-          <div class="py-1.5">
-            <%= f.password_field(:password) %>
-          </div>
-          <div class="py-1.5">
-            <%= f.password_field(:password_confirmation) %>
-          </div>
+          <% if helpers.can?(:update_email, @resource) %>
+            <div class="py-1.5">
+              <%= f.text_field(:email) %>
+            </div>
+          <% end %>
+          <% if helpers.can?(:update_password, @resource) %>
+            <div class="py-1.5">
+              <%= f.password_field(:password) %>
+            </div>
+            <div class="py-1.5">
+              <%= f.password_field(:password_confirmation) %>
+            </div>
+          <% end %>
           <% if @resource.respond_to?(:timezone) %>
             <div class="py-1.5">
               <%= f.select(:timezone, ActiveSupport::TimeZone.all.map { [_1.to_s, _1.name] }, include_blank: t("spree.none")) %>
             </div>
           <% end %>
-          <div class="py-1.5">
-            <%= f.checkbox_row(:spree_role_ids, options: role_options, row_title: "Roles", layout: :subsection) %>
-          </div>
+          <% if role_options.any? %>
+            <div class="py-1.5">
+              <%= f.checkbox_row(:spree_role_ids, options: role_options, row_title: "Roles", layout: :subsection) %>
+            </div>
+          <% end %>
           <div class="py-1.5 text-center">
             <%= f.submit(text: t(".update")) %>
             <%= render component("ui/button").new(tag: :a, text: t(".cancel"), href: back_url, scheme: :secondary) %>

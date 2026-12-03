@@ -7,6 +7,9 @@ json.cache! [I18n.locale, order, order_attributes] do
   json.display_total(order.display_total.to_s)
   json.display_ship_total(order.display_ship_total)
   json.display_tax_total(order.display_tax_total)
-  json.token(order.guest_token)
   json.checkout_steps(order.checkout_steps)
+end
+
+if can?(:update, order)
+  json.token(order.guest_token)
 end

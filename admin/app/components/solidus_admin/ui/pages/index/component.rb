@@ -80,11 +80,15 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
   end
 
   def prev_page_path
-    solidus_admin.url_for(**request.params, page: @page.current_page - 1, only_path: true) if @page && !@page.first_page?
+    page_path(@page.current_page - 1) if @page && !@page.first_page?
   end
 
   def next_page_path
-    solidus_admin.url_for(**request.params, page: @page.next_page, only_path: true) if @page&.next_page
+    page_path(@page.next_page) if @page&.next_page
+  end
+
+  def page_path(page)
+    "#{request.path}?#{request.query_parameters.merge("page" => page).to_query}"
   end
 
   def search_options

@@ -166,9 +166,14 @@ RSpec.describe Spree::Core::ControllerHelpers::PaymentParameters, type: :control
     end
   end
 
-  describe "#set_payment_parameters_amount" do
+  describe "#set_payment_parameters_amount", :silence_deprecations do
     subject do
       controller.set_payment_parameters_amount(params, order)
+    end
+
+    it "is deprecated" do
+      expect(Spree.deprecator).to receive(:warn).with(/set_payment_parameters_amount/, any_args)
+      subject
     end
 
     let(:params) do

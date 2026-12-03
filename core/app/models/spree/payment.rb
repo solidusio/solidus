@@ -34,6 +34,7 @@ module Spree
 
     # invalidate previously entered payments
     after_create :invalidate_old_payments
+    after_create :balance_checkout_amount
 
     attr_accessor :request_env
 
@@ -151,6 +152,23 @@ module Spree
       payment_method.try!(:store_credit?)
     end
 
+    # Used to set the amount of a payment to the remaining balance of the order
+    # after store credit is applied. This is used in a before transition to
+    # complete callback to ensure the order is not underpaid. Most of the time
+    # this should be a no-op.
+    def balance_amount!
+      new_amount = balanced_amount
+      return if amount == new_amount
+
+      update!(amount: new_amount)
+    end
+
+    # @return [Boolean] true when this payment's amount is less than what is
+    #   left to pay on the order after store credit and other valid payments
+    def insufficient?
+      amount < balanced_amount
+    end
+
     private
 
     def source_actions
@@ -201,6 +219,28 @@ module Spree
       payment_method.create_profile(self)
     rescue ActiveMerchant::ConnectionError => error
       gateway_error error
+    end
+
+    def balanced_amount
+      other_payments_total = order.payments.valid.not_store_credits.where.not(id:).sum(:amount)
+
+      [order.order_total_after_store_credit - other_payments_total, 0].max
+    end
+
+    # Used to help ensure payments will cover the order total when they're
+    # initially created. We won't balance any payments with a non-zero amount or
+    # store credits. And our logic will skip any payments created after the
+    # order is completed.
+    #
+    # This replaces our previous logic that would set the amount of the first
+    # payment during some checkout calls by injecting it into the attributes.
+    def balance_checkout_amount
+      return unless Spree::Config.balance_checkout_payment_on_create
+      return if store_credit? || !amount.zero? || !checkout? || order.completed?
+
+      # Need to use update_column to avoid after_save callbacks. Which would
+      # trigger extra calls to create_payment_profile.
+      update_column(:amount, balanced_amount)
     end
 
     def invalidate_old_payments

@@ -32,11 +32,13 @@ module SolidusAdmin
 
     def new
       @resource ||= resource_class.new
+      authorize! :new, @resource
       render new_component.new(@resource)
     end
 
     def create
       @resource ||= resource_class.new(permitted_resource_params)
+      authorize! :create, @resource
 
       if @resource.save
         flash[:notice] = t(".success")
@@ -73,6 +75,7 @@ module SolidusAdmin
 
     def destroy
       @resource = resource_class.where(id: params[:id])
+      authorize_each! @resource
 
       resource_class.transaction { @resource.destroy_all }
 
@@ -92,7 +95,7 @@ module SolidusAdmin
 
     def set_paginated_resources
       @resources ||= apply_search_to(
-        resources_collection,
+        accessible(resources_collection),
         param: :q
       ).tap do |resources|
         instance_variable_set("@#{plural_resource_name}", resources)
@@ -114,6 +117,7 @@ module SolidusAdmin
 
     def set_resource
       @resource ||= resource_class.find(params[:id]).tap do |resource|
+        authorize! action_name.to_sym, resource
         instance_variable_set("@#{resource_name}", resource)
       end
     end

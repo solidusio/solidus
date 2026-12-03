@@ -9,12 +9,11 @@ module Spree::Api
     let(:line_item) { create(:line_item) }
 
     let(:attributes) {
-      [:number, :item_total, :display_total, :total,
-        :state, :adjustment_total,
-        :user_id, :created_at, :updated_at,
-        :completed_at, :payment_total, :shipment_state,
-        :payment_state, :email, :special_instructions,
-        :total_quantity, :display_item_total, :currency, :customer_metadata]
+      [:number, :item_total, :display_total, :total, :state, :adjustment_total,
+        :user_id, :created_at, :updated_at, :completed_at, :payment_total,
+        :shipment_state, :payment_state, :email, :special_instructions,
+        :total_quantity, :display_item_total, :currency, :customer_metadata,
+        :token]
     }
 
     let(:address_params) { {country_id: Country.first.id, state_id: State.first.id} }
@@ -39,9 +38,9 @@ module Spree::Api
         response
       end
 
-      context "when the current user cannot administrate the order" do
+      context "when the current user can admin but cannot admin_create orders" do
         custom_authorization! do |_|
-          can :create, Spree::Order
+          can [:admin], Spree::Order
         end
 
         it "does not include unpermitted params, or allow overriding the user" do
@@ -154,9 +153,9 @@ module Spree::Api
         end
       end
 
-      context "when the current user can administrate the order" do
+      context "when the current user can admin_create orders" do
         custom_authorization! do |_|
-          can [:admin, :create], Spree::Order
+          can [:admin_create], Spree::Order
           can :show, Spree.user_class
         end
 
@@ -171,9 +170,24 @@ module Spree::Api
         it { is_expected.to be_successful }
       end
 
-      context "when the current user can administrate the order but cannot see users" do
+      context "when the current user can admin_update but cannot admin_create orders" do
         custom_authorization! do |_|
-          can [:admin, :create], Spree::Order
+          can [:admin_update, :create], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "does not include unpermitted params, or allow overriding the user" do
+          subject
+          expect(response).to be_successful
+          order = Spree::Order.last
+          expect(order.user).to eq current_api_user
+          expect(order.created_at).not_to eq date_override
+        end
+      end
+
+      context "when the current user can admin_create orders but cannot see users" do
+        custom_authorization! do |_|
+          can [:admin_create], Spree::Order
         end
 
         it { is_expected.to be_not_found }
@@ -321,16 +335,60 @@ module Spree::Api
               }.not_to change { Spree::Payment.count }
             end
           end
+
+          context "when passing an amount" do
+            let!(:payment_method) { create(:check_payment_method, name: "allowed") }
+            let(:order_params) { super().merge(payments_attributes: [{payment_method_id: payment_method.id, amount: 100}]) }
+
+            it "ignores the amount parameter" do
+              expected_amount = order.order_total_after_store_credit
+
+              expect { subject }.to change { Spree::Payment.count }.by(1)
+              expect(Spree::Payment.last.amount).to eq(expected_amount)
+            end
+          end
         end
       end
 
-      context "when the user can administer the order" do
+      context "when the user can admin and update but cannot admin_update the order" do
         custom_authorization! do |_|
           can [:admin, :update], Spree::Order
           can :show, Spree.user_class
         end
 
-        it "will associate users" do
+        it "does not associate users" do
+          expect {
+            subject
+          }.not_to change { order.reload.user }
+        end
+      end
+
+      context "when the user can admin_create and update but cannot admin_update the order" do
+        custom_authorization! do |_|
+          can [:admin_create, :update], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "does not associate users" do
+          expect {
+            subject
+          }.not_to change { order.reload.user }
+        end
+
+        it "does not change forbidden attributes" do
+          expect {
+            subject
+          }.not_to change { order.reload.number }
+        end
+      end
+
+      context "when the user can admin_update the order" do
+        custom_authorization! do |_|
+          can [:admin_update], Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "associates the user" do
           expect {
             subject
           }.to change { order.reload.user }.to(user)
@@ -340,11 +398,27 @@ module Spree::Api
           expect { subject }.to change { order.reload.number }
             .to("anothernumber")
         end
+
+        context "when passing a payment amount" do
+          let!(:payment_method) { create(:check_payment_method) }
+          let(:order_params) { super().merge(payments_attributes: [{payment_method_id: payment_method.id, amount: 100}]) }
+
+          it "uses the amount parameter" do
+            expect { subject }.to change { Spree::Payment.count }.by(1)
+            expect(Spree::Payment.last.amount).to eq(100)
+          end
+        end
+
+        it "rotates the guest token when updating the user" do
+          expect {
+            subject
+          }.to change { order.reload.guest_token }
+        end
       end
 
-      context "when the user can administer the order but cannot see users" do
+      context "when the user can admin_update the order but cannot see users" do
         custom_authorization! do |_|
-          can [:admin, :update], Spree::Order
+          can [:admin_update], Spree::Order
         end
 
         it { is_expected.to be_not_found }
@@ -943,50 +1017,56 @@ module Spree::Api
       end
     end
 
-    context "as an admin" do
-      sign_in_as_admin!
+    describe "GET #index" do
+      subject { get spree.api_orders_path }
 
-      context "with no orders" do
-        before { Spree::Order.delete_all }
-        it "still returns a root :orders key" do
-          get spree.api_orders_path
-          expect(json_response["orders"]).to eq([])
-        end
-      end
+      before { create :order }
 
-      context "caching enabled" do
+      context "as an admin without access to editing orders" do
+        let!(:current_api_user) { create(:user, spree_roles: [limited_role]) }
+        let(:limited_role) { create(:role, name: "limited") }
+
         before do
-          ActionController::Base.perform_caching = true
-          3.times { Spree::Order.create }
+          Spree::Config.roles.assign_permissions "limited", [Spree::PermissionSets::OrderDisplay]
         end
 
-        it "returns unique orders" do
+        it "is not shown guest tokens" do
           get spree.api_orders_path
 
-          orders = json_response[:orders]
-          expect(orders.count).to be >= 3
-          expect(orders.map { |order| order[:id] }).to match_array Spree::Order.pluck(:id)
+          json_response["orders"].each do |order|
+            expect(order).not_to have_key("token")
+          end
+        end
+      end
+
+      context "as an admin" do
+        sign_in_as_admin!
+
+        context "with no orders" do
+          before { Spree::Order.delete_all }
+          it "still returns a root :orders key" do
+            get spree.api_orders_path
+            expect(json_response["orders"]).to eq([])
+          end
         end
 
-        after { ActionController::Base.perform_caching = false }
-      end
+        context "caching enabled" do
+          before do
+            ActionController::Base.perform_caching = true
 
-      it "lists payments source with gateway info" do
-        order.payments.push payment = create(:payment)
-        get spree.api_order_path(order)
+            create_list(:order, 3)
+          end
 
-        source = json_response[:payments].first[:source]
-        expect(source[:name]).to eq payment.source.name
-        expect(source[:cc_type]).to eq payment.source.cc_type
-        expect(source[:last_digits]).to eq payment.source.last_digits
-        expect(source[:month]).to eq payment.source.month
-        expect(source[:year]).to eq payment.source.year
-        expect(source[:gateway_customer_profile_id]).to eq payment.source.gateway_customer_profile_id
-        expect(source[:gateway_payment_profile_id]).to eq payment.source.gateway_payment_profile_id
-      end
+          it "returns unique orders" do
+            get spree.api_orders_path
 
-      context "with two orders" do
-        before { create(:order) }
+            orders = json_response[:orders]
+            expect(orders.count).to be >= 3
+            expect(orders.map { |order| order[:id] }).to match_array Spree::Order.pluck(:id)
+          end
+
+          after { ActionController::Base.perform_caching = false }
+        end
 
         it "can view all orders" do
           get spree.api_orders_path
@@ -1005,25 +1085,64 @@ module Spree::Api
           expect(json_response["current_page"]).to eq(1)
           expect(json_response["pages"]).to eq(2)
         end
+
+        context "search" do
+          before do
+            create(:order, user: nil, email: "solidus@solidus.io")
+          end
+
+          it "can query the results through a parameter" do
+            get spree.api_orders_path, params: {q: {email_cont: "solidus"}}
+            expect(json_response["orders"].count).to eq(1)
+            expect(json_response["orders"].first).to have_attributes(attributes)
+            expect(json_response["orders"].first["email"]).to eq("solidus@solidus.io")
+            expect(json_response["count"]).to eq(1)
+            expect(json_response["current_page"]).to eq(1)
+            expect(json_response["pages"]).to eq(1)
+          end
+        end
       end
 
-      context "search" do
-        before do
-          create(:order)
-          Spree::Order.last.update_attribute(:email, "solidus@solidus.io")
+      context "when the user can only read orders from some stores" do
+        custom_authorization! do |_|
+          can [:read, :admin], Spree::Order, store: {code: "accessible"}
         end
 
-        let(:expected_result) { Spree::Order.last }
+        let!(:accessible_order) { create(:order, store: create(:store, code: "accessible")) }
+        let!(:inaccessible_order) { create(:order, store: create(:store, code: "inaccessible")) }
 
-        it "can query the results through a parameter" do
-          get spree.api_orders_path, params: {q: {email_cont: "solidus"}}
-          expect(json_response["orders"].count).to eq(1)
-          expect(json_response["orders"].first).to have_attributes(attributes)
-          expect(json_response["orders"].first["email"]).to eq(expected_result.email)
-          expect(json_response["count"]).to eq(1)
-          expect(json_response["current_page"]).to eq(1)
-          expect(json_response["pages"]).to eq(1)
+        it "only lists orders from those stores" do
+          subject
+          expect(json_response["orders"].map { |order| order["number"] }).to contain_exactly(accessible_order.number)
         end
+      end
+    end
+
+    context "as an admin" do
+      sign_in_as_admin!
+
+      it "can change the tracking of a shipment of a completed order" do
+        order = create(:shipped_order)
+        shipment = order.shipments.first
+
+        put spree.api_order_path(order), params: {order: {shipments_attributes: {"0" => {id: shipment.id, tracking: "TRACKING-123"}}}}
+
+        expect(response.status).to eq(200)
+        expect(shipment.reload.tracking).to eq("TRACKING-123")
+      end
+
+      it "lists payments source with gateway info" do
+        order.payments.push payment = create(:payment)
+        get spree.api_order_path(order)
+
+        source = json_response[:payments].first[:source]
+        expect(source[:name]).to eq payment.source.name
+        expect(source[:cc_type]).to eq payment.source.cc_type
+        expect(source[:last_digits]).to eq payment.source.last_digits
+        expect(source[:month]).to eq payment.source.month
+        expect(source[:year]).to eq payment.source.year
+        expect(source[:gateway_customer_profile_id]).to eq payment.source.gateway_customer_profile_id
+        expect(source[:gateway_payment_profile_id]).to eq payment.source.gateway_payment_profile_id
       end
 
       context "creation" do

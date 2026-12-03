@@ -23,7 +23,7 @@ module SolidusAdmin
     def update_addresses
       set_address_from_params
 
-      if @address.valid? && @resource.update(permitted_resource_params)
+      if @address.valid? && @resource.update(address_params)
         flash[:notice] = t(".#{@type}.success")
 
         respond_to do |format|
@@ -55,6 +55,7 @@ module SolidusAdmin
 
     def destroy
       @resources = Spree.user_class.where(id: params[:id])
+      authorize_each! @resources
 
       Spree.user_class.transaction { @resources.destroy_all }
 
@@ -69,13 +70,36 @@ module SolidusAdmin
     def authorization_subject = Spree.user_class
 
     def permitted_resource_params
+      attributes = permitted_user_attributes
+
+      if action_name == "create" || can?(:update_email, @resource)
+        attributes |= [:email]
+      end
+
+      unless action_name == "create" || can?(:update_password, @resource)
+        attributes -= [:password, :password_confirmation]
+      end
+
+      params.require(:user).permit(*attributes, spree_role_ids: []).tap do |user_params|
+        if user_params.key?(:spree_role_ids)
+          user_params[:spree_role_ids] = assignable_role_ids(user_params[:spree_role_ids])
+        end
+      end
+    end
+
+    # Only roles the current user can manage are added or removed. The other
+    # roles of the user are kept.
+    def assignable_role_ids(requested_ids)
+      manageable_ids = Spree::Role.accessible_by(current_ability, :manage).ids
+      kept_ids = @resource ? @resource.spree_role_ids - manageable_ids : []
+
+      kept_ids + (requested_ids.compact_blank.map(&:to_i) & manageable_ids)
+    end
+
+    def address_params
       params.require(:user).permit(
-        :email,
-        :user_id,
-        *permitted_user_attributes,
         bill_address_attributes: permitted_address_attributes,
-        ship_address_attributes: permitted_address_attributes,
-        spree_role_ids: []
+        ship_address_attributes: permitted_address_attributes
       )
     end
 
@@ -93,14 +117,14 @@ module SolidusAdmin
     #   Since the update is being performed via the @resource, and not directly on
     #   the address, we sadly don't seem to get these errors automatically.
     def set_address_from_params
-      if permitted_resource_params.key?(:bill_address_attributes)
+      if address_params.key?(:bill_address_attributes)
         @address = Spree::Address.new(
-          permitted_resource_params[:bill_address_attributes]
+          address_params[:bill_address_attributes]
         )
         @type = "bill"
-      elsif permitted_resource_params.key?(:ship_address_attributes)
+      elsif address_params.key?(:ship_address_attributes)
         @address = Spree::Address.new(
-          permitted_resource_params[:ship_address_attributes]
+          address_params[:ship_address_attributes]
         )
         @type = "ship"
       end
@@ -108,13 +132,13 @@ module SolidusAdmin
 
     def set_orders
       params[:q] ||= {}
-      @search = Spree::Order.reverse_chronological.ransack(params[:q].merge(user_id_eq: @resource.id))
+      @search = Spree::Order.where(user_id: @resource.id).reverse_chronological.ransack(params[:q])
       @orders = @search.result.page(params[:page]).per(Spree::Config.admin_products_per_page)
     end
 
     def set_items
       params[:q] ||= {}
-      @search = Spree::Order.reverse_chronological.includes(line_items: {variant: [:product, {option_values: :option_type}]}).ransack(params[:q].merge(user_id_eq: @resource.id))
+      @search = Spree::Order.where(user_id: @resource.id).reverse_chronological.includes(line_items: {variant: [:product, {option_values: :option_type}]}).ransack(params[:q])
       @orders = @search.result.page(params[:page]).per(Spree::Config.admin_products_per_page)
       @items = @orders&.map(&:line_items)&.flatten
     end

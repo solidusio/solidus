@@ -154,12 +154,6 @@ RSpec.describe "Checkouts", type: :request, with_signed_in_user: true do
         end
       end
 
-      # This is the only time that we need the 'set_payment_parameters_amount'
-      # controller code, because otherwise the transition to 'confirm' will
-      # trigger the 'add_store_credit_payments' transition code which will do
-      # the same thing here.
-      # Perhaps we can just remove 'set_payment_parameters_amount' entirely at
-      # some point?
       context "when there is a checkout step between payment and confirm", partial_double_verification: false do
         before do
           @old_checkout_flow = Spree::Order.checkout_flow

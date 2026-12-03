@@ -98,6 +98,8 @@ module Spree
               before_transition to: :complete, do: :ensure_inventory_units
               around_transition to: :complete, do: :claim_promotion_usage
               if states[:payment]
+                before_transition to: :complete, do: :balance_checkout_payment_amount
+                before_transition to: :complete, do: :ensure_payments_match_order_total
                 before_transition to: :complete, do: :process_payments_before_complete
               end
 

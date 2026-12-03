@@ -1395,6 +1395,158 @@ RSpec.describe Spree::Payment, type: :model do
     end
   end
 
+  describe "#balance_amount!" do
+    let(:order) { create(:order_with_line_items) }
+    let(:payment_method) { create(:check_payment_method) }
+    let(:payment) { create(:payment, order:, payment_method:, amount: 10, state: "checkout") }
+
+    it "sets the amount to the order total after store credit" do
+      payment.balance_amount!
+      expect(payment.reload.amount).to eq(order.order_total_after_store_credit)
+    end
+
+    context "with other valid payments" do
+      before do
+        create(:payment, order:, payment_method:, amount: 30, state: "pending")
+        create(:payment, order:, payment_method:, amount: 50, state: "failed")
+      end
+
+      it "subtracts the other valid payments" do
+        payment.balance_amount!
+        expect(payment.reload.amount).to eq(order.order_total_after_store_credit - 30)
+      end
+    end
+
+    context "when the other valid payments exceed the order total" do
+      before { create(:payment, order:, payment_method:, amount: order.total + 10, state: "pending") }
+
+      it "sets the amount to zero" do
+        payment.balance_amount!
+        expect(payment.reload.amount).to eq(0)
+      end
+    end
+
+    context "when the amount is already balanced" do
+      let!(:payment) { create(:payment, order:, payment_method:, amount: order.order_total_after_store_credit, state: "checkout") }
+
+      it "does not save the payment" do
+        expect(payment).not_to receive(:update!)
+        payment.balance_amount!
+      end
+    end
+  end
+
+  describe "#insufficient?" do
+    subject { payment.insufficient? }
+
+    let(:order) { create(:order_with_line_items) }
+    let(:payment_method) { create(:check_payment_method) }
+    let(:payment) { create(:payment, order:, payment_method:, amount:, state: "checkout") }
+
+    context "when the amount is less than the remaining balance" do
+      let(:amount) { order.total - 1 }
+
+      it { is_expected.to be true }
+
+      context "with another valid payment that covers the rest" do
+        before { create(:payment, order:, payment_method:, amount: 1, state: "pending") }
+
+        it { is_expected.to be false }
+      end
+    end
+
+    context "when the amount is the remaining balance" do
+      let(:amount) { order.total }
+
+      it { is_expected.to be false }
+    end
+
+    context "when the amount is more than the remaining balance" do
+      let(:amount) { order.total + 1 }
+
+      it { is_expected.to be false }
+    end
+  end
+
+  describe "balancing the amount on create" do
+    let(:order) { create(:order_with_line_items) }
+    let(:payment_method) { create(:check_payment_method) }
+    let(:amount) { 0 }
+    let(:state) { "checkout" }
+
+    subject(:payment) { create(:payment, order:, payment_method:, amount:, state:) }
+
+    it "sets the amount to the order total after store credit" do
+      expect(payment.reload.amount).to eq(order.order_total_after_store_credit)
+    end
+
+    context "with a payment method that supports payment profiles" do
+      let(:payment_method) { create(:credit_card_payment_method) }
+
+      it "creates the payment profile once" do
+        expect_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:create_profile).once
+        expect(payment.reload.amount).to eq(order.order_total_after_store_credit)
+      end
+    end
+
+    context "when the order has other valid payments" do
+      before { create(:payment, order:, payment_method:, amount: 30, state: "pending") }
+
+      it "subtracts the other valid payments" do
+        expect(payment.reload.amount).to eq(order.order_total_after_store_credit - 30)
+      end
+    end
+
+    context "when the order has a checkout payment that the new payment invalidates" do
+      let!(:existing_payment) { create(:payment, order:, payment_method:, amount: 30, state: "checkout") }
+
+      it "ignores the invalidated payment" do
+        expect(payment.reload.amount).to eq(order.order_total_after_store_credit)
+        expect(existing_payment.reload).to be_invalid
+      end
+    end
+
+    context "when an amount is set" do
+      let(:amount) { 5 }
+
+      it "keeps the amount" do
+        expect(payment.reload.amount).to eq(5)
+      end
+    end
+
+    context "when the payment is not in the checkout state" do
+      let(:state) { "pending" }
+
+      it "keeps the amount" do
+        expect(payment.reload.amount).to eq(0)
+      end
+    end
+
+    context "when the payment is a store credit" do
+      subject(:payment) { create(:store_credit_payment, order:, amount: 0) }
+
+      it "keeps the amount" do
+        expect(payment.reload.amount).to eq(0)
+      end
+    end
+
+    context "when the order is completed" do
+      let(:order) { create(:completed_order_with_totals) }
+
+      it "keeps the amount" do
+        expect(payment.reload.amount).to eq(0)
+      end
+    end
+
+    context "when balance_checkout_payment_on_create is disabled" do
+      before { stub_spree_preferences(balance_checkout_payment_on_create: false) }
+
+      it "keeps the amount" do
+        expect(payment.reload.amount).to eq(0)
+      end
+    end
+  end
+
   describe "::valid scope" do
     before do
       create :payment, state: :void

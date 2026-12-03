@@ -9,7 +9,7 @@ module SolidusAdmin
     before_action :set_store_credit_categories, only: [:new]
 
     def index
-      @store_credits = Spree::StoreCredit.where(user_id: @user.id).order(id: :desc)
+      @store_credits = accessible(@user.store_credits).order(id: :desc)
 
       respond_to do |format|
         format.html { render component("users/store_credits/index").new(user: @user, store_credits: @store_credits) }
@@ -23,7 +23,8 @@ module SolidusAdmin
     end
 
     def new
-      @store_credit ||= Spree::StoreCredit.new
+      @store_credit ||= Spree::StoreCredit.new(user: @user)
+      authorize! :new, @store_credit
 
       respond_to do |format|
         format.html {
@@ -43,6 +44,7 @@ module SolidusAdmin
           action_originator: spree_current_user
         })
       )
+      authorize! :create, @store_credit
 
       return unless ensure_amount { render_new_with_errors }
       return unless ensure_store_credit_category { render_new_with_errors }
@@ -132,7 +134,8 @@ module SolidusAdmin
     def resource_class = Spree::StoreCredit
 
     def set_store_credit
-      @store_credit ||= Spree::StoreCredit.find(params[:id])
+      @store_credit ||= @user.store_credits.find(params[:id])
+      authorize! action_name.to_sym, @store_credit
     end
 
     def set_user

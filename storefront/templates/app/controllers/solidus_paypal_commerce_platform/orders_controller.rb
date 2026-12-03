@@ -3,6 +3,8 @@
 module SolidusPaypalCommercePlatform
   class OrdersController < ::Spree::Api::BaseController
     skip_before_action :authenticate_user
+    protect_from_forgery with: :exception
+
     include ::Spree::Core::ControllerHelpers::Auth
 
     def create
@@ -77,7 +79,7 @@ module SolidusPaypalCommercePlatform
     end
 
     def order_params
-      params.require(:order).permit(permitted_order_attributes)
+      params.require(:order).permit(line_items_attributes: permitted_line_item_attributes)
     end
 
     def load_order
