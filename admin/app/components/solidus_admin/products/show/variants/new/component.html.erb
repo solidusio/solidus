@@ -1,0 +1,87 @@
+<%= turbo_frame_tag :new_product_variant, target: "_top" do %>
+  <%= render component("ui/modal").new(title: t(".title")) do |modal| %>
+    <%= solidus_form_for @variant, url: solidus_admin.product_variants_path(@product), html: { id: form_id } do |f| %>
+      <div class="flex flex-col gap-6 pb-4">
+        <% if @variant.errors.any? %>
+          <%= render component("ui/alert").new(
+            title: nil,
+            message: @variant.errors.full_messages.to_sentence,
+            scheme: :danger,
+            dismissable: false
+          ) %>
+        <% end %>
+
+        <section class="flex flex-col gap-4">
+          <h3 class="text-base font-semibold"><%= t(".options") %></h3>
+          <% option_types.each do |option_type| %>
+            <%= render component("ui/forms/select").new(
+              label: option_type.presentation,
+              name: "variant[option_value_ids][]",
+              id: "variant_option_type_#{option_type.id}",
+              choices: option_type.option_values.map { [_1.presentation, _1.id] },
+              value: (@variant.option_value_ids & option_type.option_value_ids).first,
+              include_blank: t(".choose_option")
+            ) %>
+          <% end %>
+        </section>
+
+        <section class="flex flex-col gap-4">
+          <h3 class="text-base font-semibold"><%= t(".pricing") %></h3>
+          <%= render component("ui/forms/select").new(
+            label: t(".country"),
+            tip: t(".country_tip"),
+            name: "price[country_iso]",
+            choices: country_options,
+            value: @price[:country_iso],
+            include_blank: t(".choose_country")
+          ) %>
+          <%= render component("ui/forms/field").new(
+            label: t(".price"),
+            input_attributes: { name: "price[amount]", type: :number, step: "0.01", min: 0, value: @price[:amount], id: "price_amount" }
+          ) %>
+        </section>
+
+        <section class="flex flex-col gap-4">
+          <h3 class="text-base font-semibold"><%= t(".stock") %></h3>
+          <%= f.checkbox :track_inventory %>
+          <% if stock_locations.any? %>
+            <h4 class="text-sm font-semibold"><%= t(".quantity") %></h4>
+            <% stock_locations.each do |stock_location| %>
+              <div class="flex items-center justify-between gap-4">
+                <%= label_tag "stock_quantities_#{stock_location.id}", stock_location.name, class: "text-sm" %>
+                <div class="w-28 shrink-0">
+                  <%= render component("ui/forms/input").new(
+                    name: "stock_quantities[#{stock_location.id}]",
+                    id: "stock_quantities_#{stock_location.id}",
+                    type: :number,
+                    step: 1,
+                    value: @stock_quantities[stock_location.id.to_s],
+                    placeholder: 0
+                  ) %>
+                </div>
+              </div>
+            <% end %>
+          <% end %>
+          <%= render component("ui/forms/field").new(
+            label: t(".sku"),
+            error: @variant.errors.messages_for(:sku).presence,
+            input_attributes: { name: "variant[sku]", value: @variant.sku, id: "variant_sku" }
+          ) %>
+          <%= render component("ui/forms/switch_field").new(
+            label: t(".backorderable"),
+            name: "backorderable",
+            value: "1",
+            checked: @backorderable,
+            include_hidden: true,
+            hint: t(".backorderable_hint_html"),
+            error: nil
+          ) %>
+        </section>
+      </div>
+    <% end %>
+
+    <% modal.with_actions do %>
+      <%= render component("ui/button").new(tag: :button, text: t(".save"), form: form_id) %>
+    <% end %>
+  <% end %>
+<% end %>
