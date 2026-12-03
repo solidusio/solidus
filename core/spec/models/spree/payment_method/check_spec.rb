@@ -52,6 +52,22 @@ RSpec.describe Spree::PaymentMethod::Check do
         expect(subject.can_void?(payment)).to be_falsy
       end
     end
+
+    context "with payment in state failed" do
+      let(:state) { "failed" }
+
+      it "returns false" do
+        expect(subject.can_void?(payment)).to be_falsy
+      end
+    end
+
+    context "with payment in state invalid" do
+      let(:state) { "invalid" }
+
+      it "returns false" do
+        expect(subject.can_void?(payment)).to be_falsy
+      end
+    end
   end
 
   context "#can_credit?" do

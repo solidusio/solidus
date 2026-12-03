@@ -30,8 +30,10 @@ RSpec.describe Spree::Payment, type: :model do
 
   let(:amount_in_cents) { (payment.amount * 100).round }
 
+  let(:response_params) { {} }
+
   let!(:success_response) do
-    ActiveMerchant::Billing::Response.new(true, "", {}, {
+    ActiveMerchant::Billing::Response.new(true, "", response_params, {
       authorization: "123",
       cvv_result: cvv_code,
       avs_result: {code: avs_code}
@@ -355,6 +357,26 @@ RSpec.describe Spree::Payment, type: :model do
           expect(payment).to receive(:pend!)
           subject
         end
+
+        context "and the payment processes asynchronously" do
+          let(:response_params) { {asynchronous: true} }
+
+          it "should leave the payment in the processing state" do
+            allow(payment).to receive(:pend!).and_call_original
+            expect {
+              subject
+            }.to change { payment.state }.from("checkout").to("processing")
+            expect(payment).not_to have_received(:pend!)
+          end
+
+          it "persists the response_code, avs_response and cvv_response fields" do
+            subject
+            expect(payment.reload.response_code).to eq("123")
+            expect(payment.reload.avs_response).to eq(avs_code)
+            expect(payment.reload.cvv_response_code).to eq(cvv_code)
+            expect(payment.reload.cvv_response_message).to eq(ActiveMerchant::Billing::CVVResult::MESSAGES[cvv_code])
+          end
+        end
       end
 
       context "if unsuccessful" do
@@ -416,6 +438,31 @@ RSpec.describe Spree::Payment, type: :model do
         it "should set the uncaptured amount to 0" do
           subject
           expect(payment.uncaptured_amount).to eq(0)
+        end
+
+        context "and the payment processes asynchronously" do
+          let(:response_params) { {asynchronous: true} }
+
+          it "should leave the payment in the processing state" do
+            allow(payment).to receive(:complete!).and_call_original
+            expect {
+              subject
+            }.to change { payment.state }.from("checkout").to("processing")
+            expect(payment).not_to have_received(:complete!)
+          end
+
+          it "persists the response_code, avs_response and cvv_response fields" do
+            subject
+            expect(payment.reload.response_code).to eq("123")
+            expect(payment.reload.avs_response).to eq(avs_code)
+            expect(payment.reload.cvv_response_code).to eq(cvv_code)
+            expect(payment.reload.cvv_response_message).to eq(ActiveMerchant::Billing::CVVResult::MESSAGES[cvv_code])
+          end
+
+          it "should set the uncaptured amount to 0" do
+            subject
+            expect(payment.uncaptured_amount).to eq(0)
+          end
         end
       end
 
@@ -524,6 +571,34 @@ RSpec.describe Spree::Payment, type: :model do
             end
           end
 
+          context "and the payment processes asynchronously" do
+            let(:response_params) { {asynchronous: true} }
+
+            before do
+              expect(payment.payment_method).to receive(:capture).with(
+                payment.display_amount.money.cents,
+                payment.response_code,
+                anything
+              ).and_return(success_response)
+            end
+
+            it "should leave the payment in the processing state" do
+              allow(payment).to receive(:complete!).and_call_original
+              expect {
+                subject
+              }.to change { payment.state }.from("pending").to("processing")
+              expect(payment).not_to have_received(:complete!)
+            end
+
+            it "persists the response_code, avs_response and cvv_response fields" do
+              subject
+              expect(payment.reload.response_code).to eq("123")
+              expect(payment.reload.avs_response).to eq(avs_code)
+              expect(payment.reload.cvv_response_code).to eq(cvv_code)
+              expect(payment.reload.cvv_response_message).to eq(ActiveMerchant::Billing::CVVResult::MESSAGES[cvv_code])
+            end
+          end
+
           context "if unsuccessful" do
             before do
               allow(gateway).to receive_messages capture: failed_response
@@ -537,6 +612,29 @@ RSpec.describe Spree::Payment, type: :model do
 
             it_should_behave_like :gateway_error_logging
           end
+        end
+      end
+
+      context "when the payment method does not require a source" do
+        before do
+          payment.state = "pending"
+          allow(gateway).to receive_messages(source_required?: false)
+        end
+
+        it "should capture the payment" do
+          expect(payment.payment_method).to receive(:capture).and_return(success_response)
+          expect { subject }.to change { payment.state }.from("pending").to("completed")
+        end
+      end
+
+      context "when payment is processing" do
+        before do
+          payment.state = "processing"
+        end
+
+        it "should do nothing" do
+          expect(payment.payment_method).not_to receive(:capture)
+          expect { subject }.not_to change(payment.log_entries, :count)
         end
       end
 
@@ -634,6 +732,34 @@ RSpec.describe Spree::Payment, type: :model do
             payment.response_code = "abc"
             subject
             expect(payment.response_code).to eq("12345")
+          end
+
+          it "should void the payment" do
+            expect { subject }.to change { payment.state }.from("pending").to("void")
+          end
+
+          context "and the void processes asynchronously" do
+            let(:async_response) do
+              ActiveMerchant::Billing::Response.new(true, "", {asynchronous: true}, {
+                authorization: "456"
+              })
+            end
+
+            before do
+              allow(gateway).to receive_messages void: async_response
+            end
+
+            it "should leave the payment in the processing state" do
+              allow(payment).to receive(:void!).and_call_original
+              expect { subject }.to change { payment.state }.from("pending").to("processing")
+              expect(payment).not_to have_received(:void!)
+              expect(payment.reload).to be_processing
+            end
+
+            it "persists the response_code from the gateway" do
+              subject
+              expect(payment.reload.response_code).to eq("456")
+            end
           end
         end
 
