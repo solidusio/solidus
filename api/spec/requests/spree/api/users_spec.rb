@@ -302,5 +302,26 @@ module Spree::Api
         end
       end
     end
+
+    context "with the user management permission set" do
+      before do
+        Spree::Config.roles.assign_permissions "user_manager", [Spree::PermissionSets::UserManagement]
+        user.spree_roles << create(:role, name: "user_manager")
+      end
+
+      it "can create a user with admin_metadata" do
+        post spree.api_users_path, params: {token: user.spree_api_key, user: {email: "new@example.com", admin_metadata: {"user_type" => "regular"}}}
+
+        expect(response.status).to eq(201)
+        expect(Spree.user_class.find_by(email: "new@example.com").admin_metadata).to eq({"user_type" => "regular"})
+      end
+
+      it "can update admin_metadata on another user" do
+        put spree.api_user_path(stranger.id), params: {token: user.spree_api_key, user: {admin_metadata: {"user_type" => "vip"}}}
+
+        expect(response.status).to eq(200)
+        expect(stranger.reload.admin_metadata).to eq({"user_type" => "vip"})
+      end
+    end
   end
 end

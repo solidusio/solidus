@@ -23,7 +23,7 @@ module Spree
       end
 
       def activate!
-        can [:admin, :read, :create, :update, :save_in_address_book, :remove_from_address_book, :addresses, :orders, :items], Spree.user_class
+        can [:admin, :admin_create, :admin_update, :read, :create, :update, :save_in_address_book, :remove_from_address_book, :addresses, :orders, :items], Spree.user_class
 
         # NOTE: This does not work with accessible_by.
         # See https://github.com/solidusio/solidus/pull/1263

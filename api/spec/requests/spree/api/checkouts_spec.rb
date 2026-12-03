@@ -141,6 +141,28 @@ module Spree::Api
         end
       end
 
+      it "cannot change the stock location or tracking of a shipment in the delivery step" do
+        order.update_column(:state, "delivery")
+        shipment = create(:shipment, order:)
+        shipment.refresh_rates
+        shipping_rate = shipment.shipping_rates.where(selected: false).first
+        other_stock_location = create(:stock_location)
+        original_stock_location = shipment.stock_location
+        original_tracking = shipment.tracking
+
+        put spree.api_checkout_path(order.to_param), params: {order_token: order.guest_token, order: {shipments_attributes: {"0" => {
+          id: shipment.id,
+          selected_shipping_rate_id: shipping_rate.id,
+          stock_location_id: other_stock_location.id,
+          tracking: "SET-BY-CUSTOMER"
+        }}}}
+
+        expect(response.status).to eq(200)
+        expect(shipment.reload.selected_shipping_rate).to eq(shipping_rate)
+        expect(shipment.stock_location).to eq(original_stock_location)
+        expect(shipment.tracking).to eq(original_tracking)
+      end
+
       it "can update shipping method and transition from delivery to payment" do
         order.update_column(:state, "delivery")
         shipment = create(:shipment, order:)
@@ -208,6 +230,26 @@ module Spree::Api
           put(spree.api_checkout_path(order), params:)
           expect(response.status).to eq(200)
           expect(json_response["payments"][0]["amount"]).to eq(order.total.to_s)
+        end
+
+        context "when passing amounts for multiple payments" do
+          let(:params) do
+            {
+              order_token: order.guest_token,
+              order: {
+                payments_attributes: [
+                  {payment_method_id: @payment_method.id.to_s, amount: order.total, source_attributes: attributes_for(:credit_card)},
+                  {payment_method_id: @payment_method.id.to_s, amount: 1, source_attributes: attributes_for(:credit_card)}
+                ]
+              }
+            }
+          end
+
+          it "ignores the amounts and balances the payments against the order total" do
+            put(spree.api_checkout_path(order), params:)
+            expect(response.status).to eq(200)
+            expect(order.reload.payments.valid.sum(:amount)).to eq(order.total)
+          end
         end
       end
 
@@ -413,6 +455,37 @@ module Spree::Api
           put spree.api_checkout_path(order.to_param), params: {order_token: order.guest_token, order: {user_id: user.id, email: "guest@solidus.io"}}
           expect(response.status).to eq(200)
           expect(json_response["user_id"]).to eq(user.id)
+        end
+      end
+
+      context "when the current user can admin_update orders but cannot see users" do
+        custom_authorization! do |_|
+          can :admin_update, Spree::Order
+        end
+
+        it "cannot assign a user to the order" do
+          user = create(:user)
+
+          expect {
+            put spree.api_checkout_path(order.to_param), params: {order_token: order.guest_token, order: {user_id: user.id, email: "guest@solidus.io"}}
+          }.not_to change { order.reload.attributes.slice("user_id", "email", "state") }
+
+          expect(response.status).to eq(404)
+        end
+      end
+
+      context "when the current user can admin but cannot admin_update orders" do
+        custom_authorization! do |_|
+          can :admin, Spree::Order
+          can :show, Spree.user_class
+        end
+
+        it "cannot assign a user to the order" do
+          user = create(:user)
+
+          expect {
+            put spree.api_checkout_path(order.to_param), params: {order_token: order.guest_token, order: {user_id: user.id, email: "guest@solidus.io"}}
+          }.not_to change { order.reload.user_id }
         end
       end
 

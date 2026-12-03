@@ -544,6 +544,46 @@ describe Spree::Admin::UsersController, type: :controller do
     end
   end
 
+  describe "#addresses" do
+    context "with the user display permission set" do
+      stub_authorization! do |_user|
+        Spree::PermissionSets::UserDisplay.new(self).activate!
+      end
+
+      it "can view the addresses" do
+        get :addresses, params: {id: user.id}
+        expect(response).to be_successful
+      end
+
+      it "cannot update the addresses" do
+        put :addresses, params: {id: user.id, user: {ship_address_attributes: valid_address_attributes}}
+
+        expect(response).to redirect_to "/unauthorized"
+        expect(user.reload.ship_address).to be_nil
+      end
+
+      it "cannot update the customer metadata" do
+        put :addresses, params: {id: user.id, user: {customer_metadata: {"foo" => "bar"}}}
+
+        expect(response).to redirect_to "/unauthorized"
+        expect(user.reload.customer_metadata).to eq({})
+      end
+    end
+
+    context "with the user management permission set" do
+      stub_authorization! do |_user|
+        Spree::PermissionSets::UserManagement.new(self).activate!
+      end
+
+      it "can update the addresses" do
+        put :addresses, params: {id: user.id, user: {ship_address_attributes: valid_address_attributes}}
+
+        expect(response).to be_successful
+        expect(user.reload.ship_address.name).to eq("Foo Bar")
+      end
+    end
+  end
+
   describe "#orders" do
     stub_authorization! do |_user|
       can :manage, Spree.user_class
@@ -556,6 +596,14 @@ describe Spree::Admin::UsersController, type: :controller do
       get :orders, params: {id: user.id}
       expect(assigns[:orders].count).to eq 1
       expect(assigns[:orders].first).to eq order
+    end
+
+    it "does not assign other orders when the search combines conditions with OR" do
+      create(:order)
+
+      get :orders, params: {id: user.id, q: {m: "or", id_gt: 0}}
+
+      expect(assigns[:orders]).to eq [order]
     end
 
     it "assigns a ransack search for Spree::Order" do
@@ -577,6 +625,14 @@ describe Spree::Admin::UsersController, type: :controller do
       get :items, params: {id: user.id}
       expect(assigns[:orders].count).to eq 1
       expect(assigns[:orders].first).to eq order
+    end
+
+    it "does not assign other orders when the search combines conditions with OR" do
+      create(:order)
+
+      get :items, params: {id: user.id, q: {m: "or", id_gt: 0}}
+
+      expect(assigns[:orders]).to eq [order]
     end
 
     it "assigns a ransack search for Spree::Order" do

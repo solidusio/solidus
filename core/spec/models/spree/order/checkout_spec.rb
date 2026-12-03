@@ -534,6 +534,143 @@ RSpec.describe Spree::Order, type: :model do
       end
     end
 
+    context "when the valid payments do not match the order total" do
+      let(:order) { create :order_ready_to_complete }
+
+      before do
+        stub_spree_preferences(require_payments_to_match_order_total: true, balance_checkout_payment_before_complete: false)
+        order.payments.valid.first.update!(amount: order.total - 1)
+      end
+
+      it "does not allow the order to complete" do
+        expect { order.complete! }.to raise_exception(StateMachines::InvalidTransition)
+        expect(order.errors[:base]).to include(I18n.t("spree.payment_total_mismatch"))
+      end
+
+      it "does not process the payments" do
+        expect { order.complete }.not_to change { order.payments.first.reload.state }.from("checkout")
+      end
+
+      context "when require_payments_to_match_order_total is disabled" do
+        before { stub_spree_preferences(require_payments_to_match_order_total: false) }
+
+        it "allows the order to complete" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+        end
+      end
+    end
+
+    context "when the valid payments match the order total across store credit and other payments" do
+      let(:order) { create :order_ready_to_complete }
+
+      before do
+        stub_spree_preferences(require_payments_to_match_order_total: true)
+        order.payments.valid.first.update!(amount: order.total - 10)
+        create(:store_credit_payment, order:, amount: 10)
+      end
+
+      it "allows the order to complete" do
+        expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+      end
+    end
+
+    context "when the cart total rises after the checkout payment was created" do
+      let(:order) { create :order_ready_to_complete }
+      let(:balance_checkout_payment_before_complete) { true }
+
+      before do
+        stub_spree_preferences(balance_checkout_payment_before_complete:)
+        order.contents.add(create(:variant, price: 500), 1)
+        order.contents.advance
+      end
+
+      it "balances the checkout payment before completing" do
+        expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+        expect(order.payments.valid.sum(:amount)).to eq(order.total)
+      end
+
+      context "when the payments are already loaded with a stale amount", partial_double_verification: false do
+        before do
+          order.payments.first.update_column(:amount, 10)
+          order.payments.reload
+        end
+
+        it "processes the payment for the balanced amount" do
+          expected_cents = (order.total * 100).to_i
+          expect_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:authorize)
+            .with(expected_cents, anything, anything)
+            .and_call_original
+
+          order.complete!
+        end
+      end
+
+      context "when balance_checkout_payment_on_create is disabled" do
+        before { stub_spree_preferences(balance_checkout_payment_on_create: false) }
+
+        it "still balances the checkout payment before completing" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to eq(order.total)
+        end
+      end
+
+      context "when balance_checkout_payment_before_complete is disabled" do
+        let(:balance_checkout_payment_before_complete) { false }
+
+        it "completes with the stale payment amount" do
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to be < order.total
+        end
+      end
+
+      context "when the payment method does not allow amount changes" do
+        before do
+          allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:allows_amount_changes?).and_return(false)
+        end
+
+        it "invalidates the payment and returns the order to payment" do
+          payment = order.payments.sole
+
+          expect(order.complete).to be false
+          expect(order.errors[:base]).to eq [I18n.t("spree.payment_insufficient")]
+          expect(order.reload.state).to eq "payment"
+          expect(payment.reload).to have_attributes(state: "invalid", amount: be < order.total)
+        end
+
+        it "does not process the payment" do
+          expect_any_instance_of(Spree::PaymentMethod::BogusCreditCard).not_to receive(:authorize)
+
+          order.complete
+        end
+
+        it "completes once there is a new payment for the total" do
+          order.complete
+          create(:payment, order:, payment_method: order.payments.sole.payment_method, amount: order.total)
+          order.reload.next!
+
+          expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+          expect(order.payments.valid.sum(:amount)).to eq(order.total)
+        end
+
+        context "when the cart total falls again" do
+          before do
+            order.contents.remove(order.line_items.last.variant, 1)
+            order.contents.remove(order.line_items.first.variant, 1)
+            order.contents.add(create(:variant, price: 1), 1)
+            order.contents.advance
+          end
+
+          it "completes without changing the payment amount" do
+            amount = order.payments.sole.amount
+
+            expect(order.total).to be < amount
+            expect { order.complete! }.to change { order.state }.from("confirm").to("complete")
+            expect(order.payments.sole.amount).to eq amount
+          end
+        end
+      end
+    end
+
     context "exchange order completion" do
       before do
         order.email = "solidus@example.org"
@@ -574,6 +711,7 @@ RSpec.describe Spree::Order, type: :model do
         order.line_items << FactoryBot.create(:line_item)
         order.create_proposed_shipments
         Spree::OrderUpdater.new(order).recalculate
+        order.payments.first.update!(amount: order.total)
 
         order.save!
       end
@@ -607,6 +745,7 @@ RSpec.describe Spree::Order, type: :model do
         order.line_items << FactoryBot.create(:line_item)
         order.create_proposed_shipments
         Spree::OrderUpdater.new(order).recalculate
+        payment.update!(amount: order.total)
       end
 
       it "transitions to the payment state" do

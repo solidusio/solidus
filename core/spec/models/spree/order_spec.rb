@@ -1494,6 +1494,34 @@ RSpec.describe Spree::Order, type: :model do
             end
           end
         end
+
+        context "there is a payment whose payment method does not allow amount changes" do
+          let!(:payment) { create(:payment, order:, state: "checkout", amount:) }
+
+          before do
+            allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:allows_amount_changes?).and_return(false)
+          end
+
+          context "when it covers the outstanding balance" do
+            let(:amount) { 100 }
+
+            it "leaves the payment as it is" do
+              expect(subject).not_to be false
+              expect(order.errors).to be_empty
+              expect(payment.reload).to have_attributes(state: "checkout", amount: 100)
+            end
+          end
+
+          context "when it doesn't cover the outstanding balance" do
+            let(:amount) { 50 }
+
+            it "invalidates the payment instead of raising its amount" do
+              expect(subject).to be false
+              expect(order.errors[:base]).to eq [I18n.t("spree.payment_insufficient")]
+              expect(payment.reload).to have_attributes(state: "invalid", amount: 50)
+            end
+          end
+        end
       end
 
       context "there are multiple store credits" do

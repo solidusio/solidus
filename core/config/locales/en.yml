@@ -1942,6 +1942,7 @@ en:
     payment_could_not_be_created: Payment could not be created.
     payment_identifier: Payment Identifier
     payment_information: Payment Information
+    payment_insufficient: The order total has changed. Please submit your payment again.
     payment_method: Payment Method
     payment_method_not_supported: That payment method is unsupported. Please choose another one.
     payment_method_settings_warning: If you are changing the payment method type, you must save first before you can edit the payment method settings
@@ -1961,6 +1962,7 @@ en:
       pending: Pending
       processing: Processing
       void: Void
+    payment_total_mismatch: Payment total does not match order total
     payment_updated: Payment Updated
     payments: Payments
     payments_failed_count:
