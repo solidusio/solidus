@@ -5,6 +5,7 @@ require "spec_helper"
 describe "Product Media Management", :js, type: :feature do
   before do
     allow(SolidusAdmin::Config).to receive(:enable_alpha_features?) { true }
+    stub_image_urls
     sign_in create(:admin_user, email: "admin@example.com")
     @product = create(:product, name: "Test Product", slug: "test-product")
   end
