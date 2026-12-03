@@ -1,3 +1,32 @@
+## Solidus v4.6.6 (2026-12-03)
+
+## Security
+
+* Order underpayment via payment amount tampering in checkout, payments API and PayPal storefront controller ([GHSA-6x3c-g4qg-gmvg](https://github.com/solidusio/solidus/security/advisories/GHSA-6x3c-g4qg-gmvg))
+* Customers can change the stock location and tracking number of their shipment during checkout ([GHSA-h7w8-3mq6-xvw2](https://github.com/solidusio/solidus/security/advisories/GHSA-h7w8-3mq6-xvw2))
+* Guest token from before sign-in gives access to a customer's later orders ([GHSA-2mfx-2v74-xhm7](https://github.com/solidusio/solidus/security/advisories/GHSA-2mfx-2v74-xhm7))
+* Guest token is not replaced when an order is assigned to a user through the orders API ([GHSA-3r87-5m39-wfhg](https://github.com/solidusio/solidus/security/advisories/GHSA-3r87-5m39-wfhg))
+* API order responses give the order's guest token to staff who cannot update the order ([GHSA-v58j-f59c-fqgr](https://github.com/solidusio/solidus/security/advisories/GHSA-v58j-f59c-fqgr))
+* Orders API index lists orders outside the records a user is permitted to read ([GHSA-px75-xcjq-c5c7](https://github.com/solidusio/solidus/security/advisories/GHSA-px75-xcjq-c5c7))
+* Read-only staff roles can set admin-only order attributes, including prices and payment amounts, through the API ([GHSA-h75j-c6qm-5m37](https://github.com/solidusio/solidus/security/advisories/GHSA-h75j-c6qm-5m37))
+* Customer can change the shipping address of their order while it is being completed via API ([GHSA-wj2v-wp9v-p4rp](https://github.com/solidusio/solidus/security/advisories/GHSA-wj2v-wp9v-p4rp))
+* Customer return permissions limited to specific records are not enforced on return items in the API and solidus_backend ([GHSA-v76v-45qp-c67m](https://github.com/solidusio/solidus/security/advisories/GHSA-v76v-45qp-c67m))
+* Missing authorization check when updating user addresses in solidus_backend ([GHSA-fmch-3267-xjj3](https://github.com/solidusio/solidus/security/advisories/GHSA-fmch-3267-xjj3))
+* Stored XSS in the solidus_backend product form through the default tax category name ([GHSA-6frm-8g9j-r92v](https://github.com/solidusio/solidus/security/advisories/GHSA-6frm-8g9j-r92v))
+* Admin users without access to orders can list all orders through a customer's order tabs ([GHSA-qv5r-4j2m-4jch](https://github.com/solidusio/solidus/security/advisories/GHSA-qv5r-4j2m-4jch))
+* solidus_admin does not enforce permissions that are limited to specific records ([GHSA-5wwc-88c5-4xhr](https://github.com/solidusio/solidus/security/advisories/GHSA-5wwc-88c5-4xhr))
+
+## Solidus Backend
+
+* Backport "Scope order customer assignment to users the admin can read" to v4.6 by @jarednorman in https://github.com/solidusio/solidus/pull/6771
+
+## Solidus API
+
+* Backport "Scope order customer assignment to users the admin can read" to v4.6 by @jarednorman in https://github.com/solidusio/solidus/pull/6771
+
+**Full Changelog**: https://github.com/solidusio/solidus/compare/v4.6.5...v4.6.6
+
+
 ## Solidus v4.6.5 (2026-11-05)
 
 ## Security
