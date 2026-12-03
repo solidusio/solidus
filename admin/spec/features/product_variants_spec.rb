@@ -47,6 +47,7 @@ describe "Product variants", type: :feature do
     variant = create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
 
     visit "/admin/products/just-a-prod"
+    fill_in "Name", with: "Unsaved name"
 
     within(panel(title: "Variants")) do
       within("tr", text: "Cotton") { find_link("Add image").find("div").click }
@@ -56,6 +57,7 @@ describe "Product variants", type: :feature do
     ), make_visible: true)
 
     expect(page).not_to have_css("dialog")
+    expect(page).to have_field("Name", with: "Unsaved name")
     expect(variant.images.count).to eq(1)
     expect(product.master.images.count).to eq(0)
   end
@@ -154,12 +156,66 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "adds a variant", :js do
+    location = create(:stock_location, name: "Default Location")
+    material = create(:option_type, presentation: "Material")
+    create(:option_value, option_type: material, presentation: "Cotton")
+    create(:product, slug: "just-a-prod", option_types: [material])
+
+    visit "/admin/products/just-a-prod"
+    fill_in "Name", with: "Unsaved name"
+
+    click_on "Add variant"
+
+    within("dialog") do
+      expect(page).to have_content("New variant")
+      expect(page).to have_no_button("Delete variant")
+    end
+    expect(page).to be_axe_clean
+
+    within("dialog") do
+      solidus_select "Cotton", from: "Material"
+      fill_in "Price", with: "12.34"
+      fill_in "Default Location", with: "5"
+      fill_in "SKU", with: "COTTON-1"
+      click_on "Save variant"
+    end
+
+    expect(page).to have_content("Variant was successfully created.")
+    expect(page).to have_field("Name", with: "Unsaved name")
+    within(panel(title: "Variants")) do
+      within("tr", text: "Cotton") do
+        expect(page).to have_content("$12.34")
+        expect(page).to have_content("5 available")
+      end
+    end
+    expect(Spree::Variant.find_by(sku: "COTTON-1").stock_items.find_by(stock_location: location).count_on_hand).to eq(5)
+  end
+
+  it "shows errors in the modal when a variant can't be created", :js do
+    create(:variant, sku: "TAKEN")
+    create(:product, slug: "just-a-prod")
+
+    visit "/admin/products/just-a-prod"
+    click_on "Add variant"
+
+    within("dialog") do
+      fill_in "SKU", with: "TAKEN"
+      click_on "Save variant"
+
+      expect(page).to have_content("has already been taken")
+    end
+    expect(page).to have_content("Media")
+    expect(page).to have_content("Pricing")
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
     create(:variant, product:, option_values: [create(:option_value, presentation: "Polyester")])
 
     visit "/admin/products/just-a-prod"
+    fill_in "Name", with: "Unsaved name"
 
     within(panel(title: "Variants")) do
       select_row("Cotton")
@@ -168,6 +224,7 @@ describe "Product variants", type: :feature do
     within("dialog") { click_on "Delete" }
 
     expect(page).to have_content("One variant was successfully deleted.")
+    expect(page).to have_field("Name", with: "Unsaved name")
     within(panel(title: "Variants")) do
       expect(page).to have_no_content("Cotton")
       expect(page).to have_content("Polyester")

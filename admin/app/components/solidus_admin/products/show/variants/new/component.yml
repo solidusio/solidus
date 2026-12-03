@@ -1,0 +1,17 @@
+en:
+  title: "New variant"
+  options: "Options"
+  choose_option: "Choose option"
+  pricing: "Pricing"
+  country: "Country"
+  country_tip: "Leave blank to use this price in every country."
+  choose_country: "Choose country"
+  price: "Price"
+  stock: "Stock"
+  quantity: "Quantity"
+  sku: "SKU"
+  backorderable: "Backorderable"
+  backorderable_hint_html: |
+    Enable to allow customers to place orders even when the product is out of stock.<br>
+    When ordering the product customers will know that the product will be delivered at a later date, once it becomes available again.
+  save: "Save variant"
