@@ -292,6 +292,49 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "keeps the active filters after deleting or adding variants", :js do
+    material = create(:option_type, presentation: "Material")
+    cotton = create(:option_value, option_type: material, presentation: "Cotton")
+    polyester = create(:option_value, option_type: material, presentation: "Polyester")
+    wool = create(:option_value, option_type: material, presentation: "Wool")
+    product = create(:product, slug: "just-a-prod", option_types: [material])
+    create(:variant, product:, option_values: [cotton])
+    create(:variant, product:, option_values: [polyester])
+    create(:variant, product:, option_values: [wool])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      find("summary", text: "Material").click
+      check "Cotton"
+      check "Polyester"
+      expect(page).to have_no_css("td", text: "Wool")
+
+      select_row("Cotton")
+      click_on "Delete"
+    end
+    within("dialog") { click_on "Delete" }
+
+    expect(page).to have_content("One variant was successfully deleted.")
+    within(panel(title: "Variants")) do
+      expect(page).to have_no_css("td", text: "Cotton")
+      expect(page).to have_css("td", text: "Polyester")
+      expect(page).to have_no_css("td", text: "Wool")
+    end
+
+    click_on "Add variant"
+    within("dialog") do
+      solidus_select "Wool", from: "Material"
+      click_on "Save variant"
+    end
+
+    expect(page).to have_content("Variant was successfully created.")
+    within(panel(title: "Variants")) do
+      expect(page).to have_css("td", text: "Polyester")
+      expect(page).to have_no_css("td", text: "Wool")
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
