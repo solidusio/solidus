@@ -5723,7 +5723,7 @@ paths:
         '403':
           $ref: '#/components/responses/forbidden'
       summary: List taxon products
-      description: Lists a taxon's products.
+      description: Lists a taxon's products. Users who cannot administer products only get available products.
       operationId: list-taxon-products
       tags:
         - Products
