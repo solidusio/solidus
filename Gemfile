@@ -37,6 +37,12 @@ gem 'rspec_junit_formatter', require: false
 gem 'yard', require: false
 gem 'db-query-matchers', require: false
 
+if ENV.fetch("ACTIVE_STORAGE_VARIANT_PROCESSOR", "vips") == "mini_magick"
+  gem "mini_magick", require: false
+else
+  gem "ruby-vips", require: false
+end
+
 if ENV['GITHUB_ACTIONS']
   gem "rspec-github", "~> 3.0", require: false
 end
