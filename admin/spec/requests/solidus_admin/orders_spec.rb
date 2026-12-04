@@ -35,6 +35,17 @@ RSpec.describe "SolidusAdmin::OrdersController", type: :request do
       }.to change { order.reload.user }.to(customer)
     end
 
+    it "does not change the variant of an existing line item" do
+      line_item = create(:line_item, order: order)
+      replacement_variant = create(:variant, product: line_item.variant.product)
+
+      patch solidus_admin.order_path(order), params: {
+        order: {line_items_attributes: {"0" => {id: line_item.id, variant_id: replacement_variant.id}}}
+      }
+
+      expect(line_item.reload.variant_id).not_to eq(replacement_variant.id)
+    end
+    
     context "when the admin cannot see users" do
       before do
         ability = Class.new do
