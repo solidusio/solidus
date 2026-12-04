@@ -258,6 +258,40 @@ describe "Product variants", type: :feature do
     expect(page).to have_field("Name", with: "Unsaved name")
   end
 
+  it "hides variants without a stock item at the chosen stock locations", :js do
+    create(:stock_location, name: "NY")
+    sf = create(:stock_location_without_variant_propagation, name: "SF")
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+    polyester = create(:variant, product:, option_values: [create(:option_value, presentation: "Polyester")])
+    sf.propagate_variant(polyester)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      expect(page).to have_css("td", text: "Cotton")
+
+      find("summary", text: "All locations").click
+      check "SF"
+
+      expect(page).to have_no_css("td", text: "Cotton")
+      within("tr", text: "Polyester") { expect(page).to have_content("0 available at 1 location") }
+    end
+  end
+
+  it "shows infinite availability for variants that don't track inventory", :js do
+    ny = create(:stock_location, name: "NY")
+    product = create(:product, slug: "just-a-prod")
+    variant = create(:variant, product:, track_inventory: false, option_values: [create(:option_value, presentation: "Cotton")])
+    variant.stock_items.find_by(stock_location: ny).set_count_on_hand(3)
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      within("tr", text: "Cotton") { expect(page).to have_content("∞ available at 1 location") }
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
