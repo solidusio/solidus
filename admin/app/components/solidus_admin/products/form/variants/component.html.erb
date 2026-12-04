@@ -1,4 +1,4 @@
-<div id="<%= dom_id(@product, :variants) %>">
+<%= turbo_frame_tag dom_id(@product, :variants), class: "w-full" do %>
   <%= render component("ui/panel").new(title: title) do |panel| %>
     <% panel.with_header_action(
       name: t(".add_variant"),
@@ -11,4 +11,4 @@
       <%= render_table %>
     <% end %>
   <% end %>
-</div>
+<% end %>

@@ -26,6 +26,7 @@ export default class extends Controller {
     batchActionsFormToken: String,
     searchFormId: String,
     searchFormUrl: String,
+    searchFormTurboFrame: String,
   }
 
   connect() {
@@ -209,6 +210,7 @@ export default class extends Controller {
     form.id = id;
     form.method = "get";
     form.action = this.searchFormUrlValue;
+    if (this.searchFormTurboFrameValue) form.setAttribute("data-turbo-frame", this.searchFormTurboFrameValue);
     form.hidden = true;
     form.setAttribute("data-turbo-action", "replace");
     form.setAttribute("data-turbo-temporary", "");
