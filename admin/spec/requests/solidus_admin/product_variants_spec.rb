@@ -45,6 +45,7 @@ RSpec.describe "SolidusAdmin::ProductVariantsController", type: :request do
       expect(created.prices.find_by(country_iso: "US").amount).to eq(12.34)
       stock_item = created.stock_items.find_by(stock_location:)
       expect(stock_item.count_on_hand).to eq(5)
+      expect(stock_item.stock_movements.pluck(:quantity, :originator_id)).to eq([[5, admin_user.id]])
       expect(stock_item).to be_backorderable
     end
 
@@ -65,6 +66,47 @@ RSpec.describe "SolidusAdmin::ProductVariantsController", type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("has already been taken")
+    end
+  end
+
+  describe "GET /edit" do
+    it "renders the edit variant modal" do
+      get solidus_admin.edit_product_variant_path(product, variant)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Edit variant")
+    end
+  end
+
+  describe "PATCH /update" do
+    let!(:stock_location) { create(:stock_location) }
+
+    it "updates the variant and its stock" do
+      patch solidus_admin.product_variant_path(product, variant), params: {
+        variant: {sku: "UPDATED"},
+        price: {amount: "20"},
+        stock_quantities: {stock_location.id => "7"},
+        backorderable: "1"
+      }
+
+      variant.reload
+      expect(variant.sku).to eq("UPDATED")
+      expect(variant.price).to eq(20)
+      stock_item = variant.stock_items.find_by(stock_location:)
+      expect(stock_item.count_on_hand).to eq(7)
+      expect(stock_item.stock_movements.pluck(:quantity, :originator_id)).to eq([[7, admin_user.id]])
+      expect(stock_item).to be_backorderable
+      expect(response).to redirect_to(solidus_admin.product_path(product))
+    end
+
+    it "renders errors when the variant is invalid" do
+      create(:variant, sku: "TAKEN")
+
+      patch solidus_admin.product_variant_path(product, variant), params: {variant: {sku: "TAKEN"}}
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("has already been taken")
+      expect(variant.reload.sku).not_to eq("TAKEN")
     end
   end
 

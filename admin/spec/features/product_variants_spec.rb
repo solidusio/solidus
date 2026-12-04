@@ -368,6 +368,62 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "edits a variant", :js do
+    location = create(:stock_location, name: "NY")
+    material = create(:option_type, presentation: "Material")
+    cotton = create(:option_value, option_type: material, presentation: "Cotton")
+    create(:option_value, option_type: material, presentation: "Polyester")
+    product = create(:product, slug: "just-a-prod", option_types: [material])
+    variant = create(:variant, product:, sku: "OLD-SKU", price: 10, option_values: [cotton])
+    variant.stock_items.find_by(stock_location: location).set_count_on_hand(3)
+
+    visit "/admin/products/just-a-prod"
+    fill_in "Name", with: "Unsaved name"
+
+    within(panel(title: "Variants")) { find("td", text: "Cotton").click }
+
+    within("dialog") do
+      expect(page).to have_content("Edit variant")
+      expect(page).to have_field("SKU", with: "OLD-SKU")
+      expect(page).to have_field("Price", with: "10.0")
+      expect(page).to have_field("NY", with: "3")
+
+      solidus_select "Polyester", from: "Material"
+      fill_in "Price", with: "12.34"
+      fill_in "NY", with: "5"
+      fill_in "SKU", with: "NEW-SKU"
+      click_on "Save variant"
+    end
+
+    expect(page).to have_content("Variant was successfully updated.")
+    expect(page).to have_field("Name", with: "Unsaved name")
+    within(panel(title: "Variants")) do
+      within("tr", text: "Polyester") do
+        expect(page).to have_content("$12.34")
+        expect(page).to have_content("5 available at 1 location")
+      end
+    end
+    expect(variant.reload.sku).to eq("NEW-SKU")
+    expect(variant.stock_items.find_by(stock_location: location).stock_movements.pluck(:quantity)).to eq([2])
+  end
+
+  it "shows errors in the modal when a variant can't be updated", :js do
+    create(:variant, sku: "TAKEN")
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+
+    visit "/admin/products/just-a-prod"
+    within(panel(title: "Variants")) { find("td", text: "Cotton").click }
+
+    within("dialog") do
+      fill_in "SKU", with: "TAKEN"
+      click_on "Save variant"
+
+      expect(page).to have_content("has already been taken")
+    end
+    expect(page).to have_content("Media")
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
