@@ -80,6 +80,7 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
         data: ->(variant) {
           tag.div(class: "flex flex-col items-end gap-1") do
             on_hand, locations = stock_by_variant.fetch(variant.id, [0, 0])
+            on_hand = t(".infinity") unless variant.should_track_inventory?
             safe_join(
               [
                 tag.span(variant.display_price&.to_html),

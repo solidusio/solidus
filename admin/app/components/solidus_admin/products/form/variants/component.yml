@@ -13,3 +13,4 @@ en:
     one: "1 location"
     other: "%{count} locations"
   add_variant: "Add variant"
+  infinity: "∞"
