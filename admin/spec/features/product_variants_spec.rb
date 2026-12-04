@@ -209,6 +209,27 @@ describe "Product variants", type: :feature do
     expect(page).to have_content("Pricing")
   end
 
+  it "filters variants by option value", :js do
+    material = create(:option_type, presentation: "Material")
+    cotton = create(:option_value, option_type: material, presentation: "Cotton")
+    polyester = create(:option_value, option_type: material, presentation: "Polyester")
+    product = create(:product, slug: "just-a-prod", option_types: [material])
+    create(:variant, product:, option_values: [cotton])
+    create(:variant, product:, option_values: [polyester])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      expect(page).to have_css("td", text: "Polyester")
+
+      find("summary", text: "Material").click
+      check "Cotton"
+
+      expect(page).to have_no_css("td", text: "Polyester")
+      expect(page).to have_css("td", text: "Cotton")
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
