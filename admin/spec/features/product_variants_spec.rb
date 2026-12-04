@@ -81,12 +81,12 @@ describe "Product variants", type: :feature do
     visit "/admin/products/just-a-prod"
 
     within(panel(title: "Variants")) do
-      fill_in "Search all Variants", with: "Cotton"
+      fill_in "Search variant", with: "Cotton"
 
       expect(page).to have_no_content("Polyester")
       expect(page).to have_content("Cotton")
 
-      find_field("Search all Variants").send_keys(:enter)
+      find_field("Search variant").send_keys(:enter)
     end
 
     expect(page).to have_current_path(/option_values_presentation_cont%5D=Cotton/)
@@ -242,14 +242,14 @@ describe "Product variants", type: :feature do
     fill_in "Name", with: "Unsaved name"
 
     within(panel(title: "Variants")) do
-      fill_in "Search all Variants", with: "Cotton"
+      fill_in "Search variant", with: "Cotton"
       expect(page).to have_no_css("td", text: "Polyester")
     end
     expect(page).to have_field("Name", with: "Unsaved name")
     expect(page).to have_current_path(/Cotton/)
 
     within(panel(title: "Variants")) do
-      fill_in "Search all Variants", with: ""
+      fill_in "Search variant", with: ""
       expect(page).to have_css("td", text: "Polyester")
       find("summary", text: "Material").click
       check "Polyester"

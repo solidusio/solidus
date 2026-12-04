@@ -102,11 +102,15 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
       searchbar_key: search_key,
       filters:,
       scopes:,
-      turbo_frame: search_turbo_frame
+      turbo_frame: search_turbo_frame,
+      placeholder: search_placeholder
     }
   end
 
   def search_turbo_frame
+  end
+
+  def search_placeholder
   end
 
   def render_title
