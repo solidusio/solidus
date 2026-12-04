@@ -21,7 +21,16 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
         attribute: "stock_items_stock_location_id",
         predicate: "in",
         options: Spree::StockLocation.pluck(:name, :id)
-      }
+      },
+      *@product.option_types.includes(:option_values).map do |option_type|
+        {
+          label: option_type.presentation,
+          combinator: "or",
+          attribute: "option_values_id",
+          predicate: "in",
+          options: option_type.option_values.map { [_1.presentation, _1.id] }
+        }
+      end
     ]
   end
 
