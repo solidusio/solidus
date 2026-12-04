@@ -13,6 +13,7 @@
   <% if @search %>
     data-<%= stimulus_id %>-search-form-id-value="<%= search_form_id %>"
     data-<%= stimulus_id %>-search-form-url-value="<%= @search.url %>"
+    data-<%= stimulus_id %>-search-form-turbo-frame-value="<%= @search.turbo_frame %>"
   <% end %>
   data-action="
     <%= component("ui/table/ransack_filter").stimulus_id %>:search-><%= stimulus_id %>#search
