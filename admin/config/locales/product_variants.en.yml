@@ -7,3 +7,5 @@ en:
           other: "%{count} variants were successfully deleted."
       create:
         success: "Variant was successfully created."
+      update:
+        success: "Variant was successfully updated."

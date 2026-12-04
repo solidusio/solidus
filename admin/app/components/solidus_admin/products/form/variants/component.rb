@@ -38,6 +38,10 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
     ]
   end
 
+  def row_url(variant)
+    solidus_admin.edit_product_variant_path(@product, variant, q: search_params&.to_unsafe_h, _turbo_frame: :product_variant_form)
+  end
+
   def rows = @product.variants.ransack(search_params).result(distinct: true)
 
   def table_summary = t(".showing", count: rows.size)
