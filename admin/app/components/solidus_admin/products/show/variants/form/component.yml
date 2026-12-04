@@ -1,5 +1,6 @@
 en:
-  title: "New variant"
+  new_title: "New variant"
+  edit_title: "Edit variant"
   options: "Options"
   choose_option: "Choose option"
   pricing: "Pricing"

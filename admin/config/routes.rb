@@ -31,7 +31,7 @@ SolidusAdmin::Engine.routes.draw do
       end
     end
     resources :taxons, only: [:new, :create], controller: :product_taxons
-    resources :variants, only: [:new, :create], controller: :product_variants do
+    resources :variants, only: [:new, :create, :edit, :update], controller: :product_variants do
       collection do
         delete :destroy
       end
