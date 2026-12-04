@@ -230,6 +230,34 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "keeps unsaved product edits when searching and filtering variants", :js do
+    material = create(:option_type, presentation: "Material")
+    cotton = create(:option_value, option_type: material, presentation: "Cotton")
+    polyester = create(:option_value, option_type: material, presentation: "Polyester")
+    product = create(:product, name: "Saved name", slug: "just-a-prod", option_types: [material])
+    create(:variant, product:, option_values: [cotton])
+    create(:variant, product:, option_values: [polyester])
+
+    visit "/admin/products/just-a-prod"
+    fill_in "Name", with: "Unsaved name"
+
+    within(panel(title: "Variants")) do
+      fill_in "Search all Variants", with: "Cotton"
+      expect(page).to have_no_css("td", text: "Polyester")
+    end
+    expect(page).to have_field("Name", with: "Unsaved name")
+    expect(page).to have_current_path(/Cotton/)
+
+    within(panel(title: "Variants")) do
+      fill_in "Search all Variants", with: ""
+      expect(page).to have_css("td", text: "Polyester")
+      find("summary", text: "Material").click
+      check "Polyester"
+      expect(page).to have_no_css("td", text: "Cotton")
+    end
+    expect(page).to have_field("Name", with: "Unsaved name")
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])

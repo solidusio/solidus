@@ -11,6 +11,8 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def search_url = solidus_admin.product_path(@product)
 
+  def search_turbo_frame = dom_id(@product, :variants)
+
   def search_key = :sku_or_option_values_name_or_option_values_presentation_cont
 
   def filters

@@ -26,6 +26,7 @@ export default class extends Controller {
     batchActionsFormToken: String,
     searchFormId: String,
     searchFormUrl: String,
+    searchFormTurboFrame: String,
   }
 
   connect() {
@@ -34,6 +35,7 @@ export default class extends Controller {
       method: "get",
       action: this.searchFormUrlValue,
       "data-turbo-action": "replace",
+      "data-turbo-frame": this.searchFormTurboFrameValue,
     })
   }
 
