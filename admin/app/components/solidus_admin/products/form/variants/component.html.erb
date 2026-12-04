@@ -1,0 +1,14 @@
+<%= turbo_frame_tag dom_id(@product, :variants), class: "w-full" do %>
+  <%= render component("ui/panel").new(title: title) do |panel| %>
+    <% panel.with_header_action(
+      name: t(".add_variant"),
+      scheme: :secondary,
+      icon: "add-box-fill",
+      href: solidus_admin.new_product_variant_path(@product, q: search_params&.to_unsafe_h),
+      data: { turbo_frame: :product_variant_form }
+    ) %>
+    <% panel.with_section(high: true, wide: true) do %>
+      <%= render_table %>
+    <% end %>
+  <% end %>
+<% end %>

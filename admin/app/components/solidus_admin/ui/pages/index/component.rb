@@ -45,6 +45,11 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     []
   end
 
+  def embedded? = false
+
+  def table_summary
+  end
+
   def columns
     []
   end
@@ -100,8 +105,16 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
       url: search_url,
       searchbar_key: search_key,
       filters:,
-      scopes:
+      scopes:,
+      turbo_frame: search_turbo_frame,
+      placeholder: search_placeholder
     }
+  end
+
+  def search_turbo_frame
+  end
+
+  def search_placeholder
   end
 
   def render_title
@@ -113,9 +126,10 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     ]
   end
 
-  def render_table
+  def render_table(**options)
     render component("ui/table").new(
       id: stimulus_id,
+      embedded: embedded?,
       data: {
         class: model_class,
         rows:,
@@ -129,7 +143,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
         per_page: @page&.limit_value
       },
       search: search_options,
-      sortable: sortable_options
+      sortable: sortable_options,
+      summary: table_summary
     )
   end
 

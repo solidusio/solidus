@@ -36,7 +36,9 @@ class SolidusAdmin::UI::Thumbnail::Component < SolidusAdmin::BaseComponent
     when Spree::TaxRate then new(icon: "percent-line", **attrs)
     when Spree::LineItem then self.for(record.variant, **attrs)
     when Spree::Product then self.for(record.images.first || record.master.images.first, **attrs)
-    when Spree::Variant then self.for(record.images.first || record.product, **attrs)
+    when Spree::Variant
+      return new(icon: "image-add-line", class: "border-dashed", **attrs) if (image = record.images.first).nil?
+      self.for(image, **attrs)
     when Spree::Image then new(src: record.attachment&.url(:small), alt: record.alt, **attrs)
     when Spree::Order then new(icon: "shopping-bag-line", **attrs)
     when Spree::Shipment then new(icon: "truck-line", **attrs)

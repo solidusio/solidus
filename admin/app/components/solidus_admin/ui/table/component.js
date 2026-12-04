@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { debounce } from "solidus_admin/utils"
 
+
 export default class extends Controller {
   static targets = [
     "checkbox",
@@ -9,7 +10,6 @@ export default class extends Controller {
     "scopesToolbar",
     "searchToolbar",
     "searchField",
-    "searchForm",
     "filterToolbar",
     "defaultHeader",
     "batchHeader",
@@ -22,6 +22,16 @@ export default class extends Controller {
   static values = {
     mode: { type: String, default: "scopes" },
     sortable: { type: Boolean, default: false },
+    batchActionsFormId: String,
+    batchActionsFormToken: String,
+    searchFormId: String,
+    searchFormUrl: String,
+    searchFormTurboFrame: String,
+  }
+
+  connect() {
+    this.ensureBatchActionsForm()
+    this.ensureSearchForm()
   }
 
   initialize() {
@@ -53,7 +63,7 @@ export default class extends Controller {
   }
 
   search() {
-    this.searchFormTarget.requestSubmit()
+    document.getElementById(this.searchFormIdValue).requestSubmit()
   }
 
   clearSearch() {
@@ -67,7 +77,7 @@ export default class extends Controller {
     }
 
     this.searchFieldTarget.disabled = true
-    this.searchFormTarget.submit()
+    document.getElementById(this.searchFormIdValue).submit()
   }
 
   selectRow(event) {
@@ -170,5 +180,40 @@ export default class extends Controller {
           this.selectedRows().length > 1 ? button.dataset.resourcePlural : button.dataset.resourceSingular,
         );
     });
+  }
+
+  ensureBatchActionsForm() {
+    const id = this.batchActionsFormIdValue;
+    if (!id) return;
+    if (document.getElementById(id)) return;
+
+    const form = document.createElement("form");
+    form.id = id;
+    form.method = "post";
+    form.hidden = true;
+
+    /* To keep batch action forms idempotent, use `data-turbo-temporary`
+     * to prevent a stale form from being cached with the document. (For example,
+     * if the user visits a page by clicking their browser's "back" button,
+     * they won't encounter an error when submitting a stale form.)
+     ***/
+    form.setAttribute("data-turbo-temporary", "");
+    document.body.appendChild(form);
+  }
+
+  ensureSearchForm() {
+    const id = this.searchFormIdValue;
+    if (!id) return;
+    if (document.getElementById(id)) return;
+
+    const form = document.createElement("form");
+    form.id = id;
+    form.method = "get";
+    form.action = this.searchFormUrlValue;
+    if (this.searchFormTurboFrameValue) form.setAttribute("data-turbo-frame", this.searchFormTurboFrameValue);
+    form.hidden = true;
+    form.setAttribute("data-turbo-action", "replace");
+    form.setAttribute("data-turbo-temporary", "");
+    document.body.appendChild(form);
   }
 }

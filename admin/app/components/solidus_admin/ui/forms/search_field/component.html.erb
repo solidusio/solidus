@@ -10,6 +10,7 @@
   <button
     class="absolute right-0 mr-3 peer-placeholder-shown:hidden"
     data-action="<%= stimulus_id %>#clear"
+    <%= tag.attributes(form: @attributes[:form]) %>
     aria-label="<%= t('.clear') %>"
   >
     <%= render component("ui/icon").new(

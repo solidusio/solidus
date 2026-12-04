@@ -122,7 +122,7 @@ module Spree
       joins(:stock_items).where(arel_conditions.inject(:or)).distinct
     end
 
-    self.allowed_ransackable_associations = %w[option_values product prices default_price]
+    self.allowed_ransackable_associations = %w[option_values product prices default_price stock_items]
     self.allowed_ransackable_attributes = %w[weight sku]
 
     # Returns variants that have a price for the given pricing options
