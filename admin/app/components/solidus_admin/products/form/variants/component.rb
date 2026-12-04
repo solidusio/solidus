@@ -44,7 +44,7 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
     [
       {
         label: t(".batch_actions.delete"),
-        action: solidus_admin.product_variants_path(@product),
+        action: solidus_admin.product_variants_path(@product, q: search_params&.to_unsafe_h),
         method: :delete,
         icon: "delete-bin-7-line",
         require_confirmation: true
