@@ -63,7 +63,14 @@ module Spree
 
       def scope
         includes = {variant: [{option_values: :option_type}, :product]}
-        @stock_location.stock_items.accessible_by(current_ability).includes(includes)
+        stock_items = @stock_location.stock_items.accessible_by(current_ability).includes(includes)
+
+        unless can?(:admin, Spree::StockItem)
+          available_variants = Spree::Variant.where(product_id: Spree::Product.available.select(:id))
+          stock_items = stock_items.where(variant_id: available_variants.select(:id))
+        end
+
+        stock_items
       end
 
       def stock_item_params
