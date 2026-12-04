@@ -335,6 +335,39 @@ describe "Product variants", type: :feature do
     end
   end
 
+  it "combines stock location and option value filters", :js do
+    create(:stock_location, name: "NY")
+    sf = create(:stock_location_without_variant_propagation, name: "SF")
+    material = create(:option_type, presentation: "Material")
+    size = create(:option_type, presentation: "Size")
+    cotton = create(:option_value, option_type: material, presentation: "Cotton")
+    polyester = create(:option_value, option_type: material, presentation: "Polyester")
+    small = create(:option_value, option_type: size, presentation: "Small")
+    medium = create(:option_value, option_type: size, presentation: "Medium")
+    product = create(:product, slug: "just-a-prod", option_types: [material, size])
+    create(:variant, product:, option_values: [cotton, small])
+    sf.propagate_variant(create(:variant, product:, option_values: [cotton, medium]))
+    sf.propagate_variant(create(:variant, product:, option_values: [polyester, medium]))
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      find("summary", text: "All locations").click
+      check "SF"
+      expect(page).to have_no_css("td", text: "Small")
+
+      find("summary", text: "Material").click
+      check "Cotton"
+      expect(page).to have_no_css("td", text: "Polyester")
+
+      expect(page).to have_css("tbody tr", count: 1)
+      within("tr", text: "Cotton") do
+        expect(page).to have_content("Medium")
+        expect(page).to have_content("0 available at 1 location")
+      end
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
