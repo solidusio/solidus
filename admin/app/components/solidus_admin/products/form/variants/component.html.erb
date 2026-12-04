@@ -4,7 +4,7 @@
       name: t(".add_variant"),
       scheme: :secondary,
       icon: "add-box-fill",
-      href: solidus_admin.new_product_variant_path(@product),
+      href: solidus_admin.new_product_variant_path(@product, q: search_params&.to_unsafe_h),
       data: { turbo_frame: :new_product_variant }
     ) %>
     <% panel.with_section(high: true, wide: true) do %>
