@@ -28,8 +28,8 @@
           <%= render component('ui/forms/search_field').new(
             name: @search.searchbar_param_name,
             value: @search.value[@search.searchbar_key],
-            placeholder: t('.search_placeholder', resources: @data.plural_name),
-            "aria-label": t('.search_placeholder', resources: @data.plural_name),
+            placeholder: @search.placeholder || t('.search_placeholder', resources: @data.plural_name),
+            "aria-label": @search.placeholder || t('.search_placeholder', resources: @data.plural_name),
             "data-#{stimulus_id}-target": "searchField",
             "data-turbo-permanent": "true",
             id: "#{stimulus_id}-search-field-#{@id}",

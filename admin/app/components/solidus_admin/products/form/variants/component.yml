@@ -14,3 +14,4 @@ en:
     other: "%{count} locations"
   add_variant: "Add variant"
   infinity: "∞"
+  search_placeholder: "Search variant"
