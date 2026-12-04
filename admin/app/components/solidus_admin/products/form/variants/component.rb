@@ -13,6 +13,8 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def search_turbo_frame = dom_id(@product, :variants)
 
+  def search_placeholder = t(".search_placeholder")
+
   def search_key = :sku_or_option_values_name_or_option_values_presentation_cont
 
   def filters

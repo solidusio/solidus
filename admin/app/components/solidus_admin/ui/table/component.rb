@@ -27,7 +27,7 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     end
   end
 
-  class Search < Struct.new(:name, :value, :url, :searchbar_key, :scopes, :filters, :turbo_frame, keyword_init: true) # rubocop:disable Style/StructInheritance
+  class Search < Struct.new(:name, :value, :url, :searchbar_key, :scopes, :filters, :turbo_frame, :placeholder, keyword_init: true) # rubocop:disable Style/StructInheritance
     def initialize(**args)
       super
 
