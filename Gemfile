@@ -37,6 +37,11 @@ gem "i18n-tasks", "~> 1.1.0", require: false
 gem "rspec_junit_formatter", require: false
 gem "yard", require: false
 
+# Solidus doesn't pick an image processing backend; stores add the one they use.
+# Both are bundled here so specs can run with either ACTIVE_STORAGE_VARIANT_PROCESSOR.
+gem "mini_magick", require: false
+gem "ruby-vips", require: false
+
 if ENV["GITHUB_ACTIONS"]
   gem "rspec-github", "~> 3.0", require: false
 end
