@@ -133,6 +133,22 @@ module Solidus
       end
     end
 
+    def install_image_processor
+      return unless options[:active_storage]
+
+      # Active Storage falls back to MiniMagick when no processor is configured.
+      processor = Rails.application.config.active_storage.variant_processor || :mini_magick
+      gem_name = {vips: "ruby-vips", mini_magick: "mini_magick"}[processor.to_sym]
+      return unless gem_name
+
+      gemfile = Pathname(app_path).join("Gemfile")
+      return unless gemfile.exist?
+      return if gemfile.read.match?(/^\s*gem\s+["']#{gem_name}["']/)
+
+      say_status :installing, gem_name, :blue
+      bundle_command "add #{gem_name} --require=false"
+    end
+
     def setup_assets
       empty_directory "app/assets/images"
 
