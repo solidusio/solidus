@@ -1,6 +1,7 @@
 en:
   solidus_admin:
     errors:
+      destroy: "Could not remove %{model} #%{id}. %{reason}"
       authorization:
         access_denied:
           title: "Access Denied"
