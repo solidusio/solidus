@@ -9,7 +9,7 @@ class SolidusAdmin::Products::Form::Variants::Component < SolidusAdmin::UI::Page
 
   def model_class = Spree::Variant
 
-  def search_url = solidus_admin.product_path(@product)
+  def search_url = (solidus_admin.product_path(@product) if @product.variants.any?)
 
   def search_turbo_frame = dom_id(@product, :variants)
 
