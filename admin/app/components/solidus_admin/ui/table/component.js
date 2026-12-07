@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { debounce } from "solidus_admin/utils"
 
+
 export default class extends Controller {
   static targets = [
     "checkbox",
@@ -9,7 +10,6 @@ export default class extends Controller {
     "scopesToolbar",
     "searchToolbar",
     "searchField",
-    "searchForm",
     "filterToolbar",
     "defaultHeader",
     "batchHeader",
@@ -22,6 +22,21 @@ export default class extends Controller {
   static values = {
     mode: { type: String, default: "scopes" },
     sortable: { type: Boolean, default: false },
+    batchActionsFormId: String,
+    batchActionsFormToken: String,
+    searchFormId: String,
+    searchFormUrl: String,
+    searchFormTurboFrame: String,
+  }
+
+  connect() {
+    this.ensureExternalForm(this.batchActionsFormIdValue, { method: "post" })
+    this.ensureExternalForm(this.searchFormIdValue, {
+      method: "get",
+      action: this.searchFormUrlValue,
+      "data-turbo-action": "replace",
+      "data-turbo-frame": this.searchFormTurboFrameValue,
+    })
   }
 
   initialize() {
@@ -53,7 +68,7 @@ export default class extends Controller {
   }
 
   search() {
-    this.searchFormTarget.requestSubmit()
+    document.getElementById(this.searchFormIdValue).requestSubmit()
   }
 
   clearSearch() {
@@ -67,7 +82,7 @@ export default class extends Controller {
     }
 
     this.searchFieldTarget.disabled = true
-    this.searchFormTarget.submit()
+    document.getElementById(this.searchFormIdValue).submit()
   }
 
   selectRow(event) {
@@ -170,5 +185,37 @@ export default class extends Controller {
           this.selectedRows().length > 1 ? button.dataset.resourcePlural : button.dataset.resourceSingular,
         );
     });
+  }
+
+  /**
+   * Creates a hidden, external `<form>` appended to `document.body`, unless
+   * a form with the given `id` already exists.
+   *
+   * Tables may be rendered inside another form (e.g. the product form). HTML
+   * does not allow nested forms, so the table's inputs and buttons reference
+   * this external form through their `form="<id>"` attribute instead of being
+   * wrapped by it.
+   *
+   * The form is marked `data-turbo-temporary` so a stale copy is never cached
+   * with the document. (For example, if the user visits a page by clicking
+   * their browser's "back" button, they won't submit a stale form.)
+   *
+   * @param {string} id - The form id referenced by the table's inputs. When
+   *   blank, no form is created.
+   * @param {Object<string, string>} attributes - Attributes to set on the
+   *   form (e.g. `method`, `action`, `data-turbo-frame`). Blank values are
+   *   skipped.
+   */
+  ensureExternalForm(id, attributes) {
+    if (!id || document.getElementById(id)) return
+
+    const form = document.createElement("form")
+    form.id = id
+    form.hidden = true
+    form.setAttribute("data-turbo-temporary", "")
+    Object.entries(attributes).forEach(([name, value]) => {
+      if (value) form.setAttribute(name, value)
+    })
+    document.body.appendChild(form)
   }
 }

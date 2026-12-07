@@ -1,12 +1,20 @@
 <div
   class="
     <%= 'rounded-lg border border-gray-100' unless @options[:embedded] %>
+    <%= embedded_alignment_classes if @options[:embedded] %>
     <%= 'overflow-hidden' unless @search %>
   "
   data-controller="<%= stimulus_id %>"
   data-<%= stimulus_id %>-selected-row-class="bg-gray-15"
   data-<%= stimulus_id %>-mode-value="<%= initial_mode %>"
   data-<%= stimulus_id %>-sortable-value="<%= should_enable_sortable? %>"
+  data-<%= stimulus_id %>-batch-actions-form-id-value="<%= batch_actions_form_id %>"
+  data-<%= stimulus_id %>-batch-actions-form-token-value="<%= form_authenticity_token %>"
+  <% if @search %>
+    data-<%= stimulus_id %>-search-form-id-value="<%= search_form_id %>"
+    data-<%= stimulus_id %>-search-form-url-value="<%= @search.url %>"
+    data-<%= stimulus_id %>-search-form-turbo-frame-value="<%= @search.turbo_frame %>"
+  <% end %>
   data-action="
     <%= component("ui/table/ransack_filter").stimulus_id %>:search-><%= stimulus_id %>#search
     <%= component("ui/table/ransack_filter").stimulus_id %>:showSearch-><%= stimulus_id %>#showSearch
@@ -14,29 +22,20 @@
 >
   <% if @search %>
     <div role="search">
-      <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "searchToolbar", hidden: initial_mode != "search") do %>
-        <%= form_with(
-          url: @search.url,
-          method: :get,
-          html: {
-            id: search_form_id,
-            class: 'flex-grow',
-            "data-turbo-action": "replace",
-            "data-#{stimulus_id}-target": "searchForm",
-            "data-action": "input->#{stimulus_id}#search change->#{stimulus_id}#search",
-          },
-        ) do |form| %>
-          <%= hidden_field_tag @search.scope_param_name, @search.current_scope.name if @search.scopes.present? %>
+      <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "searchToolbar", hidden: initial_mode != "search", class: ("!border-b-0" if @search.filters.any?)) do %>
+        <div class="flex-grow" data-action="input-><%= stimulus_id %>#search change-><%= stimulus_id %>#search">
+          <%= hidden_field_tag @search.scope_param_name, @search.current_scope.name, form: search_form_id if @search.scopes.present? %>
           <%= render component('ui/forms/search_field').new(
             name: @search.searchbar_param_name,
             value: @search.value[@search.searchbar_key],
-            placeholder: t('.search_placeholder', resources: @data.plural_name),
-            "aria-label": t('.search_placeholder', resources: @data.plural_name),
+            placeholder: @search.placeholder || t('.search_placeholder', resources: @data.plural_name),
+            "aria-label": @search.placeholder || t('.search_placeholder', resources: @data.plural_name),
             "data-#{stimulus_id}-target": "searchField",
             "data-turbo-permanent": "true",
             id: "#{stimulus_id}-search-field-#{@id}",
+            form: search_form_id,
           ) %>
-        <% end %>
+        </div>
 
         <% if @search.scopes.any? %>
           <div class="ml-4">
@@ -86,14 +85,15 @@
   <% end %>
 
   <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "batchToolbar", role: "toolbar", "aria-label": t(".batch_actions"), hidden: true) do %>
-    <%= form_tag '', id: batch_actions_form_id do %>
-      <% @data.batch_actions.each do |batch_action| %>
-        <%= render_batch_action_button(batch_action) %>
-      <% end %>
+    <% @data.batch_actions.each do |batch_action| %>
+      <%= render_batch_action_button(batch_action) %>
     <% end %>
   <% end %>
 
   <table class="table-fixed w-full border-collapse">
+    <% if @summary %>
+      <caption class="sr-only"><%= @summary %></caption>
+    <% end %>
     <colgroup>
       <% @data.columns.each do |column| %>
         <col <%= tag.attributes(**column.col) if column.col %>>
@@ -106,7 +106,7 @@
     >
       <tr>
         <% @data.columns.each do |column| %>
-          <%= render_header_cell(column.header) %>
+          <%= render_column_header_cell(column) %>
         <% end %>
       </tr>
     </thead>
@@ -136,6 +136,7 @@
       <%= "data-sortable-animation-value=#{@sortable.animation}" if @sortable&.animation %>
       <%= "data-sortable-page-value=#{@data.page}" if @data&.page %>
       <%= "data-sortable-per-page-value=#{@data.per_page}" if @data&.per_page %>
+      <%= "data-sortable-turbo-frame-value=#{@sortable.turbo_frame}" if @sortable&.turbo_frame %>
     >
       <% @data.rows.each do |row| %>
         <% row_url = @data.url&.call(row) %>

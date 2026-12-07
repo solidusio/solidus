@@ -2,7 +2,7 @@
 
 class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
   Column = Struct.new(:header, :data, :col, :wrap, keyword_init: true)
-  Sortable = Struct.new(:url, :param, :animation, :handle, keyword_init: true)
+  Sortable = Struct.new(:url, :param, :animation, :handle, :turbo_frame, keyword_init: true)
   Scope = Struct.new(:label, :name, :default, keyword_init: true)
   Filter = Struct.new(:label, :combinator, :attribute, :predicate, :options, keyword_init: true)
   BatchAction = Struct.new(:label, :icon, :action, :require_confirmation, :method, keyword_init: true) # rubocop:disable Lint/StructNewOverride
@@ -27,7 +27,7 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     end
   end
 
-  class Search < Struct.new(:name, :value, :url, :searchbar_key, :scopes, :filters, keyword_init: true) # rubocop:disable Style/StructInheritance
+  class Search < Struct.new(:name, :value, :url, :searchbar_key, :scopes, :filters, :turbo_frame, :placeholder, keyword_init: true) # rubocop:disable Style/StructInheritance
     def initialize(**args)
       super
 
@@ -61,8 +61,9 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
   end
 
   # @option options [Boolean] :embedded if true, does not add border around table
-  def initialize(id:, data:, search: nil, sortable: nil, **options)
+  def initialize(id:, data:, search: nil, sortable: nil, summary: nil, **options)
     @id = id
+    @summary = summary
     @data = Data.new(**data)
     @data.columns.unshift selectable_column if @data.batch_actions.present? && @data.rows.present?
     @search = Search.new(**search) if search
@@ -146,12 +147,28 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     )
   end
 
-  def render_header_cell(cell, **attrs)
+  def render_column_header_cell(column)
+    return render_header_cell(column.header) if @summary.nil? || column == selectable_column
+
+    cell = tag.span(header_content(column.header), class: "sr-only")
+    cell += tag.span(@summary, "aria-hidden": true, class: "whitespace-nowrap") if column == @data.columns.find { _1 != selectable_column }
+    render_header_cell(cell)
+  end
+
+  def header_content(cell)
     cell = cell.call if cell.respond_to?(:call)
     cell = @data[:class].human_attribute_name(cell) if cell.is_a?(Symbol)
     cell = cell.render_in(self) if cell.respond_to?(:render_in)
+    cell
+  end
 
-    content_tag(:th, cell, class: %(
+  def embedded_alignment_classes
+    "[&_[role=search]>div]:px-6 [&_[role=toolbar]]:px-6 " \
+      "[&_th:first-child]:pl-6 [&_td:first-child]:pl-6 [&_th:last-child]:pr-6 [&_td:last-child]:pr-6"
+  end
+
+  def render_header_cell(cell, **attrs)
+    content_tag(:th, header_content(cell), class: %(
       border-b
       border-gray-100
       px-4
