@@ -424,6 +424,30 @@ describe "Product variants", type: :feature do
     expect(page).to have_content("Media")
   end
 
+  it "hides search and filters when the product has no variants", :js do
+    create(:product, slug: "just-a-prod")
+
+    visit "/admin/products/just-a-prod"
+
+    expect(page).to have_content("No Variants found")
+    expect(page).to have_no_field("Search variant")
+    expect(page).to have_no_css("summary", text: "All locations")
+  end
+
+  it "keeps search and filters when a search has no results", :js do
+    product = create(:product, slug: "just-a-prod")
+    create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
+
+    visit "/admin/products/just-a-prod"
+
+    within(panel(title: "Variants")) do
+      fill_in "Search variant", with: "Nothing matches"
+      expect(page).to have_no_css("td", text: "Cotton")
+      expect(page).to have_field("Search variant")
+      expect(page).to have_css("summary", text: "All locations")
+    end
+  end
+
   it "deletes variants in batch", :js do
     product = create(:product, slug: "just-a-prod")
     create(:variant, product:, option_values: [create(:option_value, presentation: "Cotton")])
