@@ -18,14 +18,9 @@ module Spree
   # == Asynchronous responses
   #
   # Some payment service providers confirm the result of an operation later,
-  # for example through a webhook. A gateway can signal this by including
-  # +asynchronous: true+ in the params of the
-  # +ActiveMerchant::Billing::Response+ it returns from +authorize+,
-  # +purchase+, +capture+ or +void+:
-  #
-  #   ActiveMerchant::Billing::Response.new(
-  #     true, "Capture requested", {asynchronous: true}, {authorization: "ch_123"}
-  #   )
+  # for example through a webhook. A gateway can signal this by overriding the
+  # +performed_async?+ method and returning +true+ for the action that is
+  # performed asynchronously.
   #
   # Solidus will record the response and leave the payment in the
   # +processing+ state instead of moving it to +pending+, +completed+ or
@@ -233,6 +228,18 @@ module Spree
 
     def store_credit?
       is_a? Spree::PaymentMethod::StoreCredit
+    end
+
+    # Whether the payment method responses for the given action are asynchronous
+    # or not. Any action that returns true will leave the payment in the
+    # +processing+ state until the gateway reports the final result instead of
+    # immediately advancing it on a successful response.
+    #
+    # @param action [Symbol] the action to check for asynchronous responses.
+    #   Should be one of +:authorize+, +:purchase+, +:capture+ or +:void+.
+    # @return [Boolean] whether the response is asynchronous
+    def performed_async?(_action)
+      false
     end
 
     protected

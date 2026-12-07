@@ -45,7 +45,8 @@ module Spree
             source,
             gateway_options
           )
-          handle_response(response) ? pend! : save!
+          handle_response(response)
+          payment_method.performed_async?(:authorize) ? save! : pend!
         end
       end
 
@@ -61,7 +62,8 @@ module Spree
             source,
             gateway_options
           )
-          handle_response(response) ? complete! : save!
+          handle_response(response)
+          payment_method.performed_async?(:purchase) ? save! : complete!
         end
 
         capture_events.create!(amount:)
@@ -92,7 +94,8 @@ module Spree
           money = ::Money.new(capture_amount, currency)
           capture_events.create!(amount: money.to_d)
           update!(amount: captured_amount)
-          handle_response(response) ? complete! : save!
+          handle_response(response)
+          payment_method.performed_async?(:capture) ? save! : complete!
         end
       end
 
@@ -160,17 +163,13 @@ module Spree
 
         if response.success?
           self.response_code = response.authorization
-          async_response?(response) ? started_processing! : void!
+          payment_method.performed_async?(:void) ? started_processing! : void!
         else
           gateway_error(response)
         end
       end
 
       private
-
-      def async_response?(response)
-        ActiveModel::Type::Boolean.new.cast(response.params.fetch("asynchronous", false))
-      end
 
       # @raises Spree::Core::GatewayError
       def check_payment_preconditions!
@@ -190,9 +189,6 @@ module Spree
         true
       end
 
-      # @returns [Boolean] Whether or not further payment state transitions should
-      #   be made. If the response is asynchronous, then payment transitions
-      #   should wait for webhook callbacks before proceeding.
       # @raises [Spree::Core::GatewayError] If the response is not successful
       def handle_response(response)
         record_response(response)
@@ -200,7 +196,6 @@ module Spree
         unless response.success?
           failure
           gateway_error(response)
-          return false
         end
 
         unless response.authorization.nil?
@@ -212,8 +207,6 @@ module Spree
             self.cvv_response_message = response.cvv_result["message"]
           end
         end
-
-        !async_response?(response)
       end
 
       def record_response(response)

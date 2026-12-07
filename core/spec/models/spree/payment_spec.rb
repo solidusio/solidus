@@ -30,10 +30,8 @@ RSpec.describe Spree::Payment, type: :model do
 
   let(:amount_in_cents) { (payment.amount * 100).round }
 
-  let(:response_params) { {} }
-
   let!(:success_response) do
-    ActiveMerchant::Billing::Response.new(true, "", response_params, {
+    ActiveMerchant::Billing::Response.new(true, "", {}, {
       authorization: "123",
       cvv_result: cvv_code,
       avs_result: {code: avs_code}
@@ -359,7 +357,9 @@ RSpec.describe Spree::Payment, type: :model do
         end
 
         context "and the payment processes asynchronously" do
-          let(:response_params) { {asynchronous: true} }
+          before do
+            allow(gateway).to receive(:performed_async?).with(:authorize).and_return(true)
+          end
 
           it "should leave the payment in the processing state" do
             allow(payment).to receive(:pend!).and_call_original
@@ -441,7 +441,9 @@ RSpec.describe Spree::Payment, type: :model do
         end
 
         context "and the payment processes asynchronously" do
-          let(:response_params) { {asynchronous: true} }
+          before do
+            allow(gateway).to receive(:performed_async?).with(:purchase).and_return(true)
+          end
 
           it "should leave the payment in the processing state" do
             allow(payment).to receive(:complete!).and_call_original
@@ -572,9 +574,8 @@ RSpec.describe Spree::Payment, type: :model do
           end
 
           context "and the payment processes asynchronously" do
-            let(:response_params) { {asynchronous: true} }
-
             before do
+              allow(gateway).to receive(:performed_async?).with(:capture).and_return(true)
               expect(payment.payment_method).to receive(:capture).with(
                 payment.display_amount.money.cents,
                 payment.response_code,
@@ -739,14 +740,8 @@ RSpec.describe Spree::Payment, type: :model do
           end
 
           context "and the void processes asynchronously" do
-            let(:async_response) do
-              ActiveMerchant::Billing::Response.new(true, "", {asynchronous: true}, {
-                authorization: "456"
-              })
-            end
-
             before do
-              allow(gateway).to receive_messages void: async_response
+              allow(gateway).to receive(:performed_async?).with(:void).and_return(true)
             end
 
             it "should leave the payment in the processing state" do
@@ -758,7 +753,7 @@ RSpec.describe Spree::Payment, type: :model do
 
             it "persists the response_code from the gateway" do
               subject
-              expect(payment.reload.response_code).to eq("456")
+              expect(payment.reload.response_code).to eq("12345")
             end
           end
         end
