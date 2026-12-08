@@ -51,6 +51,9 @@ describe "StoreCredits", :js, type: :feature do
       expect(page).to have_content("New Store Credit")
 
       within("dialog") do
+        expect(page).to have_field("Amount", type: "number")
+        expect(page).to have_select("Currency", selected: "USD")
+        expect(find_field("Amount").sibling("span")).to have_text("$")
         fill_in "Amount", with: "666.66"
         solidus_select "Gift Card", from: "Category"
         fill_in "Memo", with: "A brand new store credit, how nice!"
@@ -143,6 +146,8 @@ describe "StoreCredits", :js, type: :feature do
             expect(page).to have_content("Edit Store Credit Amount")
 
             within("dialog") do
+              expect(page).to have_field("Amount", type: "number", with: "199.00")
+              expect(find_field("Amount").sibling("span")).to have_text("$")
               fill_in "Amount", with: "666"
               solidus_select "credit given in error", from: "Store credit reason"
               click_on "Update Store Credit"

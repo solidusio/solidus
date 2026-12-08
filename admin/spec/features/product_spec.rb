@@ -82,6 +82,8 @@ describe "Product", type: :feature do
     it "shows the product form panels" do
       visit "/admin/products/new"
 
+      expect(find("aside")).to have_css("section", text: "Pricing")
+
       expect(page).to have_content("SEO")
       expect(page).to have_content("Pricing")
       expect(page).to have_content("Stock")
@@ -224,6 +226,37 @@ describe "Product", type: :feature do
       expect(specifications_panel).to have_content("Color:Red")
       expect(specifications_panel).to have_content("Washing Instructions:Max 30°")
       expect(specifications_panel).not_to have_content("General")
+    end
+  end
+
+  describe "pricing", :js do
+    before do
+      allow(Spree::Config).to receive(:available_currencies) { [Money::Currency.find("USD"), Money::Currency.find("EUR")] }
+    end
+
+    let!(:product) { create(:product, slug: "just-a-prod", price: 19.99, cost_price: 17) }
+
+    it "formats amounts as currency and lets the cost currency be chosen" do
+      visit "/admin/products/just-a-prod"
+
+      expect(find("aside")).to have_css("section", text: "Pricing")
+
+      within(panel(title: "Pricing")) do
+        expect(page).to have_field("Master Price", with: "19.99")
+        expect(page).to have_field("Cost Price", with: "17.00")
+        expect(page).to have_select("Cost Currency", options: %w[USD EUR], selected: "USD")
+        expect(find_field("Cost Price").sibling("span")).to have_text("$")
+
+        fill_in "Cost Price", with: "12.50"
+        select "EUR", from: "Cost Currency"
+        expect(find_field("Cost Price").sibling("span")).to have_text("€")
+      end
+      within("header") { click_on "Save" }
+
+      expect(page).to have_content("Product was successfully updated.")
+      expect(product.reload.cost_price).to eq(12.5)
+      expect(product.cost_currency).to eq("EUR")
+      expect(page).to be_axe_clean
     end
   end
 

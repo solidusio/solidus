@@ -14,8 +14,6 @@
 
         <%= render component("products/form/seo").new(form: f) %>
 
-        <%= render component("products/form/pricing").new(form: f) %>
-
         <%= render component("ui/panel").new(title: t(".stock")) do %>
           <%= f.text_field(:sku, placeholder: t(".placeholders.sku")) %>
         <% end %>
@@ -39,6 +37,8 @@
 
       <%= page_with_sidebar_aside do %>
         <%= render component("products/form/publishing").new(form: f) %>
+
+        <%= render component("products/form/pricing").new(form: f) %>
 
         <%= render component("ui/panel").new(title: t(".product_organization")) do %>
           <%= hidden_field_tag "#{f.object_name}[taxon_ids][]", nil %>
