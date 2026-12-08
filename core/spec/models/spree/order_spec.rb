@@ -1944,6 +1944,64 @@ RSpec.describe Spree::Order, type: :model do
     end
   end
 
+  describe "#ensure_promotions_eligible" do
+    subject { order.ensure_promotions_eligible }
+
+    let!(:order) { create :order_with_line_items, state: "confirm" }
+    let(:adjuster) { instance_double(Spree::NullPromotionAdjuster) }
+
+    before do
+      adjuster_class = class_double(Spree::NullPromotionAdjuster, new: adjuster)
+      allow(Spree::Config.promotions).to receive(:order_adjuster_class).and_return(adjuster_class)
+    end
+
+    context "when the promotion total does not change" do
+      before do
+        allow(adjuster).to receive(:call).and_return(order)
+      end
+
+      it "calls the adjuster without persisting adjustments" do
+        subject
+        expect(adjuster).to have_received(:call).with(persist: false)
+      end
+
+      it "returns true" do
+        expect(subject).to be(true)
+      end
+
+      it "does not restart the checkout flow" do
+        expect { subject }.not_to change { order.state }
+      end
+    end
+
+    context "when the promotion total changes" do
+      before do
+        allow(adjuster).to receive(:call) do
+          order.promo_total = -10
+          order
+        end
+      end
+
+      it "calls the adjuster without persisting adjustments" do
+        subject
+        expect(adjuster).to have_received(:call).with(persist: false)
+      end
+
+      it "returns false" do
+        expect(subject).to be(false)
+      end
+
+      it "adds an error to the order" do
+        subject
+        expect(order.errors[:base]).to include(I18n.t("spree.promotion_total_changed_before_complete"))
+      end
+
+      it "restarts the checkout flow" do
+        expect { subject }.to change { order.state }.from("confirm").to("address")
+      end
+    end
+  end
+
   describe ".find_by_param" do
     let(:order) { create(:order) }
     let(:param) { order.number }
