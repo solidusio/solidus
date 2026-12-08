@@ -166,7 +166,50 @@ describe "Order", :js, type: :feature do
     end
   end
 
+  describe "shipments panel" do
+    it "shows a message when there are no shipments" do
+      create(:order, number: "R123456789")
+
+      visit "/admin/orders/R123456789"
+
+      within(panel(title: "Shipments")) do
+        expect(page).to have_content("No shipments for this order")
+      end
+    end
+
+    it "shows each shipment with its products, shipping method and tracking number" do
+      order = create(:order_ready_to_ship, number: "R123456789", line_items_count: 2)
+      shipment = order.shipments.first
+      shipment.update!(number: "H123456789", tracking: "TRACK123")
+      second_shipment = create(:shipment, order:, number: "H987654321", tracking: nil)
+
+      visit "/admin/orders/R123456789"
+
+      within(panel(title: "Shipments")) do
+        within(shipment_panel("H123456789")) do
+          order.line_items.each do |line_item|
+            expect(page).to have_content(line_item.variant.name)
+            expect(page).to have_content(line_item.variant.sku)
+          end
+          expect(page).to have_field("Shipping method", readonly: true,
+            with: "#{shipment.shipping_method.name} - #{shipment.display_cost}")
+          expect(page).to have_field("Tracking number", readonly: true, with: "TRACK123")
+        end
+
+        within(shipment_panel("H987654321")) do
+          expect(page).to have_content(second_shipment.stock_location.name)
+          expect(page).to have_field("Tracking number", readonly: true, with: "")
+        end
+      end
+      expect(page).to be_axe_clean
+    end
+  end
+
   private
+
+  def shipment_panel(number)
+    find("h3", text: number).find(:xpath, "../..")
+  end
 
   def open_customer_menu
     find("summary[title='More']").click
