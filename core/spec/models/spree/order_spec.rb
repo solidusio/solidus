@@ -2397,4 +2397,25 @@ RSpec.describe Spree::Order, type: :model do
       end
     end
   end
+
+  describe "#order_ready_for_resume" do
+    let(:order) { build_stubbed(:order) }
+
+    it "returns true if every check passes" do
+      stub_spree_preferences(order_resume_ready_checks: [->(_order) { true }, ->(_order) { true }])
+
+      expect(order.order_ready_for_resume).to eq(true)
+    end
+
+    it "stops at the first check that returns false" do
+      later_check_called = false
+      stub_spree_preferences(order_resume_ready_checks: [
+        ->(_order) { false },
+        ->(_order) { later_check_called = true }
+      ])
+
+      expect(order.order_ready_for_resume).to eq(false)
+      expect(later_check_called).to eq(false)
+    end
+  end
 end

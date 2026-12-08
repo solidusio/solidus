@@ -753,6 +753,10 @@ module Spree
       Spree::Config.order_payment_ready_checks.none? { |check| check.to_proc.call(self) == false }
     end
 
+    def order_ready_for_resume
+      Spree::Config.order_resume_ready_checks.none? { |check| check.to_proc.call(self) == false }
+    end
+
     def validate_line_item_availability
       availability_validator = Spree::Config.stock.availability_validator_class.new
 

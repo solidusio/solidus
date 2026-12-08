@@ -86,8 +86,7 @@ module Spree
                 before_transition to: :delivery, do: :ensure_available_shipping_rates
               end
 
-              before_transition to: :resumed, do: :ensure_line_item_variants_are_not_deleted
-              before_transition to: :resumed, do: :validate_line_item_availability
+              before_transition to: :resumed, do: :order_ready_for_resume
 
               # Sequence of before_transition to: :complete
               # calls matter so that we do not process payments

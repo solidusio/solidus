@@ -318,6 +318,15 @@ module Spree
       :ensure_payments_match_order_total
     ]
 
+    # @!attribute [rw] order_resume_ready_checks
+    #   @return [Array<Symbol>] List of checks to perform before an order is considered ready to resume.
+    #     Each symbol represents a method that will be called on the order to validate its readiness to resume. Procs can also be used to define custom checks.
+    #     (default: +[:ensure_line_item_variants_are_not_deleted, :validate_line_item_availability]+)
+    preference :order_resume_ready_checks, :array, default: [
+      :ensure_line_item_variants_are_not_deleted,
+      :validate_line_item_availability
+    ]
+
     # @!attribute [rw] properties_per_page
     #   @return [Integer] Properties to show per-page in the admin (default: +15+)
     preference :properties_per_page, :integer, default: 15
