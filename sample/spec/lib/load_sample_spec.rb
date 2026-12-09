@@ -36,7 +36,11 @@ describe "Load samples" do
   # files actually re-run, simulating a second `rake spree_sample:load` process invocation
   def unload_sample_files!
     samples_dir = Spree::Sample.send(:samples_path)
-    Dir[samples_dir.join("*.rb")].each { |path| $LOADED_FEATURES.delete(File.expand_path(path)) }
+    Dir[samples_dir.join("*.rb")].each do |path|
+      next if File.basename(path) == "constants.rb"
+
+      $LOADED_FEATURES.delete(File.expand_path(path))
+    end
   end
 
   # `core/db/seeds.rb` requires each seed file with `require_relative`, so once another example

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "constants"
+
 Spree::Sample.load_sample("addresses")
 Spree::Sample.load_sample("stores")
 
@@ -8,7 +10,7 @@ store = Spree::Store.first!
 
 orders = []
 
-orders << Spree::Order.find_or_create_by!(number: "R123456789") do |order|
+orders << Spree::Order.find_or_create_by!(number: SolidusSample::COMPLETE_ORDER_NUMBER) do |order|
   order.email = "spree@example.com"
   order.item_total = 150.95
   order.adjustment_total = 150.95
@@ -17,7 +19,7 @@ orders << Spree::Order.find_or_create_by!(number: "R123456789") do |order|
   order.bill_address = Spree::Address.last
 end
 
-orders << Spree::Order.find_or_create_by!(number: "R987654321") do |order|
+orders << Spree::Order.find_or_create_by!(number: SolidusSample::RETURNED_ORDER_NUMBER) do |order|
   order.email = "spree@example.com"
   order.item_total = 15.95
   order.adjustment_total = 15.95
