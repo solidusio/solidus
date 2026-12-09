@@ -60,14 +60,13 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     end
   end
 
-  # @option options [Boolean] :embedded if true, does not add border around table
-  def initialize(id:, data:, search: nil, sortable: nil, **options)
+  def initialize(id:, data:, embedded: false, search: nil, sortable: nil)
     @id = id
     @data = Data.new(**data)
     @data.columns.unshift selectable_column if @data.batch_actions.present? && @data.rows.present?
+    @embedded = embedded
     @search = Search.new(**search) if search
     @sortable = Sortable.new(**sortable) if sortable
-    @options = options
   end
 
   def selectable_column
