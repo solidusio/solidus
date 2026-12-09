@@ -6,8 +6,10 @@ class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::UI::Pages::In
   end
 
   def call
-    render_table(embedded: true)
+    render_table
   end
+
+  def embedded? = true
 
   def model_class = Spree::OptionValue
 
