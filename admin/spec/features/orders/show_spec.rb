@@ -139,6 +139,39 @@ describe "Order", :js, type: :feature do
     end
   end
 
+  describe "payments panel" do
+    it "shows the order payment state and each payment" do
+      order = create(:order_ready_to_ship, number: "R123456789")
+      payment = order.payments.first
+      invalid = create(:payment, order:, amount: 12.34, state: "invalid", response_code: "00000",
+        payment_method: create(:check_payment_method), source: nil)
+
+      visit "/admin/orders/R123456789"
+
+      within(panel(title: "Payments")) do
+        expect(page).to have_content("Payments Paid", normalize_ws: true)
+        expect(page).to have_content(
+          "#{payment.number} Completed #{I18n.l(payment.updated_at, format: :short)} " \
+          "Credit Card #{payment.response_code} #{payment.display_amount}",
+          normalize_ws: true
+        )
+        expect(page).to have_content(
+          "Invalid #{I18n.l(invalid.updated_at, format: :short)} Check 00000 $12.34",
+          normalize_ws: true
+        )
+      end
+      expect(page).to be_axe_clean
+    end
+
+    it "shows a message when there are no payments" do
+      create(:order, number: "R123456789")
+
+      visit "/admin/orders/R123456789"
+
+      expect(page).to have_content("No Payments found")
+    end
+  end
+
   describe "summary panel" do
     shared_examples_for "summary panel" do
       let!(:order) { create(:order, number: "R123456789", total: 4.99, currency:) }
