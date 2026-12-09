@@ -23,7 +23,6 @@ describe "Payment Methods", :js, type: :feature do
   }
 
   before do
-    allow(SolidusAdmin::Config).to receive(:enable_alpha_features?).and_return(true)
     sign_in create(:admin_user, email: "admin@example.com")
 
     stub_spree_preferences(static_model_preferences: preferences_with_preference_sources)

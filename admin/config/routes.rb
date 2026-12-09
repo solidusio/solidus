@@ -52,10 +52,7 @@ SolidusAdmin::Engine.routes.draw do
     end
   end
 
-  admin_resources :payment_methods,
-    constraints: -> { SolidusAdmin::Config.enable_alpha_features? },
-    except: [:show],
-    sortable: true
+  admin_resources :payment_methods, except: [:show], sortable: true
 
   admin_resources :users do
     member do
