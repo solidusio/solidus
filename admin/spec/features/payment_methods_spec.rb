@@ -73,6 +73,7 @@ describe "Payment Methods", :js, type: :feature do
     let(:factory) { :payment_method }
     let(:displayed_attribute) { :name }
     let(:path) { solidus_admin.payment_methods_path }
+    let(:handle) { ".handle" }
   end
 
   context "creating payment method" do

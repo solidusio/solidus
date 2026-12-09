@@ -1,36 +1,37 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::BaseComponent
+class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::UI::Pages::Index::Component
   def initialize(option_type)
     @option_type = option_type
   end
 
   def call
-    render component("ui/table").new(
-      id: stimulus_id,
-      data: {
-        class: Spree::OptionValue,
-        rows: @option_type.option_values,
-        columns: option_value_columns,
-        batch_actions: [
-          {
-            label: t(".batch_actions.delete"),
-            action: solidus_admin.option_type_option_values_path(@option_type),
-            method: :delete,
-            icon: "delete-bin-7-line",
-            require_confirmation: true
-          }
-        ]
-      },
-      sortable: {
-        url: ->(option_value) { solidus_admin.move_option_value_path(option_value) },
-        param: "position"
-      },
-      embedded: true
-    )
+    render_table(embedded: true)
   end
 
-  def option_value_columns
+  def model_class = Spree::OptionValue
+
+  def rows = @option_type.option_values
+
+  def sortable_options
+    {
+      url: ->(option_value) { solidus_admin.move_option_value_path(option_value) }
+    }
+  end
+
+  def batch_actions
+    [
+      {
+        label: t(".batch_actions.delete"),
+        action: solidus_admin.option_type_option_values_path(@option_type),
+        method: :delete,
+        icon: "delete-bin-7-line",
+        require_confirmation: true
+      }
+    ]
+  end
+
+  def columns
     [
       {
         header: :name,

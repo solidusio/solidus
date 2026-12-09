@@ -19,8 +19,9 @@ class SolidusAdmin::PaymentMethods::Index::Component < SolidusAdmin::UI::Pages::
 
   def sortable_options
     {
-      url: ->(payment_method) { solidus_admin.move_payment_method_path(payment_method) },
-      param: "position"
+      url: ->(payment_method) {
+        solidus_admin.move_payment_method_path(payment_method)
+      }
     }
   end
 
