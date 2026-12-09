@@ -81,9 +81,7 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     tabs.map { |tab| Tab.new(**tab) }
   end
 
-  def title
-    model_class.model_name.human(count: 2)
-  end
+  def title = model_class.model_name.human(count: 2)
 
   def search_params
     params[:q]
