@@ -67,7 +67,7 @@ class SolidusAdmin::Orders::Index::Component < SolidusAdmin::UI::Pages::Index::C
         end
       },
       {
-        label: t(".filters.order_payment_state"),
+        label: t(".filters.payment_state"),
         combinator: "or",
         attribute: "payment_state",
         predicate: "eq",
@@ -79,20 +79,20 @@ class SolidusAdmin::Orders::Index::Component < SolidusAdmin::UI::Pages::Index::C
         end
       },
       {
-        label: t(".filters.payment_state"),
+        label: t(".filters.store"),
+        combinator: "or",
+        attribute: "store_id",
+        predicate: "eq",
+        options: Spree::Store.all.pluck(:name, :id)
+      },
+      {
+        label: t(".filters.payments_state"),
         combinator: "or",
         attribute: "payments_state",
         predicate: "eq",
         options: Spree::Payment.state_machines[:state].states.map do |state|
           [state.value.titleize, state.value]
         end
-      },
-      {
-        label: t(".filters.store"),
-        combinator: "or",
-        attribute: "store_id",
-        predicate: "eq",
-        options: Spree::Store.all.pluck(:name, :id)
       }
     ]
   end
@@ -181,9 +181,9 @@ class SolidusAdmin::Orders::Index::Component < SolidusAdmin::UI::Pages::Index::C
       header: :payment,
       data: ->(order) do
         if order.payments.any?(&:processing?)
-          render(component("ui/badge").new(name: I18n.t("spree.payment_states.processing"), color: :yellow))
+          component("ui/badge").new(name: I18n.t("spree.payment_states.processing"), color: :yellow)
         elsif order.payment_state?
-          render(component("ui/badge").new(name: I18n.t("spree.payment_states.#{order.payment_state}"), color: order.paid? ? :green : :yellow))
+          component("ui/badge").new(name: I18n.t("spree.payment_states.#{order.payment_state}"), color: order.paid? ? :green : :yellow)
         end
       end
     }

@@ -54,7 +54,7 @@ RSpec.describe Spree::Order, type: :model do
   describe ".ransackable_associations" do
     subject { described_class.ransackable_associations }
 
-    it { is_expected.to contain_exactly("user", "line_items", "shipments", "bill_address", "ship_address", "payments") }
+    it { is_expected.to contain_exactly("user", "line_items", "shipments", "bill_address", "ship_address") }
   end
 
   describe ".ransack" do

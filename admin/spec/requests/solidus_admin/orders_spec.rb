@@ -26,6 +26,37 @@ RSpec.describe "SolidusAdmin::OrdersController", type: :request do
       Nokogiri::HTML(response.body).css("tbody tr").map(&:text).join(" ")
     end
 
+    it "keeps bookmarked Store selections and distinct payment filter labels" do
+      get solidus_admin.orders_path, params: {q: {g: {"3" => {
+        m: "or", c: {"0" => {a: ["store_id"], p: "eq", v: [processing_order.store_id.to_s]}}
+      }}}}
+
+      document = Nokogiri::HTML(response.body)
+      summaries = document.css("summary").map { |node| node.text.strip }
+      expect(summaries).to include("Order Payment State", "Payment State")
+      store_input = document.css("input").find do |node|
+        node["name"] == "q[g][3][c][0][v][]" && node["value"] == processing_order.store_id.to_s
+      end
+      expect(store_input).not_to be_nil
+      expect(store_input["checked"]).not_to be_nil
+    end
+
+    it "paginates matching orders without counting duplicate payments" do
+      create_list(:completed_order_with_totals, 20).each do |order|
+        create(:payment, order: order, amount: 5, state: "processing")
+      end
+
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing"}}
+      first_page = Nokogiri::HTML(response.body).css("tbody tr").map(&:text)
+      expect(first_page.size).to eq(20)
+
+      get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing"}, page: 2}
+      second_page = Nokogiri::HTML(response.body).css("tbody tr").map(&:text)
+      expect(second_page.size).to eq(1)
+      expect(first_page & second_page).to be_empty
+      expect(Spree::Order.ransack(payments_state_eq: "processing").result.count).to eq(21)
+    end
+
     it "finds orders with any processing payment exactly once" do
       get solidus_admin.orders_path, params: {q: {payments_state_eq: "processing"}}
 

@@ -7,8 +7,8 @@ en:
     status: Status
     store: Store
     shipment_state: Shipment State
-    order_payment_state: Order Payment State
-    payment_state: Payment State
+    payment_state: Order Payment State
+    payments_state: Payment State
     promotions: Promotions
   date:
     formats:

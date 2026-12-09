@@ -18,10 +18,6 @@ module SolidusAdmin
         distinct: false
       )
 
-      # Association filters can match multiple records for the same order.
-      # Avoid the cost of DISTINCT when the search does not join any tables.
-      orders = orders.distinct if orders.joins_values.any? || orders.left_outer_joins_values.any?
-
       @page = paginate(orders)
 
       respond_to do |format|
