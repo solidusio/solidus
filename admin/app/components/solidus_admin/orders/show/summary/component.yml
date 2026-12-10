@@ -6,3 +6,7 @@ en:
   add_promo_code: Add Promo Code
   adjustments: Adjustments
   total: Total
+  adjustable:
+    line_item: Line item
+    shipment: Shipment
+    order: Order
