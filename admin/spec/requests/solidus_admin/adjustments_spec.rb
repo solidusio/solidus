@@ -19,7 +19,8 @@ RSpec.describe "SolidusAdmin::AdjustmentsController", type: :request do
       get solidus_admin.order_adjustments_path(order)
 
       expect(response).to have_http_status(:ok)
-      expect(Nokogiri::HTML(response.body).css("table tbody tr").size).to eq(3)
+      rows = Nokogiri::HTML(response.body).css("#order_adjustments_modal table tbody tr")
+      expect(rows.size).to eq(3)
       expect(response.body).not_to include('rel="next"')
     end
   end

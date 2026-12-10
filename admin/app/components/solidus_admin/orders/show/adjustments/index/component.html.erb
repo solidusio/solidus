@@ -1,0 +1,9 @@
+<div class="<%= stimulus_id %>">
+  <%= turbo_frame_tag "order_adjustments_modal", target: "_top" do %>
+    <%= render component("ui/modal").new(title:, close_path: solidus_admin.order_path(@order)) do %>
+      <%= render_table(embedded: true) %>
+    <% end %>
+  <% end %>
+
+  <%= render component("orders/show").new(order: @order) %>
+</div>

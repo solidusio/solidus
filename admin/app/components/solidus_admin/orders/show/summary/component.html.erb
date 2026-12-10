@@ -8,6 +8,7 @@
           text: t('.adjustments'),
           icon: "pencil-fill",
           href: solidus_admin.order_adjustments_path(@order),
+          data: { turbo_frame: :order_adjustments_modal },
           scheme: :secondary
         ) %>
       </div>

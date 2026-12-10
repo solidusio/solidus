@@ -60,7 +60,7 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
       {
         header: :state,
         wrap: true,
-        col: {class: "w-[calc(5rem+2rem+2.5rem+1px)]"},
+        col: {class: "w-28"},
         data: ->(adjustment) {
           if adjustment.finalized?
             icon = "lock-fill"
@@ -74,26 +74,24 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
       },
       {
         header: :adjustable,
-        col: {class: "w-56"},
         data: ->(adjustment) {
           render_thumbnail_with_caption(adjustment, :adjustable)
         }
       },
       {
         header: :source,
-        col: {class: "w-56"},
         data: ->(adjustment) {
           render_thumbnail_with_caption(adjustment, :source)
         }
       },
       {
         header: :amount,
-        col: {class: "w-24"},
+        col: {class: "w-20"},
         data: ->(adjustment) { tag.span adjustment.display_amount.to_html, class: "grow text-right whitespace-nowrap" }
       },
       {
         header: tag.span(t(".actions.title"), class: "sr-only"),
-        col: {class: "w-24"},
+        col: {class: "w-12"},
         wrap: false,
         data: ->(adjustment) do
           actions = []
