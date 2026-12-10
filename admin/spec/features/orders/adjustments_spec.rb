@@ -23,7 +23,9 @@ describe "Order", :js, type: :feature do
       included: false,
       source: taxrate
     )
-    visit "/admin/orders/R123456789/adjustments"
+    visit "/admin/orders/R123456789"
+
+    click_on "Adjustments"
     expect(page).to have_content("Test Adjustment")
 
     expect(page).to be_axe_clean
@@ -57,7 +59,9 @@ describe "Order", :js, type: :feature do
       included: false,
       source: nil
     )
-    visit "/admin/orders/R123456789/adjustments"
+    visit "/admin/orders/R123456789"
+
+    click_on "Adjustments"
     expect(page).to have_content("No Source Adjustment")
     expect(page).to be_axe_clean
   end
@@ -70,7 +74,9 @@ describe "Order", :js, type: :feature do
     end
 
     it "can display an adjustment with a unit cancellation" do
-      visit "/admin/orders/R123456789/adjustments"
+      visit "/admin/orders/R123456789"
+
+      click_on "Adjustments"
       expect(page).to have_content("Cancellation - Short Ship")
       expect(page).to be_axe_clean
     end
@@ -89,7 +95,9 @@ describe "Order", :js, type: :feature do
     end
 
     it "can display a shipment adjustment" do
-      visit "/admin/orders/R123456789/adjustments"
+      visit "/admin/orders/R123456789"
+
+      click_on "Adjustments"
       expect(page).to have_content("Manual shipping discount")
       expect(page).to be_axe_clean
     end
