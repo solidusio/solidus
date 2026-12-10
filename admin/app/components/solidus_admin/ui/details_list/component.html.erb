@@ -1,10 +1,24 @@
-<div class="<%= stimulus_id %>">
-  <ul class="text-sm">
-    <% @items.each do |item| %>
+<% return if @items.blank? %>
+<ul class="<%= stimulus_id %> text-sm">
+  <% @items.each do |item| %>
+    <% if item[:items].present? %>
+      <li class="<%= item[:class] %>">
+        <details class="[&>ul]:pl-4 [&>ul]:text-gray-500">
+          <summary class="flex justify-between py-2 cursor-pointer list-none">
+            <span class="flex items-center gap-1">
+              <%= item[:label] %>
+              <%= icon_tag "arrow-down-s-line", class: "w-5 h-5 [[open]>summary_&]:rotate-180" %>
+            </span>
+            <span><%= item[:value] %></span>
+          </summary>
+          <%= render self.class.new(items: item[:items]) %>
+        </details>
+      </li>
+    <% else %>
       <li class="flex justify-between py-2 <%= item[:class] %>">
         <span><%= item[:label] %></span>
         <span><%= item[:value] %></span>
       </li>
     <% end %>
-  </ul>
-</div>
+  <% end %>
+</ul>

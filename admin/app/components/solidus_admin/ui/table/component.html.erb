@@ -1,6 +1,6 @@
 <div
   class="
-    <%= 'rounded-lg border border-gray-100' unless @options[:embedded] %>
+    <%= 'rounded-lg border border-gray-100 bg-white' unless @options[:embedded] %>
     <%= 'overflow-hidden' unless @search %>
   "
   data-controller="<%= stimulus_id %>"
@@ -128,7 +128,7 @@
     <% end %>
 
     <tbody
-      class="bg-white text-3.5 line-[150%] text-black"
+      class="text-3.5 line-[150%] text-black"
       data-<%= stimulus_id %>-target="tableBody"
       <%= "data-controller=sortable" if should_enable_sortable? %>
       <%= "data-sortable-param-value=#{@sortable.param}" if @sortable&.param %>
@@ -161,7 +161,7 @@
         <tr>
           <td
             colspan="<%= @data.columns.size %>"
-            class="text-center py-4 text-3.5 line-[150%] text-black bg-white rounded-b-lg"
+            class="text-center py-4 text-3.5 line-[150%] text-black rounded-b-lg"
           >
             <%= t('.no_resources_found', resources: @data.plural_name) %>
           </td>
@@ -172,7 +172,7 @@
     <% if @data.prev || @data.next %>
       <tfoot>
         <tr>
-          <td colspan="<%= @data.columns.size %>" class="py-4 bg-white rounded-b-lg border-t border-gray-100">
+          <td colspan="<%= @data.columns.size %>" class="py-4 rounded-b-lg border-t border-gray-100">
             <div class="flex justify-center">
               <%= render component('ui/table/pagination').new(
                 prev_link: @data.prev,

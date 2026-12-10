@@ -1,14 +1,36 @@
 <div class="<%= stimulus_id %> w-full">
-  <%= render component('ui/panel').new(title: t('.summary')) do %>
-    <%= render component('ui/details_list').new(
-      items: [
-        { label: t('.subtotal'), value: @order.display_item_total, class: 'font-semibold' },
-        { label: t('.taxes'), value: @order.display_additional_tax_total },
-        { label: t('.shipping'), value: @order.display_shipment_total },
-        { label: link_to(t('.add_promo_code'), '#', class: "body-link"), value: @order.display_promo_total },
-        { label: link_to(t('.adjustments'), solidus_admin.order_adjustments_path(@order), class: "body-link"), value: @order.display_adjustment_total },
-        { label: t('.total'), value: @order.display_total, class: 'font-semibold' }
-      ]
-    ) %>
+  <%= render component('ui/panel').new do |panel| %>
+    <% panel.with_section do %>
+      <div class="flex justify-between items-center">
+        <h2 class="font-semibold text-base"><%= t('.summary') %></h2>
+        <%= render component("ui/button").new(
+          tag: :a,
+          text: t('.adjustments'),
+          icon: "pencil-fill",
+          href: solidus_admin.order_adjustments_path(@order),
+          data: { turbo_frame: :order_adjustments_modal },
+          scheme: :secondary
+        ) %>
+      </div>
+    <% end %>
+    <% panel.with_section do %>
+      <%= render component('ui/details_list').new(
+        items: [
+          { label: t('.subtotal'), value: @order.display_item_total, class: 'font-semibold' },
+          { label: t('.taxes'), value: @order.display_additional_tax_total },
+          { label: t('.shipping'), value: @order.display_shipment_total },
+          {
+            label: link_to(t('.add_promo_code'), '#', class: "body-link"),
+            value: @order.display_promo_total
+          },
+          {
+            label: t('.adjustments'),
+            value: @order.display_adjustment_total,
+            items: adjustment_items
+          },
+          { label: t('.total'), value: @order.display_total, class: 'font-semibold' }
+        ]
+      ) %>
+    <% end %>
   <% end %>
 </div>

@@ -141,8 +141,20 @@ describe "Order", :js, type: :feature do
 
   describe "summary panel" do
     shared_examples_for "summary panel" do
-      let!(:order) { create(:order, number: "R123456789", total: 4.99, currency:) }
+      let!(:order) { create(:order_with_line_items, number: "R123456789", currency:) }
       let(:currency) { "USD" }
+      let(:line_item) { order.line_items.first }
+      let(:shipment) { order.shipments.first }
+
+      let!(:adjustments) do
+        [
+          [line_item, 3.99, "Line Item Fee"],
+          [line_item, -2, "Spring Promo"],
+          [shipment, 0.75, "Shipment Fee"]
+        ].map { |adjustable, amount, label|
+          create(:adjustment, order:, adjustable:, amount:, label:, source: nil)
+        }.tap { order.recalculate }
+      end
 
       it "displays order summary correctly" do
         visit "/admin/orders/R123456789"
@@ -154,6 +166,26 @@ describe "Order", :js, type: :feature do
         expect(page).to have_content(/Add Promo Code\s#{Regexp.escape(order.display_promo_total.to_s)}/)
         expect(page).to have_content(/Adjustments\s#{Regexp.escape(order.display_adjustment_total.to_s)}/)
         expect(page).to have_content(/Total\s#{Regexp.escape(order.display_total.to_s)}/)
+
+        expect(page).not_to have_content("Line Item Fee")
+        find("summary", text: "Adjustments").click
+        expect(page).to have_content(/Line item\s#{money(1.99)}\sShipment\s#{money(0.75)}/)
+        expect(page).not_to have_content("Line Item Fee")
+
+        find("summary", text: "Line item").click
+        find("summary", text: "Shipment").click
+
+        within("details", text: "Adjustments") do
+          expect(page).to have_content(
+            /Line item\s#{money(1.99)}\sLine Item Fee\s#{money(3.99)}\sSpring Promo\s-#{money(2)}/
+          )
+          expect(page).to have_content(/Shipment\s#{money(0.75)}\sShipment Fee\s#{money(0.75)}/)
+        end
+        expect(page).to be_axe_clean
+      end
+
+      def money(amount)
+        Regexp.escape(Spree::Money.new(amount, currency:).to_s)
       end
     end
 

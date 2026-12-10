@@ -77,4 +77,5 @@
   <% turbo_frames.each do |frame| %>
     <%= turbo_frame_tag frame %>
   <% end %>
+  <%= turbo_frame_tag :order_adjustments_modal, target: "_top" %>
 <% end %>
