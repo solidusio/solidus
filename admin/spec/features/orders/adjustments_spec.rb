@@ -34,10 +34,12 @@ describe "Order", :js, type: :feature do
     select_row("Test Adjustment")
     click_on "Lock"
     expect(page).to have_content("Locked successfully", wait: 5)
+    expect(page).to have_css("dialog [role=img][aria-label='Locked']")
 
     select_row("Test Adjustment")
     click_on "Unlock"
     expect(page).to have_content("Unlocked successfully")
+    expect(page).to have_css("dialog [role=img][aria-label='Unlocked']")
 
     select_row("Test Adjustment")
     click_on "Delete"

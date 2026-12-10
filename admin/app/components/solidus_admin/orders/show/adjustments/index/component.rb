@@ -58,9 +58,8 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
   def columns
     [
       {
-        header: :state,
-        wrap: true,
-        col: {class: "w-28"},
+        header: tag.span(model_class.human_attribute_name(:state), class: "sr-only"),
+        col: {class: "w-14"},
         data: ->(adjustment) {
           if adjustment.finalized?
             icon = "lock-fill"
@@ -69,7 +68,7 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
             icon = "lock-unlock-line"
             title = t(".state.unlocked")
           end
-          icon_tag(icon, class: "w-5 h-5 align-middle") + tag.span(title)
+          icon_tag(icon, :class => "w-5 h-5 align-middle", :role => "img", "aria-label" => title, "aria-hidden" => false)
         }
       },
       {
