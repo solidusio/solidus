@@ -79,6 +79,69 @@ RSpec.describe Solidus::InstallGenerator do
     end
   end
 
+  describe "#install_image_processor" do
+    subject(:generator) { described_class.new([app_path], options) }
+
+    let(:app_path) { Dir.mktmpdir }
+    let(:options) { ["--auto-accept"] }
+    let(:gemfile) { "source 'https://rubygems.org'\ngem 'rails'\n" }
+    let(:variant_processor) { :vips }
+
+    before do
+      File.write(File.join(app_path, "Gemfile"), gemfile)
+      allow(Rails.application.config.active_storage).to receive(:variant_processor).and_return(variant_processor)
+      allow(generator).to receive(:say_status)
+    end
+
+    after { FileUtils.remove_entry(app_path) }
+
+    it "adds ruby-vips for the vips variant processor" do
+      expect(generator).to receive(:bundle_command).with("add ruby-vips --require=false")
+
+      generator.install_image_processor
+    end
+
+    context "with the MiniMagick variant processor" do
+      let(:variant_processor) { :mini_magick }
+
+      it "adds mini_magick" do
+        expect(generator).to receive(:bundle_command).with("add mini_magick --require=false")
+
+        generator.install_image_processor
+      end
+    end
+
+    context "when the Gemfile already has the image processor" do
+      let(:gemfile) { "source 'https://rubygems.org'\ngem 'ruby-vips'\n" }
+
+      it "doesn't add it again" do
+        expect(generator).not_to receive(:bundle_command)
+
+        generator.install_image_processor
+      end
+    end
+
+    context "when the app has no Gemfile" do
+      before { File.delete(File.join(app_path, "Gemfile")) }
+
+      it "doesn't add an image processor" do
+        expect(generator).not_to receive(:bundle_command)
+
+        generator.install_image_processor
+      end
+    end
+
+    context "when Active Storage is disabled" do
+      let(:options) { ["--auto-accept", "--active-storage=false"] }
+
+      it "doesn't add an image processor" do
+        expect(generator).not_to receive(:bundle_command)
+
+        generator.install_image_processor
+      end
+    end
+  end
+
   describe "failure handling" do
     it "aborts instead of continuing when migrations fail" do
       generator = described_class.new([], ["--auto-accept"])
