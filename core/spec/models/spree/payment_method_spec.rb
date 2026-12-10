@@ -124,6 +124,14 @@ RSpec.describe Spree::PaymentMethod, type: :model do
     end
   end
 
+  describe "#performed_async?" do
+    it "is false for every action by default" do
+      %i[authorize purchase capture void].each do |action|
+        expect(described_class.new.performed_async?(action)).to be false
+      end
+    end
+  end
+
   describe "#auto_capture?" do
     let(:gateway) do
       gateway_class = Class.new(Spree::PaymentMethod::CreditCard) do
