@@ -1,0 +1,2765 @@
+---
+ar:
+  activemodel:
+    attributes:
+      spree/order_cancellations:
+        cancel: إلغاء
+        quantity: الكمية
+        shipment: الشحنة
+        state: الحالة
+    errors:
+      models:
+        spree/fulfilment_changer:
+          attributes:
+            current_shipment:
+              can_not_have_backordered_inventory_units: تحتوي على وحدات مخزون مطلوبة مسبقًا
+              has_already_been_shipped: تم شحنها بالفعل
+            desired_shipment:
+              can_not_transfer_within_same_shipment: لا يمكن أن تكون هي نفسها الشحنة الحالية
+              not_enough_stock_at_desired_location: لا يوجد مخزون كافٍ في موقع المخزون المطلوب
+  activerecord:
+    attributes:
+      spree/address:
+        address1: عنوان الشارع
+        address2: تتمة عنوان الشارع
+        city: المدينة
+        company: الشركة
+        email: البريد الإلكتروني
+        name: الاسم
+        phone: الهاتف
+        vat_id: رقم ضريبة القيمة المضافة
+        zipcode: الرمز البريدي
+      spree/adjustment:
+        adjustable: قابل للتعديل
+        adjustment_reason_id: السبب
+        amount: المبلغ
+        label: التسمية
+        name: الاسم
+        state: الحالة
+      spree/adjustment_reason:
+        active: نشط
+        code: الكود
+        name: الاسم
+        state: الحالة
+      spree/calculator/flat_rate:
+        preferred_amount: المبلغ
+      spree/calculator/tiered_flat_rate:
+        preferred_base_amount: المبلغ الأساسي
+        preferred_currency: العملة
+        preferred_tiers: الشرائح
+      spree/calculator/tiered_percent:
+        preferred_base_percent: النسبة الأساسية
+        preferred_currency: العملة
+        preferred_tiers: الشرائح
+      spree/carton:
+        tracking: التتبع
+      spree/country:
+        iso: ISO
+        iso3: ISO3
+        iso_name: اسم ISO
+        name: الاسم
+        numcode: كود ISO
+        states_required: الولايات أو المحافظات مطلوبة
+      spree/credit_card:
+        base: ''
+        card_code: رمز البطاقة
+        cc_type: العلامة التجارية
+        expiration: تاريخ الانتهاء
+        month: الشهر
+        name: الاسم
+        number: رقم البطاقة
+        verification_value: رمز التحقق
+        year: السنة
+      spree/customer_return:
+        created_at: التاريخ والوقت
+        name: الاسم
+        number: رقم الإرجاع
+        reimbursement_status: حالة التعويض
+        total: الإجمالي
+        total_excluding_vat: الإجمالي قبل الضريبة
+      spree/image:
+        alt: النص البديل
+        attachment: اسم الملف
+      spree/inventory_unit:
+        state: الحالة
+      spree/legacy_user:
+        email: البريد الإلكتروني
+        password: كلمة المرور
+        password_confirmation: تأكيد كلمة المرور
+        spree_roles: الأدوار
+      spree/line_item:
+        description: وصف العنصر
+        name: الاسم
+        price: السعر
+        quantity: الكمية
+        total: إجمالي السعر
+      spree/log_entry:
+        created_at: التاريخ والوقت
+        details: الرسالة
+      spree/option_type:
+        name: الاسم
+        presentation: العرض
+      spree/option_value:
+        name: الاسم
+        presentation: العرض
+      spree/order:
+        additional_tax_total: الضريبة
+        approved_at: تاريخ الاعتماد
+        approver_id: المعتمِد
+        bill_address: عنوان الفواتير
+        canceled_at: تاريخ الإلغاء
+        canceler_id: الملغي
+        checkout_complete: اكتمال إتمام الشراء
+        completed_at: تاريخ الاكتمال
+        considered_risky: عالي المخاطر
+        coupon_code: كود القسيمة
+        created_at: تاريخ الطلب
+        email: البريد الإلكتروني للعميل
+        included_tax_total: الضريبة (شاملة)
+        ip_address: عنوان IP
+        item_total: إجمالي العناصر
+        number: الرقم
+        payment_state: حالة الدفع
+        ship_address: عنوان الشحن
+        shipment_state: حالة الشحن
+        shipment_total: إجمالي الشحن
+        special_instructions: تعليمات خاصة
+        state: الحالة
+        total: الإجمالي
+      spree/order/bill_address:
+        address1: شارع عنوان الفواتير
+        city: مدينة عنوان الفواتير
+        name: اسم عنوان الفواتير
+        phone: هاتف عنوان الفواتير
+        state: ولاية أو محافظة عنوان الفواتير
+        zipcode: الرمز البريدي لعنوان الفواتير
+      spree/order/ship_address:
+        address1: شارع عنوان الشحن
+        city: مدينة عنوان الشحن
+        name: اسم عنوان الشحن
+        phone: هاتف عنوان الشحن
+        state: ولاية أو محافظة عنوان الشحن
+        zipcode: الرمز البريدي لعنوان الشحن
+      spree/payment:
+        amount: المبلغ
+        created_at: التاريخ والوقت
+        number: المعرّف
+        response_code: معرّف المعاملة
+        state: الحالة
+      spree/payment_capture_event:
+        amount: المبلغ
+        created_at: التاريخ والوقت
+      spree/payment_method:
+        active: نشط
+        auto_capture: التحصيل التلقائي
+        available_to_admin: متاح للمسؤول
+        available_to_users: متاح للمستخدمين
+        description: الوصف
+        display_on: مكان العرض
+        name: الاسم
+        preference_source: مصدر التفضيلات
+        preferred_server: الخادم
+        preferred_test_mode: وضع الاختبار
+        store_ids: المتاجر
+        type: النوع
+      spree/payment_method/bogus_credit_card:
+        preferred_bogus_array: تفضيل المصفوفة الوهمية
+        preferred_bogus_boolean: تفضيل القيمة المنطقية الوهمية
+        preferred_bogus_decimal: تفضيل العدد العشري الوهمي
+        preferred_bogus_encrypted_string: تفضيل النص المشفّر الوهمي
+        preferred_bogus_hash: تفضيل التجزئة الوهمية
+        preferred_bogus_integer: تفضيل العدد الصحيح الوهمي
+        preferred_bogus_password: تفضيل كلمة المرور الوهمية
+        preferred_bogus_select: تفضيل الاختيار الوهمي
+        preferred_bogus_select_options:
+          one: الخيار الأول
+          the_fourth_option: الخيار الرابع
+          three: الخيار الثالث
+          two: الخيار الثاني
+        preferred_bogus_string: تفضيل النص الوهمي
+        preferred_bogus_text: تفضيل النص الطويل الوهمي
+      spree/price:
+        amount: السعر
+        country: البلد
+        currency: العملة
+        is_default: ساري حاليًا
+        price: السعر
+        variant: المتغيّر
+      spree/product:
+        available_on: متاح بتاريخ
+        condition: حالة المنتج الرئيسي
+        cost_currency: عملة التكلفة
+        cost_price: سعر التكلفة
+        depth: العمق
+        description: الوصف
+        discontinue_on: تاريخ إيقاف المنتج
+        gtin: GTIN للمنتج الرئيسي
+        height: الارتفاع
+        master_price: سعر المنتج الرئيسي
+        meta_description: وصف الميتا
+        meta_keywords: الكلمات المفتاحية للميتا
+        meta_title: عنوان الميتا
+        name: الاسم
+        on_hand: المتوفر
+        option_type_ids: أنواع الخيارات
+        price: سعر المنتج الرئيسي
+        primary_taxon: التصنيف الأساسي
+        primary_taxon_id: التصنيف الأساسي
+        promotionable: قابل للعروض الترويجية
+        shipping_category: فئة الشحن
+        sku: SKU للمنتج الرئيسي
+        slug: المعرّف النصي (Slug)
+        tax_category: فئة الضريبة
+        taxon_ids: الفئات
+        weight: الوزن
+        width: العرض
+      spree/product_property:
+        value: القيمة
+      spree/promotion:
+        apply_automatically: تطبيق تلقائي
+        code: الكود
+        description: الوصف
+        event_name: اسم الحدث
+        expires_at: النهاية
+        name: الاسم
+        path: المسار
+        per_code_usage_limit: حد الاستخدام لكل كود
+        promotion_uses: استخدامات العرض
+        starts_at: البداية
+        status: الحالة
+        usage_limit: حد الاستخدام
+        uses: الاستخدامات
+      spree/promotion/actions/create_adjustment:
+        description: ينشئ تعديلًا ائتمانيًا للعرض على الطلب
+      spree/promotion/actions/create_item_adjustments:
+        description: ينشئ تعديلًا ائتمانيًا للعرض على بند في الطلب
+      spree/promotion/actions/create_quantity_adjustments:
+        description: ينشئ تعديلًا على بند في الطلب بحسب الكمية
+      spree/promotion/actions/free_shipping:
+        description: يجعل جميع شحنات الطلب مجانية
+      spree/promotion/rules/first_order:
+        description: يجب أن يكون الطلب الأول للعميل
+      spree/promotion/rules/first_repeat_purchase_since:
+        description: متاح فقط للمستخدم الذي لم يشترِ منذ فترة
+        form_text: 'طبّق هذا العرض على المستخدمين الذين مرّ على آخر طلب لهم أكثر من X يوم: '
+      spree/promotion/rules/item_total:
+        description: إجمالي الطلب يستوفي هذه المعايير
+      spree/promotion/rules/landing_page:
+        description: يجب أن يكون العميل قد زار الصفحة المحددة
+      spree/promotion/rules/minimum_quantity:
+        description: يحتوي الطلب على الحد الأدنى من كمية العناصر المؤهلة
+      spree/promotion/rules/nth_order:
+        description: طبّق العرض على كل طلب رقمه N يُكمله المستخدم.
+        form_text: 'طبّق هذا العرض على الطلب رقم N للمستخدم: '
+      spree/promotion/rules/one_use_per_user:
+        description: استخدام واحد فقط لكل مستخدم
+      spree/promotion/rules/option_value:
+        description: يتضمن الطلب منتجات محددة بقيم خيارات مطابقة
+      spree/promotion/rules/product:
+        description: يتضمن الطلب منتجات محددة
+      spree/promotion/rules/store:
+        description: متاح فقط للمتاجر المحددة
+      spree/promotion/rules/taxon:
+        description: يتضمن الطلب منتجات ضمن التصنيفات المحددة
+      spree/promotion/rules/user:
+        description: متاح فقط للمستخدمين المحددين
+      spree/promotion/rules/user_logged_in:
+        description: متاح فقط للمستخدمين الذين سجّلوا الدخول
+      spree/promotion/rules/user_role:
+        description: يتضمن الطلب مستخدمًا له الأدوار المحددة
+      spree/promotion_category:
+        code: الكود
+        name: الاسم
+      spree/promotion_code:
+        value: القيمة
+      spree/promotion_code_batch:
+        base_code: الكود الأساسي
+        email: البريد الإلكتروني
+        join_characters: أحرف الربط
+        number_of_codes: عدد الأكواد
+        status: الحالة
+        total_codes: إجمالي الأكواد
+      spree/property:
+        name: الاسم
+        presentation: العرض
+      spree/refund:
+        amount: المبلغ
+        description: الوصف
+        refund_reason_id: السبب
+      spree/refund_reason:
+        active: نشط
+        code: الكود
+        name: الاسم
+        state: الحالة
+      spree/reimbursement:
+        created_at: التاريخ والوقت
+        number: الرقم
+        reimbursement_status: الحالة
+        total: الإجمالي
+      spree/reimbursement/credit:
+        amount: المبلغ
+      spree/reimbursement_type:
+        created_at: التاريخ والوقت
+        name: الاسم
+        type: النوع
+      spree/return_authorization:
+        amount: المبلغ
+        total_excluding_vat: الإجمالي قبل الضريبة
+      spree/return_item:
+        acceptance_status: حالة القبول
+        acceptance_status_errors: أخطاء القبول
+        amount: المبلغ قبل ضريبة المبيعات
+        charged: تم تحصيله
+        exchange_variant: يُستبدل بـ
+        inventory_unit_state: الحالة
+        item_received?: هل تم استلام العنصر؟
+        override_reimbursement_type_id: تجاوز نوع التعويض
+        preferred_reimbursement_type_id: نوع التعويض المفضّل
+        reception_status: حالة الاستلام
+        resellable: هل يمكن إعادة بيعه؟
+        return_reason: السبب
+        total: الإجمالي
+      spree/return_reason:
+        active: نشط
+        created_at: التاريخ والوقت
+        memo: المذكرة
+        name: الاسم
+        number: رقم RMA
+        state: الحالة
+      spree/role:
+        name: الاسم
+      spree/shipment:
+        tracking: رقم التتبع
+      spree/shipping_category:
+        name: الاسم
+      spree/shipping_method:
+        admin_name: الاسم الداخلي
+        available_to_all: متاحة لجميع مواقع المخزون
+        available_to_users: متاحة للمستخدمين
+        carrier: شركة الشحن
+        code: الكود
+        display_on: مكان العرض
+        name: الاسم
+        service_level: مستوى الخدمة
+        stock_locations: مواقع المخزون
+        tracking_url: رابط التتبع
+      spree/shipping_rate:
+        amount: المبلغ
+        label: التسمية
+        shipping_rate: سعر الشحن
+        tax_rate: معدل الضريبة
+      spree/state:
+        abbr: الاختصار
+        name: الاسم
+      spree/stock_item:
+        count_on_hand: الكمية المتوفرة
+      spree/stock_location:
+        active: نشط
+        address1: عنوان الشارع
+        address2: تتمة عنوان الشارع
+        admin_name: الاسم الداخلي
+        backorderable_default: السماح بالطلب المسبق افتراضيًا
+        check_stock_on_transfer: التحقق من المخزون عند النقل
+        city: المدينة
+        code: الكود
+        country_id: البلد
+        default: افتراضي
+        fulfillable: قابل للتجهيز
+        name: الاسم
+        phone: الهاتف
+        propagate_all_variants: تعميم جميع المتغيّرات
+        restock_inventory: إعادة تعبئة المخزون
+        state: الولاية أو المحافظة
+        state_id: الولاية أو المحافظة
+        zipcode: الرمز البريدي
+      spree/stock_movement:
+        originated_by: صادر عن
+        quantity: الكمية
+        variant: المتغيّر
+      spree/store:
+        available_locales: اللغات المتاحة في واجهة المتجر
+        bcc_email: بريد النسخة المخفية
+        cart_tax_country_iso: بلد الضريبة للسلال الفارغة
+        code: المعرّف النصي (Slug)
+        default: افتراضي
+        default_currency: العملة الافتراضية
+        mail_from_address: عنوان بريد المرسِل
+        meta_description: وصف الميتا
+        meta_keywords: الكلمات المفتاحية للميتا
+        name: اسم الموقع
+        seo_title: عنوان تحسين محركات البحث
+        url: رابط الموقع
+      spree/store_credit:
+        amount: المبلغ
+        amount_authorized: المبلغ المصرّح به
+        amount_credited: المبلغ المضاف
+        amount_used: المبلغ المستخدم
+        category_id: الفئة
+        created_at: تاريخ الإصدار
+        created_by_id: أُنشئ بواسطة
+        invalidated_at: تاريخ الإبطال
+        memo: المذكرة
+      spree/store_credit_event:
+        action: الإجراء
+        amount_remaining: إجمالي غير المستخدم
+        user_total_amount: المبلغ الإجمالي
+      spree/store_credit_reason:
+        name: الاسم
+        state: الحالة
+      spree/store_credit_update_reason:
+        name: الاسم
+      spree/tax_category:
+        description: الوصف
+        is_default: افتراضي
+        name: الاسم
+        tax_code: الكود الضريبي
+      spree/tax_rate:
+        amount: المعدل
+        calculator_type: الحاسبة
+        expires_at: تاريخ الانتهاء
+        included_in_price: مضمّن في السعر
+        level: مستوى معدل الضريبة
+        name: الاسم
+        show_rate_in_label: إظهار المعدل في التسمية
+        starts_at: تاريخ البدء
+        tax_categories: فئات الضريبة
+        tax_category_ids: فئات الضريبة
+      spree/taxon:
+        description: الوصف
+        icon: الأيقونة
+        meta_description: وصف الميتا
+        meta_keywords: الكلمات المفتاحية للميتا
+        meta_title: عنوان الميتا
+        name: الاسم
+        parent_id: الفئة الأصل
+        permalink: الرابط الدائم
+        position: الترتيب
+      spree/taxonomy:
+        name: الاسم
+      spree/tracker:
+        active: نشط
+        analytics_id: معرّف التحليلات
+      spree/user:
+        email: البريد الإلكتروني
+        last_active: آخر نشاط
+        lifetime_value: إجمالي الإنفاق
+        password: كلمة المرور
+        password_confirmation: تأكيد كلمة المرور
+        spree_roles: الأدوار
+      spree/variant:
+        condition: الحالة
+        cost_currency: عملة التكلفة
+        cost_price: سعر التكلفة
+        depth: العمق
+        gtin: GTIN
+        height: الارتفاع
+        price: السعر
+        shipping_category: فئة شحن المتغيّر
+        sku: SKU
+        tax_category: فئة ضريبة المتغيّر
+        weight: الوزن
+        width: العرض
+      spree/zone:
+        country_ids: البلدان
+        description: الوصف
+        name: الاسم
+        state_ids: الولايات أو المحافظات
+    errors:
+      models:
+        spree/address:
+          attributes:
+            state:
+              does_not_match_country: لا تتطابق مع البلد
+        spree/calculator/tiered_flat_rate:
+          attributes:
+            base:
+              keys_should_be_positive_number: يجب أن تكون جميع مفاتيح الشرائح أرقامًا أكبر من 0
+            preferred_tiers:
+              should_be_hash: يجب أن تكون تجزئة (hash)
+        spree/calculator/tiered_percent:
+          attributes:
+            base:
+              keys_should_be_positive_number: يجب أن تكون جميع مفاتيح الشرائح أرقامًا أكبر من 0
+              values_should_be_percent: يجب أن تكون جميع قيم الشرائح نسبًا مئوية بين 0% و100%
+            preferred_tiers:
+              should_be_hash: يجب أن تكون تجزئة (hash)
+        spree/classification:
+          attributes:
+            taxon_id:
+              already_linked: مرتبط بهذا المنتج بالفعل
+        spree/credit_card:
+          attributes:
+            base:
+              card_expired: انتهت صلاحية البطاقة
+              expiry_invalid: تاريخ انتهاء البطاقة غير صالح
+        spree/inventory_unit:
+          attributes:
+            base:
+              cannot_destroy_shipment_state: لا يمكن حذف وحدة مخزون لشحنة حالتها %{state}
+            state:
+              cannot_destroy: لا يمكن حذف وحدة مخزون حالتها %{state}
+        spree/line_item:
+          attributes:
+            price:
+              does_not_match_order_currency: يجب أن تطابق عملة سعر البند عملة الطلب!
+              not_a_number: غير صالح
+        spree/payment:
+          attributes:
+            amount:
+              less_than_refunded: لا يمكن أن يكون أقل من المبلغ المسترد بالفعل (%{refunded}).
+        spree/price:
+          attributes:
+            currency:
+              invalid_code: ليس كود عملة صالحًا
+        spree/promotion:
+          attributes:
+            apply_automatically:
+              disallowed_with_path: غير مسموح للعروض التي لها مسار
+        spree/promotion_code:
+          attributes:
+            base:
+              disallowed_with_apply_automatically: تعذّر إنشاء كود عرض لعرض يُطبَّق تلقائيًا
+        spree/refund:
+          attributes:
+            amount:
+              greater_than_allowed: أكبر من المبلغ المسموح به.
+            payment:
+              not_refundable: لا يمكن استرداد مبلغها في حالتها الحالية.
+        spree/reimbursement:
+          attributes:
+            base:
+              return_items_order_id_does_not_match: عنصر واحد أو أكثر من عناصر الإرجاع المحددة لا ينتمي إلى نفس طلب التعويض.
+        spree/return_item:
+          attributes:
+            inventory_unit:
+              other_completed_return_item_exists: "%{inventory_unit_id} مستخدمة بالفعل في عنصر الإرجاع %{return_item_id}"
+            reimbursement:
+              cannot_be_associated_unless_accepted: لا يمكن ربطه بعنصر إرجاع غير مقبول.
+        spree/shipment:
+          attributes:
+            base:
+              cannot_remove_items_shipment_state: لا يمكن إزالة عناصر من شحنة حالتها %{state}
+            state:
+              cannot_destroy: لا يمكن حذف شحنة حالتها %{state}
+        spree/store:
+          attributes:
+            base:
+              cannot_destroy_default_store: لا يمكن حذف المتجر الافتراضي.
+        spree/taxon:
+          attributes:
+            name:
+              must_be_unique_under_same_parent: يجب أن يكون فريدًا ضمن نفس التصنيف الأصل
+            taxonomy_id:
+              can_have_only_one_root: لا يمكن أن يكون له إلا تصنيف جذر واحد
+        spree/user_address:
+          attributes:
+            user_id:
+              default_address_exists: لديه عنوان افتراضي بالفعل
+        spree/wallet_payment_source:
+          attributes:
+            payment_source:
+              has_to_be_payment_source_class: ليس مصدر دفع صالحًا
+              not_owned_by_user: لا ينتمي إلى المستخدم المرتبط بالطلب
+            user_id:
+              payment_source_already_exists: لديه مصدر الدفع هذا في محفظته بالفعل
+    models:
+      spree/address:
+        zero: لا توجد عناوين
+        one: عنوان
+        two: عنوانان
+        few: عناوين
+        many: عناوين
+        other: عناوين
+      spree/adjustment:
+        zero: لا توجد تعديلات
+        one: تعديل
+        two: تعديلان
+        few: تعديلات
+        many: تعديلات
+        other: تعديلات
+      spree/adjustment_reason:
+        zero: لا توجد أسباب للتعديل
+        one: سبب التعديل
+        two: سببا التعديل
+        few: أسباب التعديل
+        many: أسباب التعديل
+        other: أسباب التعديل
+      spree/calculator:
+        zero: لا توجد حاسبات أساسية
+        one: حاسبة أساسية
+        two: حاسبتان أساسيتان
+        few: حاسبات أساسية
+        many: حاسبات أساسية
+        other: حاسبات أساسية
+      spree/calculator/default_tax:
+        zero: الضريبة الافتراضية
+        one: الضريبة الافتراضية
+        two: الضريبة الافتراضية
+        few: الضريبة الافتراضية
+        many: الضريبة الافتراضية
+        other: الضريبة الافتراضية
+      spree/calculator/distributed_amount:
+        zero: المبلغ الموزّع
+        one: المبلغ الموزّع
+        two: المبلغ الموزّع
+        few: المبلغ الموزّع
+        many: المبلغ الموزّع
+        other: المبلغ الموزّع
+      spree/calculator/flat_fee:
+        zero: رسوم ثابتة
+        one: رسوم ثابتة
+        two: رسوم ثابتة
+        few: رسوم ثابتة
+        many: رسوم ثابتة
+        other: رسوم ثابتة
+      spree/calculator/flat_percent_item_total:
+        zero: نسبة ثابتة
+        one: نسبة ثابتة
+        two: نسبة ثابتة
+        few: نسبة ثابتة
+        many: نسبة ثابتة
+        other: نسبة ثابتة
+      spree/calculator/flat_rate:
+        zero: سعر ثابت
+        one: سعر ثابت
+        two: سعر ثابت
+        few: سعر ثابت
+        many: سعر ثابت
+        other: سعر ثابت
+      spree/calculator/flexi_rate:
+        zero: سعر مرن
+        one: سعر مرن
+        two: سعر مرن
+        few: سعر مرن
+        many: سعر مرن
+        other: سعر مرن
+      spree/calculator/free_shipping:
+        zero: شحن مجاني
+        one: شحن مجاني
+        two: شحن مجاني
+        few: شحن مجاني
+        many: شحن مجاني
+        other: شحن مجاني
+      spree/calculator/percent_on_line_item:
+        zero: نسبة لكل عنصر
+        one: نسبة لكل عنصر
+        two: نسبة لكل عنصر
+        few: نسبة لكل عنصر
+        many: نسبة لكل عنصر
+        other: نسبة لكل عنصر
+      spree/calculator/percent_per_item:
+        zero: نسبة لكل عنصر
+        one: نسبة لكل عنصر
+        two: نسبة لكل عنصر
+        few: نسبة لكل عنصر
+        many: نسبة لكل عنصر
+        other: نسبة لكل عنصر
+      spree/calculator/price_sack:
+        zero: سعر الكيس
+        one: سعر الكيس
+        two: سعر الكيس
+        few: سعر الكيس
+        many: سعر الكيس
+        other: سعر الكيس
+      spree/calculator/returns/default_refund_amount:
+        zero: مبلغ الاسترداد الافتراضي
+        one: مبلغ الاسترداد الافتراضي
+        two: مبلغ الاسترداد الافتراضي
+        few: مبلغ الاسترداد الافتراضي
+        many: مبلغ الاسترداد الافتراضي
+        other: مبلغ الاسترداد الافتراضي
+      spree/calculator/shipping/flat_percent_item_total:
+        zero: نسبة ثابتة
+        one: نسبة ثابتة
+        two: نسبة ثابتة
+        few: نسبة ثابتة
+        many: نسبة ثابتة
+        other: نسبة ثابتة
+      spree/calculator/shipping/flat_rate:
+        zero: سعر ثابت
+        one: سعر ثابت
+        two: سعر ثابت
+        few: سعر ثابت
+        many: سعر ثابت
+        other: سعر ثابت
+      spree/calculator/shipping/flexi_rate:
+        zero: سعر مرن لكل عنصر في الطرد
+        one: سعر مرن لكل عنصر في الطرد
+        two: سعر مرن لكل عنصر في الطرد
+        few: سعر مرن لكل عنصر في الطرد
+        many: سعر مرن لكل عنصر في الطرد
+        other: سعر مرن لكل عنصر في الطرد
+      spree/calculator/shipping/per_item:
+        zero: سعر ثابت لكل عنصر في الطرد
+        one: سعر ثابت لكل عنصر في الطرد
+        two: سعر ثابت لكل عنصر في الطرد
+        few: سعر ثابت لكل عنصر في الطرد
+        many: سعر ثابت لكل عنصر في الطرد
+        other: سعر ثابت لكل عنصر في الطرد
+      spree/calculator/shipping/price_sack:
+        zero: سعر الكيس
+        one: سعر الكيس
+        two: سعر الكيس
+        few: سعر الكيس
+        many: سعر الكيس
+        other: سعر الكيس
+      spree/calculator/tiered_flat_rate:
+        zero: سعر ثابت بالشرائح
+        one: سعر ثابت بالشرائح
+        two: سعر ثابت بالشرائح
+        few: سعر ثابت بالشرائح
+        many: سعر ثابت بالشرائح
+        other: سعر ثابت بالشرائح
+      spree/calculator/tiered_percent:
+        zero: نسبة بالشرائح
+        one: نسبة بالشرائح
+        two: نسبة بالشرائح
+        few: نسبة بالشرائح
+        many: نسبة بالشرائح
+        other: نسبة بالشرائح
+      spree/country:
+        zero: لا توجد بلدان
+        one: بلد
+        two: بلدان
+        few: بلدان
+        many: بلدان
+        other: بلدان
+      spree/credit_card:
+        zero: لا توجد بطاقات ائتمان
+        one: بطاقة ائتمان
+        two: بطاقتا ائتمان
+        few: بطاقات ائتمان
+        many: بطاقات ائتمان
+        other: بطاقات ائتمان
+      spree/customer_return:
+        zero: لا توجد مرتجعات عملاء
+        one: مرتجع عميل
+        two: مرتجعا عميل
+        few: مرتجعات العملاء
+        many: مرتجعات العملاء
+        other: مرتجعات العملاء
+      spree/exchange:
+        zero: لا توجد عمليات استبدال
+        one: استبدال
+        two: استبدالان
+        few: عمليات استبدال
+        many: عمليات استبدال
+        other: عمليات استبدال
+      spree/image:
+        zero: لا توجد صور
+        one: صورة
+        two: صورتان
+        few: صور
+        many: صور
+        other: صور
+      spree/inventory_unit:
+        zero: لا توجد وحدات مخزون
+        one: وحدة مخزون
+        two: وحدتا مخزون
+        few: وحدات المخزون
+        many: وحدات المخزون
+        other: وحدات المخزون
+      spree/legacy_user:
+        zero: لا يوجد مستخدمون
+        one: مستخدم
+        two: مستخدمان
+        few: مستخدمون
+        many: مستخدمون
+        other: مستخدمون
+      spree/line_item:
+        zero: لا توجد بنود طلب
+        one: بند طلب
+        two: بندا طلب
+        few: بنود الطلب
+        many: بنود الطلب
+        other: بنود الطلب
+      spree/log_entry:
+        zero: لا توجد سجلات
+        one: سجل
+        two: سجلان
+        few: سجلات
+        many: سجلات
+        other: سجلات
+      spree/option_type:
+        zero: لا توجد أنواع خيارات
+        one: نوع خيار
+        two: نوعا خيار
+        few: أنواع الخيارات
+        many: أنواع الخيارات
+        other: أنواع الخيارات
+      spree/option_value:
+        zero: لا توجد قيم خيارات
+        one: قيمة خيار
+        two: قيمتا خيار
+        few: قيم الخيارات
+        many: قيم الخيارات
+        other: قيم الخيارات
+      spree/order:
+        zero: لا توجد طلبات
+        one: طلب
+        two: طلبان
+        few: طلبات
+        many: طلبات
+        other: طلبات
+      spree/payment:
+        zero: لا توجد دفعات
+        one: دفعة
+        two: دفعتان
+        few: دفعات
+        many: دفعات
+        other: دفعات
+      spree/payment_capture_event:
+        zero: لا توجد أحداث تحصيل
+        one: حدث تحصيل
+        two: حدثا تحصيل
+        few: أحداث التحصيل
+        many: أحداث التحصيل
+        other: أحداث التحصيل
+      spree/payment_method:
+        zero: لا توجد طرق دفع
+        one: طريقة دفع
+        two: طريقتا دفع
+        few: طرق الدفع
+        many: طرق الدفع
+        other: طرق الدفع
+      spree/payment_method/bogus_credit_card: مدفوعات ببطاقة ائتمان وهمية
+      spree/payment_method/check: مدفوعات بالشيكات
+      spree/payment_method/simple_bogus_credit_card: مدفوعات ببطاقة ائتمان وهمية بسيطة
+      spree/payment_method/store_credit: مدفوعات برصيد المتجر
+      spree/price:
+        zero: لا توجد أسعار
+        one: سعر
+        two: سعران
+        few: أسعار
+        many: أسعار
+        other: أسعار
+      spree/product:
+        zero: لا توجد منتجات
+        one: منتج
+        two: منتجان
+        few: منتجات
+        many: منتجات
+        other: منتجات
+      spree/product_property:
+        zero: لا توجد خصائص منتج
+        one: خاصية منتج
+        two: خاصيتا منتج
+        few: خصائص المنتج
+        many: خصائص المنتج
+        other: خصائص المنتج
+      spree/promotion:
+        zero: لا توجد عروض ترويجية
+        one: عرض ترويجي
+        two: عرضان ترويجيان
+        few: عروض ترويجية
+        many: عروض ترويجية
+        other: عروض ترويجية
+      spree/promotion/actions/create_adjustment: إنشاء تعديل على الطلب بالكامل
+      spree/promotion/actions/create_item_adjustments: إنشاء تعديل لكل بند في الطلب
+      spree/promotion/actions/create_quantity_adjustments: إنشاء تعديل لكل وحدة كمية
+      spree/promotion/actions/free_shipping: شحن مجاني
+      spree/promotion/rules/first_order: الطلب الأول
+      spree/promotion/rules/first_repeat_purchase_since: أول شراء متكرر منذ
+      spree/promotion/rules/item_total: إجمالي العناصر
+      spree/promotion/rules/landing_page: صفحة الهبوط
+      spree/promotion/rules/minimum_quantity: الحد الأدنى للكمية
+      spree/promotion/rules/nth_order: الطلب رقم N
+      spree/promotion/rules/one_use_per_user: استخدام واحد لكل مستخدم
+      spree/promotion/rules/option_value: قيمة أو قيم الخيارات
+      spree/promotion/rules/product: المنتج أو المنتجات
+      spree/promotion/rules/taxon: التصنيف أو التصنيفات
+      spree/promotion/rules/user: المستخدم
+      spree/promotion/rules/user_logged_in: المستخدم الذي سجّل الدخول
+      spree/promotion/rules/user_role: دور أو أدوار المستخدم
+      spree/promotion_category:
+        zero: لا توجد فئات عروض ترويجية
+        one: فئة عروض ترويجية
+        two: فئتا عروض ترويجية
+        few: فئات العروض الترويجية
+        many: فئات العروض الترويجية
+        other: فئات العروض الترويجية
+      spree/promotion_code:
+        zero: لا توجد أكواد عروض ترويجية
+        one: كود عرض ترويجي
+        two: كودا عرض ترويجي
+        few: أكواد العروض الترويجية
+        many: أكواد العروض الترويجية
+        other: أكواد العروض الترويجية
+      spree/promotion_code_batch:
+        zero: لا توجد دفعات أكواد عروض ترويجية
+        one: دفعة أكواد عروض ترويجية
+        two: دفعتا أكواد عروض ترويجية
+        few: دفعات أكواد العروض الترويجية
+        many: دفعات أكواد العروض الترويجية
+        other: دفعات أكواد العروض الترويجية
+      spree/property:
+        zero: لا توجد أنواع خصائص
+        one: نوع خاصية
+        two: نوعا خاصية
+        few: أنواع الخصائص
+        many: أنواع الخصائص
+        other: أنواع الخصائص
+      spree/refund:
+        zero: لا توجد عمليات استرداد
+        one: استرداد المبلغ
+        two: استردادان للمبلغ
+        few: عمليات استرداد المبالغ
+        many: عمليات استرداد المبالغ
+        other: عمليات استرداد المبالغ
+      spree/refund_reason:
+        zero: لا توجد أسباب استرداد
+        one: سبب استرداد
+        two: سببا استرداد
+        few: أسباب الاسترداد
+        many: أسباب الاسترداد
+        other: أسباب الاسترداد
+      spree/reimbursement:
+        zero: لا توجد تعويضات
+        one: تعويض
+        two: تعويضان
+        few: تعويضات
+        many: تعويضات
+        other: تعويضات
+      spree/reimbursement_type:
+        zero: لا توجد أنواع تعويض
+        one: نوع تعويض
+        two: نوعا تعويض
+        few: أنواع التعويض
+        many: أنواع التعويض
+        other: أنواع التعويض
+      spree/return_authorization:
+        zero: لا توجد تفويضات إرجاع
+        one: تفويض إرجاع
+        two: تفويضا إرجاع
+        few: تفويضات الإرجاع
+        many: تفويضات الإرجاع
+        other: تفويضات الإرجاع
+      spree/return_reason:
+        zero: لا توجد أسباب RMA
+        one: سبب RMA
+        two: سببا RMA
+        few: أسباب RMA
+        many: أسباب RMA
+        other: أسباب RMA
+      spree/role:
+        zero: لا توجد أدوار
+        one: دور
+        two: دوران
+        few: أدوار
+        many: أدوار
+        other: أدوار
+      spree/shipment:
+        zero: لا توجد شحنات
+        one: شحنة
+        two: شحنتان
+        few: شحنات
+        many: شحنات
+        other: شحنات
+      spree/shipping_category:
+        zero: لا توجد فئات شحن
+        one: فئة شحن
+        two: فئتا شحن
+        few: فئات الشحن
+        many: فئات الشحن
+        other: فئات الشحن
+      spree/shipping_method:
+        zero: لا توجد طرق شحن
+        one: طريقة شحن
+        two: طريقتا شحن
+        few: طرق الشحن
+        many: طرق الشحن
+        other: طرق الشحن
+      spree/state:
+        zero: لا توجد ولايات أو محافظات
+        one: ولاية أو محافظة
+        two: ولايتان أو محافظتان
+        few: ولايات أو محافظات
+        many: ولايات أو محافظات
+        other: ولايات أو محافظات
+      spree/stock: المخزون
+      spree/stock_item:
+        zero: لا توجد عناصر مخزون
+        one: عنصر مخزون
+        two: عنصرا مخزون
+        few: عناصر المخزون
+        many: عناصر المخزون
+        other: عناصر المخزون
+      spree/stock_location:
+        zero: لا توجد مواقع مخزون
+        one: موقع مخزون
+        two: موقعا مخزون
+        few: مواقع المخزون
+        many: مواقع المخزون
+        other: مواقع المخزون
+      spree/stock_movement:
+        zero: لا توجد حركات مخزون
+        one: حركة مخزون
+        two: حركتا مخزون
+        few: حركات المخزون
+        many: حركات المخزون
+        other: حركات المخزون
+      spree/store:
+        zero: لا توجد متاجر
+        one: متجر
+        two: متجران
+        few: متاجر
+        many: متاجر
+        other: متاجر
+      spree/store_credit:
+        zero: لا توجد أرصدة متجر
+        one: رصيد متجر
+        two: رصيدا متجر
+        few: أرصدة المتجر
+        many: أرصدة المتجر
+        other: أرصدة المتجر
+      spree/store_credit_category:
+        zero: لا توجد فئات
+        one: فئة
+        two: فئتان
+        few: فئات
+        many: فئات
+        other: فئات
+      spree/store_credit_reason:
+        zero: لا توجد أسباب رصيد متجر
+        one: سبب رصيد متجر
+        two: سببا رصيد متجر
+        few: أسباب رصيد المتجر
+        many: أسباب رصيد المتجر
+        other: أسباب رصيد المتجر
+      spree/tax_category:
+        zero: لا توجد فئات ضريبة
+        one: فئة ضريبة
+        two: فئتا ضريبة
+        few: فئات الضريبة
+        many: فئات الضريبة
+        other: فئات الضريبة
+      spree/tax_rate:
+        zero: لا توجد معدلات ضريبة
+        one: معدل ضريبة
+        two: معدلا ضريبة
+        few: معدلات الضريبة
+        many: معدلات الضريبة
+        other: معدلات الضريبة
+      spree/taxon:
+        zero: لا توجد تصنيفات
+        one: تصنيف
+        two: تصنيفان
+        few: تصنيفات
+        many: تصنيفات
+        other: تصنيفات
+      spree/taxonomy:
+        zero: لا توجد هياكل تصنيفية
+        one: هيكل تصنيفي
+        two: هيكلان تصنيفيان
+        few: هياكل تصنيفية
+        many: هياكل تصنيفية
+        other: هياكل تصنيفية
+      spree/tracker:
+        zero: لا توجد متتبّعات تحليلات
+        one: متتبّع تحليلات
+        two: متتبّعا تحليلات
+        few: متتبّعات التحليلات
+        many: متتبّعات التحليلات
+        other: متتبّعات التحليلات
+      spree/user:
+        zero: لا يوجد مستخدمون
+        one: مستخدم
+        two: مستخدمان
+        few: مستخدمون
+        many: مستخدمون
+        other: مستخدمون
+      spree/variant:
+        zero: لا توجد متغيّرات
+        one: متغيّر
+        two: متغيّران
+        few: متغيّرات
+        many: متغيّرات
+        other: متغيّرات
+      spree/zone:
+        zero: لا توجد نطاقات
+        one: نطاق
+        two: نطاقان
+        few: نطاقات
+        many: نطاقات
+        other: نطاقات
+      user:
+        zero: لا يوجد مستخدمون
+        one: مستخدم
+        two: مستخدمان
+        few: مستخدمون
+        many: مستخدمون
+        other: مستخدمون
+    state_machines:
+      spree/order:
+        states:
+          address: العنوان
+          awaiting_return: بانتظار الإرجاع
+          canceled: ملغي
+          cart: السلة
+          complete: مكتمل
+          confirm: تأكيد
+          delivery: التسليم
+          payment: الدفع
+          resumed: مستأنف
+          returned: مُرجَع
+  errors:
+    messages:
+      already_confirmed: تم تأكيده بالفعل
+      not_found: غير موجود
+      not_locked: لم يكن مقفلًا
+      not_saved:
+        zero: 'لا توجد أخطاء منعت حفظ %{resource}:'
+        one: 'منع خطأ واحد حفظ %{resource}:'
+        two: 'منع خطآن حفظ %{resource}:'
+        few: "منعت %{count} أخطاء حفظ %{resource}:"
+        many: "منع %{count} خطأً حفظ %{resource}:"
+        other: "منع %{count} خطأ حفظ %{resource}:"
+  number:
+    percentage:
+      format:
+        precision: 1
+  spree:
+    abbreviation: الاختصار
+    accept: قبول
+    acceptance_errors: أخطاء القبول
+    acceptance_status: حالة القبول
+    accepted: مقبول
+    account: الحساب
+    account_updated: تم تحديث الحساب
+    action: الإجراء
+    actions:
+      add: إضافة
+      cancel: إلغاء
+      continue: متابعة
+      create: إنشاء
+      delete: حذف
+      destroy: حذف
+      edit: تعديل
+      list: القائمة
+      listing: العرض
+      new: جديد
+      receive: استلام
+      refund: استرداد المبلغ
+      remove: إزالة
+      save: حفظ
+      send_email: إرسال بريد إلكتروني
+      ship: شحن
+      split: تقسيم
+      update: تحديث
+    activate: تفعيل
+    active: نشط
+    add: إضافة
+    add_action_of_type: إضافة إجراء من النوع
+    add_country: إضافة بلد
+    add_coupon_code: إضافة كود قسيمة
+    add_line_item: إضافة عنصر
+    add_new_header: إضافة ترويسة جديدة
+    add_new_style: إضافة نمط جديد
+    add_one: إضافة واحد
+    add_option_value: إضافة قيمة خيار
+    add_product: إضافة منتج
+    add_product_properties: إضافة خصائص المنتج
+    add_rule_of_type: إضافة قاعدة من النوع
+    add_state: إضافة ولاية أو محافظة
+    add_stock: إضافة مخزون
+    add_stock_management: إضافة إدارة المخزون
+    add_taxon: إضافة تصنيف
+    add_to_cart: إضافة إلى السلة
+    add_to_stock_location: اختر الموقع لتعميم المخزون
+    add_variant: إضافة متغيّر
+    add_variant_properties: إضافة خصائص المتغيّر
+    added: تمت الإضافة
+    adding_match: إضافة تطابق
+    additional_item: عنصر إضافي
+    address1: العنوان
+    address2: تتمة العنوان
+    adjustable: قابل للتعديل
+    adjustment: التعديل
+    adjustment_amount: المبلغ
+    adjustment_labels:
+      line_item: "%{promotion} (%{promotion_name})"
+      order: "%{promotion} (%{promotion_name})"
+      tax_rates:
+        flat_fee: "%{name}"
+        sales_tax: "%{name}"
+        sales_tax_with_rate: "%{name} %{amount}"
+        vat: "%{name} (مضمّنة في السعر)"
+        vat_with_rate: "%{name} %{amount} (مضمّنة في السعر)"
+    adjustment_reasons: أسباب التعديل
+    adjustment_successfully_closed: تم إغلاق التعديل بنجاح!
+    adjustment_successfully_opened: تم فتح التعديل بنجاح!
+    adjustment_total: إجمالي التعديل
+    adjustment_type: نوع التعديل
+    adjustments: التعديلات
+    admin:
+      api:
+        key_cleared: تم مسح المفتاح
+        key_generated: تم إنشاء المفتاح
+      images:
+        index:
+          choose_files: اختر الملفات المراد رفعها
+          drag_and_drop: أو اسحبها وأفلتها هنا
+          image_process_failed: تعذّرت معالجة الصورة على الخادم
+          upload_images: رفع الصور
+      order:
+        events:
+          approve: اعتماد
+          cancel: إلغاء
+          resume: استئناف
+      payments:
+        source_forms:
+          storecredit:
+            not_supported: إنشاء مدفوعات برصيد المتجر من لوحة الإدارة غير مدعوم حاليًا.
+      prices:
+        any_country: أي بلد
+        edit:
+          edit_price: تعديل السعر
+        index:
+          amount_greater_than: المبلغ أكبر من
+          amount_less_than: المبلغ أقل من
+          new_price: سعر جديد
+        master_variant_table:
+          master_variant: أسعار المتغيّر الرئيسي
+        new:
+          new_price: سعر جديد
+        table:
+          variant_pricing: أسعار المتغيّرات
+      shipping_methods:
+        form:
+          stock_locations_placeholder: اختر مواقع المخزون
+      stock_locations:
+        form:
+          address: العنوان
+          general: عام
+          settings: الإعدادات
+      store_credits:
+        add: إضافة رصيد متجر
+        amount_authorized: المصرّح به
+        amount_credited: المضاف
+        amount_used: المستخدم
+        back_to_edit: العودة إلى التعديل
+        back_to_store_credit_list: قائمة أرصدة المتجر
+        back_to_user_list: العودة إلى قائمة المستخدمين
+        change_amount: تغيير المبلغ
+        created_at: تاريخ الإصدار
+        created_by: أُنشئ بواسطة
+        credit_type: النوع
+        current_balance: 'الرصيد الحالي:'
+        edit: تعديل رصيد المتجر
+        edit_amount: تعديل مبلغ رصيد المتجر
+        errors:
+          amount_authorized_exceeds_total_credit: " يتجاوز الرصيد المتاح"
+          amount_used_cannot_be_greater: لا يمكن أن يكون أكبر من المبلغ المضاف
+          amount_used_not_zero: أكبر من صفر. لا يمكن حذف رصيد المتجر
+          cannot_be_modified: لا يمكن تعديله
+          cannot_change_used_store_credit: لا يمكن تغيير رصيد متجر تم استخدامه
+          store_credit_reason_required: يجب اختيار سبب التغيير
+          update_reason_required: يجب اختيار سبب التغيير
+        history: سجل رصيد المتجر
+        invalidate_store_credit: إبطال رصيد المتجر
+        invalidated: تم الإبطال
+        issued_on: تاريخ الإصدار
+        memo: المذكرة
+        new: رصيد متجر جديد
+        no_store_credit_selected: لم يتم اختيار أي رصيد متجر
+        payment_originator: 'دفعة - الطلب #%{order_number}'
+        reason_for_updating: سبب التحديث
+        refund_originator: 'استرداد مبلغ - الطلب #%{order_number}'
+        resource_name: أرصدة المتجر
+        select_amount_store_credit_reason: اختر سبب تحديث المبلغ
+        select_amount_update_reason: اختر سبب تحديث المبلغ
+        select_reason: اختر سبب رصيد المتجر هذا
+        total_unused: إجمالي غير المستخدم
+        type_html_header: نوع الرصيد
+        unable_to_create: تعذّر إنشاء رصيد المتجر
+        unable_to_delete: تعذّر حذف رصيد المتجر
+        unable_to_invalidate: تعذّر إبطال رصيد المتجر
+        unable_to_update: تعذّر تحديث رصيد المتجر
+        user_originator: المستخدم - %{email}
+        view: عرض رصيد المتجر
+      stores:
+        form:
+          no_cart_tax_country: لا ضرائب على السلال التي لا تحتوي على عنوان
+      tab:
+        checkout: المبالغ المستردة والمرتجعات
+        configuration: التهيئة
+        display_order: ترتيب العرض
+        option_types: أنواع الخيارات
+        orders: الطلبات
+        overview: نظرة عامة
+        payments: المدفوعات
+        products: المنتجات
+        properties: أنواع الخصائص
+        rma: RMA
+        settings: الإعدادات
+        shipping: الشحن
+        stock: المخزون
+        stock_items: مخزون المتجر
+        stores: المتاجر
+        taxes: الضرائب
+        taxonomies: الهياكل التصنيفية
+        taxons: التصنيفات
+        users: المستخدمون
+        zones: النطاقات
+      taxons:
+        display_order: ترتيب العرض
+      user:
+        account: الحساب
+        addresses: العناوين
+        items: العناصر
+        items_purchased: العناصر المشتراة
+        order_history: سجل الطلبات
+        order_num: 'الطلب #'
+        orders: الطلبات
+        store_credit: رصيد المتجر
+        user_information: معلومات المستخدم
+      users:
+        edit:
+          api_access: الوصول إلى API
+          clear_key: مسح المفتاح
+          confirm_clear_key: هل تريد مسح مفتاح API لهذا المستخدم؟ سيؤدي ذلك إلى إبطال المفتاح الحالي.
+          confirm_regenerate_key: هل تريد إعادة إنشاء مفتاح API لهذا المستخدم؟ سيؤدي ذلك إلى إبطال المفتاح الحالي.
+          generate_key: إنشاء مفتاح API
+          key: المفتاح
+          no_key: لا يوجد مفتاح
+          regenerate_key: إعادة إنشاء المفتاح
+        user_page_actions:
+          create_order: إنشاء طلب لهذا المستخدم
+      variants:
+        edit:
+          edit_variant: تعديل المتغيّر
+        form:
+          dimensions: الأبعاد
+          options: الخيارات
+          pricing: التسعير
+          pricing_hint: تُملأ هذه القيم من صفحة تفاصيل المنتج ويمكن تجاوزها أدناه
+          properties: الخصائص
+          use_product_shipping_category: استخدام فئة شحن المنتج
+          use_product_tax_category: استخدام فئة ضريبة المنتج
+        new:
+          new_variant: متغيّر جديد
+        table:
+          no_variants_found: "لم يُعثر على متغيّرات لـ '%{term}'"
+        table_filter:
+          show_deleted: إظهار المتغيّرات المحذوفة
+    administration: الإدارة
+    agree_to_privacy_policy: الموافقة على سياسة الخصوصية
+    agree_to_terms_of_service: الموافقة على شروط الخدمة
+    all: الكل
+    all_adjustments_finalized: تم إنهاء جميع التعديلات بنجاح!
+    all_adjustments_unfinalized: تم إلغاء إنهاء جميع التعديلات بنجاح!
+    all_departments: جميع الأقسام
+    all_items_have_been_returned: تم إرجاع جميع العناصر
+    already_signed_up_for_analytics: لقد سجّلت بالفعل في Spree Analytics
+    alt_text: النص البديل
+    alternative_phone: هاتف بديل
+    amount: المبلغ
+    analytics_desc_header_1: Spree Analytics
+    analytics_desc_header_2: تحليلات مباشرة مدمجة في لوحة تحكم Spree
+    analytics_desc_list_1: احصل على معلومات المبيعات لحظة بلحظة
+    analytics_desc_list_2: يتطلب حساب Spree مجانيًا فقط للتفعيل
+    analytics_desc_list_3: لا حاجة لتثبيت أي كود إطلاقًا
+    analytics_desc_list_4: إنه مجاني تمامًا!
+    analytics_trackers: متتبّعات التحليلات
+    and: و
+    applies_to_all_variant_properties: ينطبق على جميع خصائص المتغيّر أعلاه
+    apply_code: تطبيق الكود
+    approve: اعتماد
+    approved_at: تاريخ الاعتماد
+    approver: المعتمِد
+    are_you_sure: هل أنت متأكد؟
+    are_you_sure_delete: هل تريد حذف هذا السجل؟
+    authorization_failure: فشل التفويض
+    authorized: مصرّح به
+    auto_capture: التحصيل التلقائي
+    auto_receive: الاستلام التلقائي
+    available_on: متاح بتاريخ
+    average_order_value: متوسط قيمة الطلب
+    avs_response: استجابة AVS
+    back: رجوع
+    back_end: الواجهة الخلفية
+    back_to_adjustment_reason_list: العودة إلى قائمة أسباب التعديل
+    back_to_adjustments_list: العودة إلى قائمة التعديلات
+    back_to_countries_list: العودة إلى قائمة البلدان
+    back_to_customer_return: العودة إلى مرتجع العميل
+    back_to_customer_return_list: العودة إلى قائمة مرتجعات العملاء
+    back_to_images_list: العودة إلى قائمة الصور
+    back_to_option_types_list: العودة إلى قائمة أنواع الخيارات
+    back_to_orders_list: العودة إلى قائمة الطلبات
+    back_to_payment: العودة إلى الدفعة
+    back_to_payment_methods_list: العودة إلى قائمة طرق الدفع
+    back_to_payments_list: العودة إلى قائمة المدفوعات
+    back_to_products_list: العودة إلى قائمة المنتجات
+    back_to_properties_list: العودة إلى قائمة أنواع الخصائص
+    back_to_refund_reason_list: العودة إلى قائمة أسباب الاسترداد
+    back_to_reimbursement_type_list: العودة إلى قائمة أنواع التعويض
+    back_to_reports_list: العودة إلى قائمة التقارير
+    back_to_return_authorizations_list: العودة إلى قائمة RMA
+    back_to_rma_reason_list: العودة إلى قائمة أسباب RMA
+    back_to_shipping_categories: العودة إلى فئات الشحن
+    back_to_shipping_categories_list: العودة إلى قائمة فئات الشحن
+    back_to_shipping_methods_list: العودة إلى قائمة طرق الشحن
+    back_to_states_list: العودة إلى قائمة الولايات أو المحافظات
+    back_to_stock_locations_list: العودة إلى قائمة مواقع المخزون
+    back_to_stock_movements_list: العودة إلى قائمة حركات المخزون
+    back_to_store: عرض المتجر
+    back_to_tax_categories_list: العودة إلى قائمة فئات الضريبة
+    back_to_tax_rates_list: العودة إلى قائمة معدلات الضريبة
+    back_to_taxonomies_list: العودة إلى قائمة الهياكل التصنيفية
+    back_to_trackers_list: العودة إلى قائمة المتتبّعات
+    back_to_users_list: العودة إلى قائمة المستخدمين
+    back_to_zones_list: العودة إلى قائمة النطاقات
+    backorderable: يقبل الطلب المسبق
+    backorderable_default: القبول الافتراضي للطلب المسبق
+    backorderable_header: يقبل الطلب المسبق
+    backordered: طلب مسبق
+    backorders_allowed: الطلبات المسبقة مسموح بها
+    balance_due: الرصيد المستحق
+    base_percent: النسبة الأساسية
+    bill_address: عنوان الفواتير
+    bill_address_required: عنوان فواتير صالح مطلوب
+    billing: الفواتير
+    billing_address: عنوان الفواتير
+    both: كلاهما
+    brand: العلامة التجارية
+    brands: العلامات التجارية
+    calculated_reimbursements: التعويضات المحسوبة
+    calculator: الحاسبة
+    calculator_settings_warning: إذا كنت تغيّر نوع الحاسبة أو مصدر التفضيلات، فيجب الحفظ أولًا قبل تعديل إعدادات الحاسبة
+    cancel: إلغاء
+    cancel_inventory: إلغاء العناصر
+    canceled: ملغي
+    canceled_at: تاريخ الإلغاء
+    canceler: الملغي
+    cancellation: الإلغاء
+    cannot_create_payment_link: يرجى تحديد طرق دفع أولًا.
+    cannot_create_payment_without_payment_methods_html: لا يمكن إنشاء دفعة لطلب بدون تحديد أي طرق دفع. %{link}
+    cannot_create_returns: تعذّر إنشاء مرتجعات لأن هذا الطلب لا يحتوي على وحدات مشحونة.
+    cannot_edit_orders: يمكنك تعديل سلة التسوق الحالية فقط.
+    cannot_perform_operation: تعذّر تنفيذ العملية المطلوبة
+    cannot_rebuild_shipments_order_completed: تعذّرت إعادة بناء الشحنات لطلب مكتمل.
+    cannot_rebuild_shipments_shipments_not_pending: تعذّرت إعادة بناء الشحنات لطلب يحتوي على شحنات غير معلّقة.
+    cannot_set_shipping_method_without_address: تعذّر تعيين طريقة الشحن قبل إدخال بيانات العميل.
+    cannot_update_email: ليس لديك صلاحية تحديث البريد الإلكتروني لهذا المستخدم. <br>يرجى التواصل مع مسؤول عام إذا كنت بحاجة إلى تنفيذ هذا الإجراء.
+    capture: تحصيل المبلغ
+    capture_amount_less_than_refunded: لا يمكن تحصيل مبلغ أقل من المبلغ المسترد بالفعل.
+    capture_events: أحداث التحصيل
+    card_code: رمز البطاقة
+    card_number: رقم البطاقة
+    card_type: العلامة التجارية
+    card_type_is: نوع البطاقة هو
+    cart: السلة
+    cart_subtotal:
+      zero: المجموع الفرعي (لا توجد عناصر)
+      one: المجموع الفرعي (عنصر واحد)
+      two: المجموع الفرعي (عنصران)
+      few: المجموع الفرعي (%{count} عناصر)
+      many: المجموع الفرعي (%{count} عنصرًا)
+      other: المجموع الفرعي (%{count} عنصر)
+    carton_external_number: الرقم الخارجي
+    carton_orders: طلبات أخرى في الكرتونة
+    categories: الفئات
+    category: الفئة
+    character_limit: الحد الأقصى 255 حرفًا
+    charged: تم تحصيله
+    check: شيك
+    check_stock_on_transfer: التحقق من المخزون عند النقل
+    checkout: إتمام الشراء
+    choose_a_customer: اختر عميلًا
+    choose_a_taxon_to_sort_products_for: اختر تصنيفًا لترتيب منتجاته
+    choose_currency: اختر العملة
+    choose_dashboard_locale: اختر لغة لوحة التحكم
+    choose_dashboard_theme: اختر مظهر لوحة التحكم
+    choose_dashboard_timezone: اختر المنطقة الزمنية للوحة التحكم
+    choose_location: اختر الموقع
+    choose_reason: اختر السبب
+    city: المدينة
+    clear_cache: مسح ذاكرة التخزين المؤقت
+    clear_cache_ok: تم تفريغ ذاكرة التخزين المؤقت
+    clear_cache_warning: سيؤدي مسح ذاكرة التخزين المؤقت إلى خفض أداء متجرك مؤقتًا.
+    clone: استنساخ
+    close: إغلاق
+    closed: مغلق
+    code: الكود
+    company: الشركة
+    complete: مكتمل
+    complete_order: إكمال الطلب
+    condition:
+      damaged: تالف
+      new: جديد
+      refurbished: مجدَّد
+      used: مستعمل
+    configuration: التهيئة
+    configurations: التهيئات
+    confirm: تأكيد
+    confirm_delete: تأكيد الحذف
+    confirm_order: تأكيد الطلب
+    confirm_password: تأكيد كلمة المرور
+    continue: متابعة
+    continue_shopping: متابعة التسوق
+    cost_currency: عملة التكلفة
+    cost_price: سعر التكلفة
+    could_not_connect_to_jirafe: تعذّر الاتصال بـ Jirafe لمزامنة البيانات. ستُعاد المحاولة تلقائيًا لاحقًا.
+    could_not_create_customer_return: تعذّر إنشاء مرتجع العميل
+    could_not_create_stock_movement: حدثت مشكلة أثناء حفظ حركة المخزون هذه. يرجى المحاولة مرة أخرى.
+    count_on_hand: الكمية المتوفرة
+    countries: البلدان
+    country: البلد
+    country_based: حسب البلد
+    country_name: الاسم
+    country_names:
+      AD: أندورا
+      AE: الإمارات العربية المتحدة
+      AF: أفغانستان
+      AG: أنتيغوا وبربودا
+      AI: أنغويلا
+      AL: ألبانيا
+      AM: أرمينيا
+      AO: أنغولا
+      AQ: أنتاركتيكا
+      AR: الأرجنتين
+      AS: ساموا الأمريكية
+      AT: النمسا
+      AU: أستراليا
+      AW: أروبا
+      AX: جزر أولاند
+      AZ: أذربيجان
+      BA: البوسنة والهرسك
+      BB: بربادوس
+      BD: بنغلاديش
+      BE: بلجيكا
+      BF: بوركينا فاسو
+      BG: بلغاريا
+      BH: البحرين
+      BI: بوروندي
+      BJ: بنين
+      BL: سان بارتليمي
+      BM: برمودا
+      BN: بروناي دار السلام
+      BO: بوليفيا
+      BQ: بونير وسينت أوستاتيوس وسابا
+      BR: البرازيل
+      BS: جزر البهاما
+      BT: بوتان
+      BV: جزيرة بوفيه
+      BW: بوتسوانا
+      BY: بيلاروس
+      BZ: بليز
+      CA: كندا
+      CC: جزر كوكوس (كيلينغ)
+      CD: جمهورية الكونغو الديمقراطية
+      CF: جمهورية أفريقيا الوسطى
+      CG: الكونغو
+      CH: سويسرا
+      CI: ساحل العاج
+      CK: جزر كوك
+      CL: تشيلي
+      CM: الكاميرون
+      CN: الصين
+      CO: كولومبيا
+      CR: كوستاريكا
+      CU: كوبا
+      CV: الرأس الأخضر
+      CW: كوراساو
+      CX: جزيرة كريسماس
+      CY: قبرص
+      CZ: التشيك
+      DE: ألمانيا
+      DJ: جيبوتي
+      DK: الدنمارك
+      DM: دومينيكا
+      DO: جمهورية الدومينيكان
+      DZ: الجزائر
+      EC: الإكوادور
+      EE: إستونيا
+      EG: مصر
+      EH: الصحراء الغربية
+      ER: إريتريا
+      ES: إسبانيا
+      ET: إثيوبيا
+      FI: فنلندا
+      FJ: فيجي
+      FK: جزر فوكلاند (مالفيناس)
+      FM: ميكرونيزيا
+      FO: جزر فارو
+      FR: فرنسا
+      FRA: فرنسا
+      GA: الغابون
+      GB: المملكة المتحدة
+      GD: غرينادا
+      GE: جورجيا
+      GF: غويانا الفرنسية
+      GG: غيرنزي
+      GH: غانا
+      GI: جبل طارق
+      GL: غرينلاند
+      GM: غامبيا
+      GN: غينيا
+      GP: غوادلوب
+      GQ: غينيا الاستوائية
+      GR: اليونان
+      GS: جورجيا الجنوبية وجزر ساندويتش الجنوبية
+      GT: غواتيمالا
+      GU: غوام
+      GW: غينيا بيساو
+      GY: غيانا
+      HK: هونغ كونغ
+      HM: جزيرة هيرد وجزر ماكدونالد
+      HN: هندوراس
+      HR: كرواتيا
+      HT: هايتي
+      HU: المجر
+      ID: إندونيسيا
+      IE: أيرلندا
+      IM: جزيرة مان
+      IN: الهند
+      IO: إقليم المحيط الهندي البريطاني
+      IQ: العراق
+      IR: إيران
+      IS: أيسلندا
+      IT: إيطاليا
+      ITA: إيطاليا
+      JE: جيرسي
+      JM: جامايكا
+      JO: الأردن
+      JP: اليابان
+      KE: كينيا
+      KG: قيرغيزستان
+      KH: كمبوديا
+      KI: كيريباتي
+      KM: جزر القمر
+      KN: سانت كيتس ونيفيس
+      KP: كوريا الشمالية
+      KR: كوريا الجنوبية
+      KW: الكويت
+      KY: جزر كايمان
+      KZ: كازاخستان
+      LA: لاوس
+      LB: لبنان
+      LC: سانت لوسيا
+      LI: ليختنشتاين
+      LK: سريلانكا
+      LR: ليبيريا
+      LS: ليسوتو
+      LT: ليتوانيا
+      LU: لوكسمبورغ
+      LV: لاتفيا
+      LY: ليبيا
+      MA: المغرب
+      MC: موناكو
+      MD: مولدوفا
+      ME: الجبل الأسود
+      MF: سان مارتن (الجزء الفرنسي)
+      MG: مدغشقر
+      MH: جزر مارشال
+      MK: مقدونيا الشمالية
+      ML: مالي
+      MM: ميانمار
+      MN: منغوليا
+      MO: ماكاو
+      MP: جزر ماريانا الشمالية
+      MQ: مارتينيك
+      MR: موريتانيا
+      MS: مونتسرات
+      MT: مالطا
+      MU: موريشيوس
+      MV: جزر المالديف
+      MW: مالاوي
+      MX: المكسيك
+      MY: ماليزيا
+      MZ: موزمبيق
+      NA: ناميبيا
+      NC: كاليدونيا الجديدة
+      NE: النيجر
+      NF: جزيرة نورفولك
+      NG: نيجيريا
+      NI: نيكاراغوا
+      NL: هولندا
+      'NO': النرويج
+      NP: نيبال
+      NR: ناورو
+      NU: نيوي
+      NZ: نيوزيلندا
+      OM: عُمان
+      PA: بنما
+      PE: بيرو
+      PF: بولينيزيا الفرنسية
+      PG: بابوا غينيا الجديدة
+      PH: الفلبين
+      PK: باكستان
+      PL: بولندا
+      PM: سان بيير وميكلون
+      PN: جزر بيتكيرن
+      PR: بورتوريكو
+      PS: دولة فلسطين
+      PT: البرتغال
+      PW: بالاو
+      PY: باراغواي
+      QA: قطر
+      RE: ريونيون
+      RO: رومانيا
+      RS: صربيا
+      RU: روسيا
+      RW: رواندا
+      SA: المملكة العربية السعودية
+      SB: جزر سليمان
+      SC: سيشل
+      SD: السودان
+      SE: السويد
+      SG: سنغافورة
+      SH: سانت هيلانة وأسنشن وتريستان دا كونا
+      SI: سلوفينيا
+      SJ: سفالبارد وجان ماين
+      SK: سلوفاكيا
+      SL: سيراليون
+      SM: سان مارينو
+      SN: السنغال
+      SO: الصومال
+      SR: سورينام
+      SS: جنوب السودان
+      ST: ساو تومي وبرينسيبي
+      SV: السلفادور
+      SX: سينت مارتن (الجزء الهولندي)
+      SY: سوريا
+      SZ: إسواتيني
+      TC: جزر تركس وكايكوس
+      TD: تشاد
+      TF: الأقاليم الجنوبية الفرنسية
+      TG: توغو
+      TH: تايلاند
+      TJ: طاجيكستان
+      TK: توكيلاو
+      TL: تيمور الشرقية
+      TM: تركمانستان
+      TN: تونس
+      TO: تونغا
+      TR: تركيا
+      TT: ترينيداد وتوباغو
+      TV: توفالو
+      TW: تايوان
+      TZ: تنزانيا
+      UA: أوكرانيا
+      UG: أوغندا
+      UM: جزر الولايات المتحدة الصغيرة النائية
+      US: الولايات المتحدة الأمريكية
+      UY: أوروغواي
+      UZ: أوزبكستان
+      VA: الفاتيكان
+      VC: سانت فنسنت وجزر غرينادين
+      VE: فنزويلا
+      VG: جزر فيرجن البريطانية
+      VI: جزر فيرجن الأمريكية
+      VN: فيتنام
+      VU: فانواتو
+      WF: والس وفوتونا
+      WS: ساموا
+      YE: اليمن
+      YT: مايوت
+      ZA: جنوب أفريقيا
+      ZM: زامبيا
+      ZW: زيمبابوي
+    coupon: القسيمة
+    coupon_code: كود القسيمة
+    coupon_code_already_applied: تم تطبيق كود القسيمة على هذا الطلب بالفعل
+    coupon_code_applied: تم تطبيق كود القسيمة على طلبك بنجاح.
+    coupon_code_better_exists: كود القسيمة المطبّق سابقًا يوفّر عرضًا أفضل
+    coupon_code_expired: انتهت صلاحية كود القسيمة
+    coupon_code_max_usage: تم تجاوز حد استخدام كود القسيمة
+    coupon_code_not_eligible: كود القسيمة هذا غير مؤهل لهذا الطلب
+    coupon_code_not_found: كود القسيمة الذي أدخلته غير موجود. يرجى المحاولة مرة أخرى.
+    coupon_code_not_present: كود القسيمة الذي تحاول إزالته غير موجود في هذا الطلب.
+    coupon_code_removed: تمت إزالة كود القسيمة من هذا الطلب بنجاح.
+    coupon_code_unknown_error: تعذّر تطبيق كود القسيمة هذا على السلة في الوقت الحالي.
+    create: إنشاء
+    create_a_new_account: إنشاء حساب جديد
+    create_one: أنشئ واحدًا.
+    create_reimbursement: إنشاء تعويض
+    created_at: تاريخ الإنشاء
+    created_by: أُنشئ بواسطة
+    created_successfully: تم الإنشاء بنجاح
+    credit: الرصيد
+    credit_allowed: الرصيد المسموح به
+    credit_card: بطاقة ائتمان
+    credit_cards: بطاقات الائتمان
+    credit_owed: الرصيد المستحق للعميل
+    credits: الأرصدة
+    currency: العملة
+    currency_settings: إعدادات العملة
+    current: الحالي
+    customer: العميل
+    customer_details: تفاصيل العميل
+    customer_details_updated: تم تحديث تفاصيل العميل
+    customer_return: مرتجع العميل
+    customer_returns: مرتجعات العملاء
+    customer_search: بحث عن العملاء
+    cut: قص
+    cvv_response: استجابة CVV
+    dash:
+      jirafe:
+        app_id: معرّف التطبيق
+        app_token: رمز التطبيق
+        currently_unavailable: Jirafe غير متاح حاليًا. سيتصل Spree بـ Jirafe تلقائيًا عند توفره.
+        explanation: قد تكون الحقول أدناه معبأة مسبقًا إذا اخترت التسجيل في Jirafe من لوحة تحكم المسؤول.
+        header: إعدادات Jirafe Analytics
+        site_id: معرّف الموقع
+        token: الرمز
+      jirafe_settings_updated: تم تحديث إعدادات Jirafe.
+    date: التاريخ
+    date_completed: تاريخ الاكتمال
+    date_picker:
+      first_day: 0
+      format: "%Y/%m/%d"
+      js_format: Y/m/d
+    date_range: النطاق الزمني
+    default: افتراضي
+    default_refund_amount: مبلغ الاسترداد الافتراضي
+    delete: حذف
+    deleted_successfully: تم الحذف بنجاح
+    deleted_variants_present: بعض عناصر هذا الطلب تحتوي على منتجات لم تعد متاحة.
+    delivery: التسليم
+    depth: العمق
+    description: الوصف
+    destination: الوجهة
+    destination_location: موقع الوجهة
+    destroy: حذف
+    details: التفاصيل
+    discount_amount: مبلغ الخصم
+    dismiss_banner: لا، شكرًا! لست مهتمًا، لا تعرض هذه الرسالة مرة أخرى
+    display: العرض
+    edit: تعديل
+    edit_refund_reason: تعديل سبب الاسترداد
+    editing_adjustment_reason: تعديل سبب التعديل
+    editing_country: تعديل البلد
+    editing_option_type: تعديل نوع الخيار
+    editing_payment_method: تعديل طريقة الدفع
+    editing_product: تعديل المنتج
+    editing_property: تعديل نوع الخاصية
+    editing_refund: تعديل الاسترداد
+    editing_refund_reason: تعديل سبب الاسترداد
+    editing_reimbursement: تعديل التعويض
+    editing_reimbursement_type: تعديل نوع التعويض
+    editing_rma_reason: تعديل سبب RMA
+    editing_shipping_category: تعديل فئة الشحن
+    editing_shipping_method: تعديل طريقة الشحن
+    editing_state: تعديل الولاية أو المحافظة
+    editing_stock_location: تعديل موقع المخزون
+    editing_stock_movement: تعديل حركة المخزون
+    editing_tax_category: تعديل فئة الضريبة
+    editing_tax_rate: تعديل معدل الضريبة
+    editing_tracker: تعديل المتتبّع
+    editing_user: تعديل المستخدم
+    editing_zone: تعديل النطاق
+    eligibility_errors:
+      messages:
+        has_excluded_product: تحتوي سلتك على منتج يمنع تطبيق كود القسيمة هذا.
+        has_excluded_taxon: تحتوي سلتك على منتج من فئة مستبعدة يمنع تطبيق كود القسيمة هذا.
+        item_total_doesnt_match_with_operator: لا يمكن تطبيق كود القسيمة هذا على الطلبات %{operator} %{amount}.
+        item_total_less_than: لا يمكن تطبيق كود القسيمة هذا على الطلبات التي تقل عن %{amount}.
+        item_total_less_than_or_equal: لا يمكن تطبيق كود القسيمة هذا على الطلبات التي تساوي %{amount} أو تقل عنه.
+        limit_once_per_user: يمكن استخدام كود القسيمة هذا مرة واحدة فقط لكل مستخدم.
+        missing_product: لا يمكن تطبيق كود القسيمة هذا لأن سلتك لا تحتوي على جميع المنتجات المطلوبة.
+        missing_taxon: يجب إضافة منتج من كل الفئات المطلوبة قبل تطبيق كود القسيمة هذا.
+        no_applicable_products: يجب إضافة منتج مؤهل قبل تطبيق كود القسيمة هذا.
+        no_matching_taxons: يجب إضافة منتج من فئة مؤهلة قبل تطبيق كود القسيمة هذا.
+        no_user_or_email_specified: يجب تسجيل الدخول أو إدخال بريدك الإلكتروني قبل تطبيق كود القسيمة هذا.
+        no_user_specified: يجب تسجيل الدخول قبل تطبيق كود القسيمة هذا.
+        not_first_order: يمكن تطبيق كود القسيمة هذا على طلبك الأول فقط.
+        quantity_less_than_minimum:
+          zero: يجب إضافة عنصر مؤهل واحد على الأقل إلى طلبك.
+          one: يجب إضافة عنصر مؤهل واحد على الأقل إلى طلبك.
+          two: يجب إضافة عنصرين مؤهلين على الأقل إلى طلبك.
+          few: يجب إضافة %{count} عناصر مؤهلة على الأقل إلى طلبك.
+          many: يجب إضافة %{count} عنصرًا مؤهلًا على الأقل إلى طلبك.
+          other: يجب إضافة %{count} عنصر مؤهل على الأقل إلى طلبك.
+    email: البريد الإلكتروني
+    empty: فارغ
+    empty_cart: إفراغ السلة
+    enable_mail_delivery: تفعيل إرسال البريد
+    end: النهاية
+    ending_in: تنتهي بـ
+    error: خطأ
+    error_user_destroy_with_orders: لا يمكن حذف مستخدم لديه طلبات
+    errors:
+      messages:
+        cannot_delete_finalized_stock_location: لا يمكن حذف موقع المخزون إذا كانت لديك عمليات نقل مخزون مفتوحة.
+        could_not_create_taxon: تعذّر إنشاء التصنيف
+        no_payment_methods_available: لم تتم تهيئة أي طرق دفع لهذه البيئة
+        no_shipping_methods_available: لا توجد طرق شحن متاحة للموقع المحدد. يرجى تغيير عنوانك والمحاولة مرة أخرى.
+    errors_prohibited_this_record_from_being_saved:
+      zero: لا توجد أخطاء منعت حفظ هذا السجل
+      one: منع خطأ واحد حفظ هذا السجل
+      two: منع خطآن حفظ هذا السجل
+      few: "منعت %{count} أخطاء حفظ هذا السجل"
+      many: "منع %{count} خطأً حفظ هذا السجل"
+      other: "منع %{count} خطأ حفظ هذا السجل"
+    event: الحدث
+    events:
+      spree:
+        cart:
+          add: إضافة إلى السلة
+        checkout:
+          coupon_code_added: تمت إضافة كود القسيمة
+        content:
+          visited: زيارة صفحة محتوى ثابت
+        order:
+          contents_changed: تغيّر محتوى الطلب
+        page_view: عرض صفحة ثابتة
+        user:
+          signup: تسجيل مستخدم
+    exceptions:
+      count_on_hand_setter: لا يمكن تعيين count_on_hand يدويًا لأنه يُعيَّن تلقائيًا بواسطة الدالة recalculate_count_on_hand. يرجى استخدام `update_column(:count_on_hand, value)` بدلًا من ذلك.
+    exchange_for: يُستبدل بـ
+    excl: غير شامل
+    existing_shipments: الشحنات الحالية
+    expected: المتوقع
+    expected_items: العناصر المتوقعة
+    expiration: تاريخ الانتهاء
+    extension: الامتداد
+    failed_payment_attempts: محاولات الدفع الفاشلة
+    failure: فشل
+    filename: اسم الملف
+    fill_in_customer_info: يرجى إدخال بيانات العميل
+    filter: تصفية
+    filter_results: تصفية النتائج
+    finalize: إنهاء
+    finalize_all_adjustments: إنهاء جميع التعديلات
+    finalized: تم الإنهاء
+    finalized_at: تاريخ الإنهاء
+    finalized_by: أُنهي بواسطة
+    find_a_taxon: البحث عن تصنيف
+    first_item: العنصر الأول
+    first_name: الاسم الأول
+    first_name_begins_with: الاسم الأول يبدأ بـ
+    flat_percent: نسبة ثابتة
+    flat_rate_per_order: سعر ثابت
+    flexible_rate: سعر مرن
+    forgot_password: هل نسيت كلمة المرور؟
+    free_shipping: شحن مجاني
+    free_shipping_amount: "-"
+    from: من
+    front_end: الواجهة الأمامية
+    frontend_viewable: ظاهر في الواجهة الأمامية
+    gateway: بوابة الدفع
+    gateway_config_unavailable: بوابة الدفع غير متاحة لهذه البيئة
+    gateway_error: خطأ في بوابة الدفع
+    general: عام
+    google_analytics: Google Analytics
+    google_analytics_id: معرّف التحليلات
+    guest_checkout: إتمام الشراء كزائر
+    guest_user_account: إتمام الشراء كزائر
+    has_no_shipped_units: لا تحتوي على وحدات مشحونة
+    height: الارتفاع
+    helpers:
+      products:
+        price_diff_add_html: "(إضافة: %{amount_html})"
+        price_diff_subtract_html: "(خصم: %{amount_html})"
+    hidden: مخفي
+    hide_out_of_stock: إخفاء غير المتوفر
+    hints:
+      spree/calculator:
+        shipping_methods: يُستخدم هذا لحساب أسعار الشحن لكل طلب أو لكل طرد.
+        tax_rates: تُستخدم حاسبة «الضريبة الافتراضية» لكل من ضريبة المبيعات (على نمط الولايات المتحدة) وضريبة القيمة المضافة. عادةً ما تكون هذه الحاسبة هي الوحيدة التي يحتاجها متجرك. يمكن استخدام «الرسوم الثابتة» لأي ضرائب تتطلب تحصيل رسوم ثابتة من العميل.
+      spree/payment_method:
+        preferred_test_mode_html: "<p>يتيح وضع اختبار طرق الدفع للمستخدمين محاكاة المعاملات ببيانات وهمية، للتأكد من عمل بوابة الدفع دون معاملات حقيقية.</p> <p>في وضع الاختبار، يمكن للمستخدمين التحقق من أن طرق الدفع، مثل بطاقات الائتمان أو المحافظ الرقمية، تعمل بشكل صحيح قبل الانتقال إلى المعاملات الحقيقية.</p>"
+      spree/payment_method/bogus_credit_card:
+        preferred_bogus_array: تلميح لتفضيل المصفوفة الذي لا ينفّذ شيئًا.
+        preferred_bogus_boolean: تلميح لتفضيل القيمة المنطقية الوهمية الذي لا ينفّذ شيئًا.
+        preferred_bogus_decimal: تلميح لتفضيل العدد العشري الوهمي الذي لا ينفّذ شيئًا.
+        preferred_bogus_encrypted_string: تلميح لتفضيل النص المشفّر الوهمي الذي لا ينفّذ شيئًا.
+        preferred_bogus_hash: تلميح لتفضيل التجزئة الوهمية الذي لا ينفّذ شيئًا.
+        preferred_bogus_integer: تلميح لتفضيل العدد الصحيح الوهمي الذي لا ينفّذ شيئًا.
+        preferred_bogus_password: تلميح لتفضيل كلمة المرور الوهمية الذي لا ينفّذ شيئًا.
+        preferred_bogus_string: تلميح لتفضيل النص الوهمي الذي لا ينفّذ شيئًا.
+        preferred_bogus_text: تلميح لتفضيل النص الطويل الوهمي الذي لا ينفّذ شيئًا.
+      spree/price:
+        country: 'يحدد هذا البلد الذي يسري فيه السعر.<br>الافتراضي: أي بلد'
+        master_variant: تغيير أسعار المتغيّر الرئيسي لن يغيّر أسعار المتغيّرات أدناه، لكنه سيُستخدم لتعبئة جميع المتغيّرات الجديدة
+        options: تُستخدم هذه الخيارات لإنشاء المتغيّرات في جدول المتغيّرات. يمكن تغييرها من تبويب المتغيّرات
+      spree/product:
+        available_on: يحدد هذا تاريخ إتاحة المنتج. إذا لم تُحدَّد هذه القيمة، أو حُدّدت بتاريخ في المستقبل، فلن يكون المنتج متاحًا في واجهة المتجر.
+        discontinue_on: يحدد هذا تاريخ إيقاف المنتج. إذا حُدّدت هذه القيمة بتاريخ، فلن يكون المنتج متاحًا في واجهة المتجر ابتداءً من ذلك اليوم.
+        promotionable: 'يحدد هذا ما إذا كان يمكن تطبيق العروض الترويجية على هذا المنتج.<br>الافتراضي: محدد'
+        shipping_category: 'يحدد هذا نوع الشحن الذي يتطلبه هذا المنتج.<br> الافتراضي: الافتراضي'
+        tax_category: 'يحدد هذا نوع الضريبة المطبقة على هذا المنتج.<br> الافتراضي: %{default_tax_category}'
+      spree/shipping_method:
+        available_to_all: ألغِ التحديد لاختيار مواقع مخزون محددة تتوفر فيها طريقة الشحن هذه.
+      spree/stock_location:
+        active: 'يحدد هذا ما إذا كان يمكن استخدام مخزون هذا الموقع عند تجهيز الطرود.<br> الافتراضي: محدد'
+        backorderable_default: 'عند التحديد، ستقبل عناصر المخزون في هذا الموقع الطلبات المسبقة افتراضيًا.<br> الافتراضي: غير محدد'
+        check_stock_on_transfer: 'عند التحديد، سيتم التحقق من مستويات المخزون عند تنفيذ عمليات نقل المخزون.<br> الافتراضي: محدد'
+        fulfillable: 'عند إلغاء التحديد، يعني هذا أن العناصر في هذا الموقع لا تتطلب تجهيزًا فعليًا. لن يتم التحقق من المخزون عند الشحن ولن تُرسل رسائل البريد الإلكتروني.<br> الافتراضي: محدد'
+        propagate_all_variants: 'عند التحديد، سيتم إنشاء عنصر مخزون لكل متغيّر في موقع المخزون هذا.<br> الافتراضي: محدد'
+        restock_inventory: 'عند التحديد، يمكن إضافة المخزون المرتجع إلى مستويات مخزون هذا الموقع.<br> الافتراضي: محدد'
+      spree/store:
+        available_locales: يحدد هذا اللغات التي يمكن لعملائك الاختيار بينها في واجهة المتجر.
+        cart_tax_country_iso: 'يحدد هذا البلد المستخدم لضرائب السلال (الطلبات التي لا تحتوي على عنوان بعد).<br> الافتراضي: لا شيء.'
+        code: معرّف لمتجرك. قد يحتاج المطورون إلى هذه القيمة إذا كنت تدير عدة واجهات متاجر.
+        default_currency: يحدد هذا العملة المستخدمة لأسعار منتجات واجهة المتجر. يرجى الانتباه إلى أنه عند تغيير هذا الإعداد ستُعرض في واجهة المتجر المنتجات التي لها أسعار بالعملة المحددة فقط. <br><br>لا يغيّر هذا الإعداد العملة الافتراضية المستخدمة عند إنشاء منتج. لذلك يؤخذ في الاعتبار الإعداد العام `Spree::Config.currency` فقط.
+      spree/tax_category:
+        is_default: عند التحديد، ستُختار فئة الضريبة هذه افتراضيًا عند إنشاء منتجات أو متغيّرات جديدة.
+      spree/tax_rate:
+        tax_rate_level: تُطبَّق الضرائب على مستوى العنصر كتعديلات على البنود والشحنات. أما الضرائب على مستوى الطلب فتنشئ تعديلًا على الطلب. يجب الحذر عند اختيار التعديلات على مستوى الطلب لأنها لا تُحتسب في المبالغ المستردة أو الخصومات. الافتراضي هو مستوى العنصر.
+        validity_period: يحدد هذا فترة الصلاحية التي يكون خلالها معدل الضريبة ساريًا ويُطبَّق على العناصر المؤهلة. <br> إذا لم يُحدَّد تاريخ البدء، فسيكون معدل الضريبة متاحًا فورًا. <br> إذا لم يُحدَّد تاريخ الانتهاء، فلن تنتهي صلاحية معدل الضريبة أبدًا
+      spree/variant:
+        deleted: متغيّر محذوف
+        deleted_explanation: تم حذف هذا المتغيّر بتاريخ %{date}.
+        deleted_explanation_with_replacement: تم حذف هذا المتغيّر بتاريخ %{date}. وقد حلّ محله متغيّر آخر له SKU نفسه.
+        shipping_category: 'يحدد هذا نوع الشحن الذي يتطلبه هذا المتغيّر.<br> الافتراضي: استخدام فئة شحن المنتج المرتبط بهذا المتغيّر'
+        tax_category: 'يحدد هذا نوع الضريبة المطبقة على هذا المتغيّر.<br> الافتراضي: استخدام فئة ضريبة المنتج المرتبط بهذا المتغيّر'
+    home: الرئيسية
+    i18n:
+      available_locales: اللغات المتاحة
+      fields: الحقول
+      language: اللغة
+      localization_settings: إعدادات التوطين
+      only_complete: المكتمل فقط
+      only_incomplete: غير المكتمل فقط
+      select_locale: اختر اللغة
+      show_only: إظهار فقط
+      supported_locales: اللغات المدعومة
+      this_file_language: العربية (AR)
+      translations: الترجمات
+    icon: الأيقونة
+    id: المعرّف
+    identifier: المعرّف
+    image: الصورة
+    images: الصور
+    implement_eligible_for_return: 'يجب تنفيذ #eligible_for_return? في EligibilityValidator الخاص بك.'
+    implement_requires_manual_intervention: 'يجب تنفيذ #requires_manual_intervention? في EligibilityValidator الخاص بك.'
+    inactive: غير نشط
+    incl: شامل
+    included_in_price: مضمّن في السعر
+    included_price_validation: لا يمكن اختياره ما لم تحدد نطاق ضريبة افتراضيًا
+    incomplete: غير مكتمل
+    info_number_of_skus_not_shown:
+      zero: ولا شيء آخر
+      one: وواحد آخر
+      two: واثنان آخران
+      few: و %{count} آخرين
+      many: و %{count} آخرًا
+      other: و %{count} آخر
+    info_product_has_multiple_skus: 'عدد المتغيّرات في هذا المنتج: %{count}'
+    instructions_to_reset_password: يرجى إدخال بريدك الإلكتروني في النموذج أدناه
+    insufficient_stock: المخزون المتاح غير كافٍ، المتبقي %{on_hand} فقط
+    insufficient_stock_for_order: المخزون غير كافٍ للطلب
+    insufficient_stock_lines_present: بعض عناصر هذا الطلب كميتها غير كافية.
+    intercept_email_address: عنوان اعتراض البريد الإلكتروني
+    intercept_email_instructions: تجاوز مستلم البريد الإلكتروني واستبداله بهذا العنوان.
+    invalid_exchange_variant: متغيّر الاستبدال غير صالح.
+    invalid_payment_method_type: نوع طريقة الدفع غير صالح.
+    invalidate: إبطال
+    inventory: المخزون
+    inventory_adjustment: تعديل المخزون
+    inventory_canceled: تم إلغاء المخزون
+    inventory_error_flash_for_insufficient_quantity: "%{names} لم يعد متاحًا."
+    inventory_error_flash_for_insufficient_shipment_quantity: الكمية المحددة من %{unavailable_items} غير متاحة. قد تتوفر العناصر في موقع مخزون آخر، يرجى المحاولة مرة أخرى.
+    inventory_not_available: المخزون غير متاح لـ %{item}.
+    inventory_state: حالة المخزون
+    inventory_states:
+      backordered: طلب مسبق
+      canceled: ملغي
+      on_hand: متوفر
+      returned: مُرجَع
+      shipped: تم شحنه
+    is_not_available_to_shipment_address: غير متاح لعنوان الشحن
+    iso_name: اسم ISO
+    item: العنصر
+    item_description: وصف العنصر
+    item_level: على مستوى العنصر
+    item_total: إجمالي العناصر
+    item_total_rule:
+      operators:
+        gt: الأكبر من
+        gte: الأكبر من أو يساوي
+    items_cannot_be_shipped: تعذّر حساب أسعار الشحن للعناصر المحددة.
+    items_in_rmas: العناصر في RMA (تفويضات إرجاع البضائع)
+    items_reimbursed: العناصر المعوَّضة
+    items_selected:
+      all: تم تحديد جميع العناصر
+      custom: العناصر المحددة
+      none: لم يتم تحديد أي عنصر
+      one: تم تحديد عنصر واحد
+    items_to_be_reimbursed: العناصر المراد تعويضها
+    jirafe: Jirafe
+    landing_page_rule:
+      path: المسار
+    last_name: اسم العائلة
+    last_name_begins_with: اسم العائلة يبدأ بـ
+    learn_more: معرفة المزيد
+    lifetime_stats: إحصاءات الاستخدام الكلي
+    line_item_adjustments: تعديلات عناصر الطلب
+    list: القائمة
+    listing_countries: البلدان
+    listing_orders: الطلبات
+    listing_products: المنتجات
+    listing_reports: التقارير
+    listing_tax_categories: فئات الضريبة
+    listing_users: المستخدمون
+    loading: جارٍ التحميل
+    locale_changed: تم تغيير اللغة
+    location: الموقع
+    lock: قفل
+    log_entries: سجلات الأحداث
+    logged_in_as: تم تسجيل الدخول باسم
+    logged_in_succesfully: تم تسجيل الدخول بنجاح
+    logged_in_successfully: تم تسجيل الدخول بنجاح
+    logged_out: تم تسجيل خروجك.
+    login: تسجيل الدخول
+    login_as_existing: تسجيل الدخول كعميل حالي
+    login_failed: فشلت مصادقة تسجيل الدخول.
+    login_name: تسجيل الدخول
+    logout: تسجيل الخروج
+    logs: السجلات
+    look_for_similar_items: البحث عن عناصر مشابهة
+    make_refund: إجراء استرداد المبلغ
+    make_sure_the_above_reimbursement_amount_is_correct: تأكد من صحة مبلغ التعويض أعلاه
+    manage_stock: مخزون المتجر
+    manage_variants: إدارة المتغيّرات
+    manual_intervention_required: مطلوب تدخل يدوي
+    master_price: سعر المنتج الرئيسي
+    master_sku: SKU للمنتج الرئيسي
+    master_variant: المتغيّر الرئيسي
+    match_choices:
+      all: الكل
+      none: لا شيء
+    max_items: الحد الأقصى للعناصر
+    member_since: عضو منذ
+    memo: المذكرة
+    meta_description: وصف الميتا
+    meta_keywords: الكلمات المفتاحية للميتا
+    meta_title: عنوان الميتا
+    metadata: البيانات الوصفية
+    minimal_amount: الحد الأدنى للمبلغ
+    minimize_menu: تصغير القائمة
+    modify_stock_count: تعديل (+/-)
+    month: الشهر
+    more: المزيد
+    move_stock_between_locations: نقل المخزون بين المواقع
+    my_account: حسابي
+    my_orders: طلباتي
+    name: الاسم
+    name_contains: الاسم يحتوي على
+    name_on_card: الاسم على البطاقة
+    name_or_sku: الاسم أو SKU (أدخل أول 4 أحرف على الأقل من اسم المنتج)
+    navigation:
+      switch_to_legacy: إظهار الواجهة القديمة
+      switch_to_solidus_admin: إظهار الواجهة القديمة
+    negative_movement_absent_item: لا يمكن إنشاء حركة سالبة لعنصر مخزون غير موجود.
+    new: جديد
+    new_adjustment: تعديل جديد
+    new_adjustment_reason: سبب تعديل جديد
+    new_country: بلد جديد
+    new_customer: عميل جديد
+    new_customer_return: مرتجع عميل جديد
+    new_image: صورة جديدة
+    new_option_type: نوع خيار جديد
+    new_order: طلب جديد
+    new_order_completed: تم إكمال الطلب الجديد
+    new_payment: دفعة جديدة
+    new_payment_method: طريقة دفع جديدة
+    new_product: منتج جديد
+    new_property: نوع خاصية جديد
+    new_refund: استرداد جديد
+    new_refund_reason: سبب استرداد جديد
+    new_return_authorization: RMA جديد
+    new_rma_reason: سبب RMA جديد
+    new_shipment_at_location: شحنة جديدة في الموقع
+    new_shipping_category: فئة شحن جديدة
+    new_shipping_method: طريقة شحن جديدة
+    new_state: ولاية أو محافظة جديدة
+    new_stock_location: موقع مخزون جديد
+    new_stock_movement: حركة مخزون جديدة
+    new_store: متجر جديد
+    new_store_credit: رصيد متجر جديد
+    new_store_credit_reason: سبب رصيد متجر جديد
+    new_tax_category: فئة ضريبة جديدة
+    new_tax_rate: معدل ضريبة جديد
+    new_taxon: تصنيف جديد
+    new_taxonomy: هيكل تصنيفي جديد
+    new_tracker: متتبّع تحليلات جديد
+    new_user: مستخدم جديد
+    new_variant: متغيّر جديد
+    new_zone: نطاق جديد
+    next: التالي
+    no_images_found: لم يُعثر على صور
+    no_inventory_selected: لم يتم تحديد أي مخزون
+    no_option_values_on_product_html: لا توجد قيم خيارات مرتبطة بهذا المنتج. أضف بعضها من خلال أنواع الخيارات في %{link}.
+    no_orders_found: لم يُعثر على طلبات
+    no_payment_found: لم يُعثر على دفعة
+    no_payment_methods_found: لم يُعثر على طرق دفع
+    no_pending_payments: لا توجد مدفوعات معلّقة
+    no_products_found: لم يُعثر على منتجات
+    no_resource: لم يُعثر على %{resource}.
+    no_resource_found: لم يُعثر على %{resource}
+    no_resource_found_html: لم يُعثر على %{resource}، %{add_one_link}!
+    no_resource_found_link: أضف واحدًا
+    no_results: لا توجد نتائج
+    no_shipping_method_selected: لم يتم اختيار طريقة شحن.
+    no_shipping_methods_found: لم يُعثر على طرق شحن
+    no_stock_locations_found: لم يُعثر على مواقع مخزون
+    no_trackers_found: لم يُعثر على متتبّعات
+    no_tracking_present: لم تُقدَّم تفاصيل التتبع.
+    no_variants_found: لم يُعثر على متغيّرات.
+    no_variants_found_try_again: لم يُعثر على متغيّرات. حاول تغيير قيم البحث.
+    none: لا شيء
+    none_selected: لم يتم التحديد
+    normal_amount: المبلغ العادي
+    not: ليس
+    not_available: غير متاح
+    not_enough_stock: لا يوجد مخزون كافٍ في موقع المصدر لإتمام عملية النقل هذه.
+    not_found: "%{resource} غير موجود"
+    note: ملاحظة
+    note_already_received_a_refund: 'ملاحظة: تم استرداد مبلغ لهذا الطلب بالفعل. تأكد من صحة مبلغ التعويض أعلاه.'
+    notice_messages:
+      product_cloned: تم استنساخ المنتج
+      product_deleted: تم حذف المنتج
+      product_not_cloned: تعذّر استنساخ المنتج
+      product_not_deleted: تعذّر حذف المنتج
+      variant_deleted: تم حذف المتغيّر
+      variant_not_deleted: تعذّر حذف المتغيّر
+    null_promotion_handler:
+      coupon_code_applied: تم تطبيق كود القسيمة.
+    num_orders: "عدد الطلبات"
+    number: الرقم
+    number_of_codes: "عدد الأكواد: %{count}"
+    on_hand: المتوفر
+    open: مفتوح
+    option_type: نوع الخيار
+    option_type_placeholder: اختر نوع خيار
+    option_types: أنواع الخيارات
+    option_value: قيمة الخيار
+    option_values: قيم الخيارات
+    optional: اختياري
+    options: الخيارات
+    or: أو
+    or_over_price: "%{price} أو أكثر"
+    order: الطلب
+    order_adjustments: تعديلات الطلب
+    order_already_completed: الطلب مكتمل بالفعل
+    order_approved: تم اعتماد الطلب
+    order_canceled: تم إلغاء الطلب
+    order_completed: تم إكمال الطلب
+    order_count: عدد الطلبات
+    order_details: تفاصيل الطلب
+    order_email_resent: تمت إعادة إرسال بريد الطلب
+    order_information: معلومات الطلب
+    order_level: على مستوى الطلب
+    order_mailer:
+      cancel_email:
+        dear_customer: عزيزي العميل،
+        instructions: تم إلغاء طلبك. يرجى الاحتفاظ بمعلومات الإلغاء هذه في سجلاتك.
+        order_summary_canceled: ملخص الطلب [ملغي]
+        subject: إلغاء الطلب
+        subtotal: 'المجموع الفرعي:'
+        total: 'إجمالي الطلب:'
+      confirm_email:
+        dear_customer: عزيزي العميل،
+        instructions: يرجى مراجعة معلومات الطلب التالية والاحتفاظ بها في سجلاتك.
+        order_summary: ملخص الطلب
+        subject: تأكيد الطلب
+        subtotal: 'المجموع الفرعي:'
+        thanks: شكرًا لتعاملك معنا.
+        total: 'إجمالي الطلب:'
+      inventory_cancellation:
+        dear_customer: عزيزي العميل،
+        instructions: تم إلغاء بعض العناصر في طلبك. يرجى الاحتفاظ بمعلومات الإلغاء هذه في سجلاتك.
+        order_summary_canceled: العناصر الملغاة
+        subject: إلغاء عناصر
+    order_mutex_admin_error: يقوم شخص آخر بتعديل الطلب. يرجى المحاولة مرة أخرى.
+    order_mutex_error: حدث خطأ ما. يرجى المحاولة مرة أخرى.
+    order_not_found: تعذّر العثور على طلبك. يرجى إعادة المحاولة.
+    order_number: الطلب %{number}
+    order_please_refresh: الطلب غير جاهز للإكمال. يرجى تحديث الإجماليات.
+    order_processed_successfully: تمت معالجة طلبك بنجاح
+    order_ready_for_confirm: الطلب جاهز للتأكيد
+    order_refresh_totals: تحديث الإجماليات
+    order_resumed: تم استئناف الطلب
+    order_state:
+      address: العنوان
+      awaiting_return: بانتظار الإرجاع
+      canceled: ملغي
+      cart: السلة
+      complete: مكتمل
+      confirm: تأكيد
+      delivery: التسليم
+      payment: الدفع
+      resumed: مستأنف
+      returned: مُرجَع
+    order_summary: ملخص الطلب
+    order_sure_want_to: "هل تريد %{event} هذا الطلب؟"
+    order_total: إجمالي الطلب
+    order_updated: تم تحديث الطلب
+    orders: الطلبات
+    other_items_in_other: عناصر أخرى في الطلب
+    out_of_stock: غير متوفر في المخزون
+    overview: نظرة عامة
+    package_from: طرد من
+    pagination:
+      next_page: "الصفحة التالية &laquo;"
+      previous_page: "&raquo; الصفحة السابقة"
+      truncate: "&hellip;"
+    password: كلمة المرور
+    paste: لصق
+    path: المسار
+    pay: دفع
+    payment: الدفعة
+    payment_amount: مبلغ الدفعة
+    payment_could_not_be_created: تعذّر إنشاء الدفعة.
+    payment_identifier: معرّف الدفعة
+    payment_information: معلومات الدفع
+    payment_insufficient: تغيّر إجمالي الطلب. يرجى إرسال دفعتك مرة أخرى.
+    payment_is_not_refundable: لا يمكن استرداد مبلغ هذه الدفعة في حالتها الحالية.
+    payment_method: طريقة الدفع
+    payment_method_not_supported: طريقة الدفع هذه غير مدعومة. يرجى اختيار طريقة أخرى.
+    payment_method_settings_warning: إذا كنت تغيّر نوع طريقة الدفع، فيجب الحفظ أولًا قبل تعديل إعدادات طريقة الدفع
+    payment_methods: طرق الدفع
+    payment_processing_failed: تعذّرت معالجة الدفعة، يرجى التحقق من البيانات التي أدخلتها
+    payment_processor_choose_banner_text: إذا كنت بحاجة إلى مساعدة في اختيار معالج دفع، يرجى زيارة
+    payment_processor_choose_link: صفحة المدفوعات لدينا
+    payment_state: حالة الدفع
+    payment_states:
+      balance_due: رصيد مستحق
+      checkout: إتمام الشراء
+      completed: مكتمل
+      credit_owed: رصيد مستحق للعميل
+      failed: فشل
+      invalid: غير صالح
+      paid: مدفوع
+      pending: قيد الانتظار
+      processing: قيد المعالجة
+      void: ملغى
+    payment_total_mismatch: إجمالي الدفعة لا يطابق إجمالي الطلب
+    payment_updated: تم تحديث الدفعة
+    payments: المدفوعات
+    payments_failed_count:
+      zero: لا توجد دفعات
+      one: دفعة واحدة
+      two: دفعتان
+      few: "%{count} دفعات"
+      many: "%{count} دفعةً"
+      other: "%{count} دفعة"
+    pending: قيد الانتظار
+    percent: النسبة
+    percent_per_item: نسبة لكل عنصر
+    permalink: الرابط الدائم
+    phone: الهاتف
+    place_order: إرسال الطلب
+    please_define_payment_methods: يرجى تحديد طرق دفع أولًا.
+    please_enter_reasonable_quantity: يرجى إدخال كمية معقولة.
+    populate_get_error: حدث خطأ ما. يرجى محاولة إضافة العنصر مرة أخرى.
+    powered_by: مدعوم بواسطة
+    pre_tax_amount: المبلغ قبل الضريبة
+    pre_tax_refund_amount: مبلغ الاسترداد قبل الضريبة
+    pre_tax_total: الإجمالي قبل الضريبة
+    preference_source_none: "(مخصص)"
+    preference_source_using: استخدام التفضيلات الثابتة "%{name}"
+    preferred_reimbursement_type: نوع التعويض المفضّل
+    presentation: العرض
+    previous: السابق
+    price: السعر
+    price_range: نطاق السعر
+    price_sack: سعر الكيس
+    process: معالجة
+    product: المنتج
+    product_details: تفاصيل المنتج
+    product_has_no_description: ليس لهذا المنتج وصف
+    product_not_available_in_this_currency: هذا المنتج غير متاح بالعملة المحددة.
+    product_properties: خصائص المنتج
+    product_without_default_price_cta: يرجى إنشاء سعر رئيسي!
+    product_without_default_price_info: ليس لهذا المنتج سعر بالعملة الافتراضية (%{default_currency}).
+    products: المنتجات
+    promotion: العرض الترويجي
+    promotion_code_batch_mailer:
+      promotion_code_batch_errored:
+        message: 'حدث خطأ (%{error}) في دفعة أكواد العرض الترويجي: '
+        subject: حدث خطأ في دفعة أكواد العرض الترويجي
+      promotion_code_batch_finished:
+        message: 'تم إنشاء جميع الأكواد (%{number_of_codes}) للعرض الترويجي: '
+        subject: اكتملت دفعة أكواد العرض الترويجي
+    promotion_total_changed_before_complete: لم يعد عرض ترويجي واحد أو أكثر في طلبك مؤهلًا وتمت إزالته. يرجى مراجعة مبالغ الطلب الجديدة والمحاولة مرة أخرى.
+    propagate_all_variants: تعميم جميع المتغيّرات
+    properties: أنواع الخصائص
+    property: نوع الخاصية
+    provider: المزوّد
+    qty: الكمية
+    quantity: الكمية
+    quantity_returned: الكمية المُرجَعة
+    quantity_shipped: الكمية المشحونة
+    rate: المعدل
+    ready_to_ship: جاهز للشحن
+    reason: السبب
+    receive: استلام
+    receive_stock: استلام المخزون
+    received: تم الاستلام
+    received_items: العناصر المستلمة
+    received_successfully: تم الاستلام بنجاح
+    receiving: جارٍ الاستلام
+    receiving_match: مطابقة الاستلام
+    reception_states:
+      awaiting: بانتظار الاستلام
+      cancelled: ملغي
+      expired: منتهي الصلاحية
+      given_to_customer: سُلّم إلى العميل
+      in_transit: قيد النقل
+      lost_in_transit: فُقد أثناء النقل
+      received: تم الاستلام
+      shipped_wrong_item: عنصر خاطئ
+      short_shipped: شُحن ناقصًا
+      unexchanged: لم يُستبدل
+    reception_status: حالة الاستلام
+    reference: المرجع
+    refund: استرداد المبلغ
+    refund_amount_must_be_greater_than_zero: يجب أن يكون مبلغ الاسترداد أكبر من صفر
+    refund_reasons: أسباب الاسترداد
+    refunded_amount: المبلغ المسترد
+    refunds: عمليات استرداد المبالغ
+    register: إنشاء حساب
+    registration: إنشاء الحساب
+    reimburse: تعويض
+    reimbursed: تم التعويض
+    reimbursement: التعويض
+    reimbursement_mailer:
+      reimbursement_email:
+        days_to_send: 'المهلة (بالأيام) لإعادة أي عناصر بانتظار الاستبدال: %{days}.'
+        dear_customer: عزيزي العميل،
+        exchange_summary: ملخص الاستبدال
+        for: لـ
+        instructions: تمت معالجة التعويض الخاص بك.
+        refund_summary: ملخص استرداد المبلغ
+        subject: إشعار التعويض
+        total_refunded: 'إجمالي المبلغ المسترد: %{total}'
+    reimbursement_perform_failed: 'تعذّر تنفيذ التعويض. الخطأ: %{error}'
+    reimbursement_states:
+      errored: به خطأ
+      pending: قيد الانتظار
+      reimbursed: تم التعويض
+    reimbursement_status: حالة التعويض
+    reimbursement_type: نوع التعويض
+    reimbursement_type_override: تجاوز نوع التعويض
+    reimbursement_types: أنواع التعويض
+    reimbursements: التعويضات
+    reject: رفض
+    rejected: مرفوض
+    remember_me: تذكّرني
+    remove: إزالة
+    rename: إعادة تسمية
+    resend: إعادة الإرسال
+    reset_password: إعادة تعيين كلمة المرور
+    response_code: كود الاستجابة
+    restock_inventory: إعادة تعبئة المخزون
+    resume: استئناف
+    resumed: مستأنف
+    return: إرجاع
+    return_authorization: تفويض إرجاع البضائع
+    return_authorization_fire_error: تعذّر تنفيذ هذا الإجراء على تفويض إرجاع البضائع
+    return_authorization_states:
+      authorized: مصرّح به
+      canceled: ملغي
+    return_authorization_updated: تم تحديث تفويض إرجاع البضائع
+    return_authorizations: تفويضات إرجاع البضائع
+    return_item_inventory_unit_ineligible: يجب أن تكون وحدة مخزون عنصر الإرجاع مشحونة
+    return_item_inventory_unit_reimbursed: تم تعويض وحدة مخزون عنصر الإرجاع بالفعل
+    return_item_order_not_completed: يجب أن يكون طلب عنصر الإرجاع مكتملًا
+    return_item_rma_ineligible: عنصر الإرجاع يتطلب RMA
+    return_item_time_period_ineligible: عنصر الإرجاع خارج الفترة الزمنية المؤهلة
+    return_items: عناصر الإرجاع
+    return_items_cannot_be_associated_with_multiple_orders: لا يمكن ربط عناصر الإرجاع بعدة طلبات.
+    return_items_cannot_be_created_for_inventory_units_that_are_already_awaiting_exchange: لا يمكن إنشاء عناصر إرجاع لوحدات مخزون بانتظار الاستبدال بالفعل.
+    return_items_must_have_shipped_inventory_units: يمكن إنشاء عناصر الإرجاع لوحدات المخزون المشحونة فقط.
+    return_number: رقم الإرجاع
+    return_quantity: كمية الإرجاع
+    return_reasons: أسباب الإرجاع
+    returned: مُرجَع
+    reverse_charge_statuses:
+      disabled: معطّل
+      enabled: مفعّل
+      not_validated: لم يتم التحقق منه
+    review: مراجعة
+    risk: المخاطر
+    risk_analysis: تحليل المخاطر
+    risky: عالي المخاطر
+    rma_credit: رصيد RMA
+    rma_number: رقم RMA
+    rma_value: قيمة RMA
+    roles: الأدوار
+    sales_total: إجمالي المبيعات
+    sales_total_description: إجمالي المبيعات لجميع الطلبات
+    sales_totals: إجماليات المبيعات
+    save_and_continue: حفظ ومتابعة
+    save_my_address: حفظ عنواني
+    say_no: 'لا'
+    say_yes: 'نعم'
+    scope: النطاق
+    search: بحث
+    search_results: "نتائج البحث عن '%{keywords}'"
+    search_results_all: "إظهار جميع النتائج لـ '%{keywords}'"
+    searching: جارٍ البحث
+    secure_connection_type: نوع الاتصال الآمن
+    security_settings: إعدادات الأمان
+    select: تحديد
+    select_a_reason: اختر سببًا
+    select_a_stock_location: اختر موقع مخزون
+    selected_quantity_not_available: "المحددة من %{item} غير متاحة."
+    send_copy_of_all_mails_to: إرسال نسخة من جميع الرسائل إلى
+    send_mailer: إرسال بريد الشحنة
+    send_mails_as: إرسال الرسائل باسم
+    server: الخادم
+    server_error: أعاد الخادم خطأً
+    settings: الإعدادات
+    ship: شحن
+    ship_address: عنوان الشحن
+    ship_address_required: عنوان شحن صالح مطلوب
+    ship_total: إجمالي الشحن
+    shipment: الشحنة
+    shipment_adjustments: تعديلات الشحنة
+    shipment_date: تاريخ الشحن
+    shipment_details: "من %{stock_location} عبر %{shipping_method}"
+    shipment_mailer:
+      shipped_email:
+        dear_customer: عزيزي العميل،
+        instructions: تم شحن طلبك
+        shipment_summary: ملخص الشحنة
+        subject: إشعار الشحن
+        thanks: شكرًا لتعاملك معنا.
+        track_information: 'معلومات التتبع: %{tracking}'
+        track_link: 'رابط التتبع: %{url}'
+    shipment_number: رقم الشحنة
+    shipment_numbers: أرقام الشحنات
+    shipment_state: حالة الشحن
+    shipment_states:
+      backorder: طلب مسبق
+      canceled: ملغي
+      partial: جزئي
+      pending: قيد الانتظار
+      ready: جاهز
+      shipped: تم شحنه
+    shipment_transfer_error: حدث خطأ أثناء نقل المتغيّرات
+    shipments: الشحنات
+    shipped: تم شحنه
+    shipped_at: تاريخ الشحن
+    shipping: الشحن
+    shipping_address: عنوان الشحن
+    shipping_categories: فئات الشحن
+    shipping_category: فئة الشحن
+    shipping_flat_rate_per_item: سعر ثابت لكل عنصر في الطرد
+    shipping_flat_rate_per_order: سعر ثابت
+    shipping_flexible_rate: سعر مرن لكل عنصر في الطرد
+    shipping_instructions: تعليمات الشحن
+    shipping_method: طريقة الشحن
+    shipping_methods: طرق الشحن
+    shipping_price_sack: سعر الكيس
+    shipping_rate:
+      display_price:
+        display_price_with_explanations: "%{price} (%{explanations})"
+        tax_label_separator: "، "
+    shipping_rate_tax:
+      label:
+        sales_tax: "+ %{amount} %{tax_rate_name}"
+        vat: شامل %{amount} %{tax_rate_name}
+    shipping_total: إجمالي الشحن
+    shop_by_taxonomy: "تسوّق حسب %{taxonomy}"
+    shopping_cart: سلة التسوق
+    show: إظهار
+    show_active: إظهار النشط
+    show_deleted: إظهار المحذوف
+    show_only_complete_orders: إظهار الطلبات المكتملة فقط
+    show_only_considered_risky: إظهار الطلبات عالية المخاطر فقط
+    show_only_open_transfers: إظهار عمليات النقل المفتوحة فقط
+    show_rate_in_label: إظهار المعدل في التسمية
+    sku: SKU
+    skus: SKU
+    slug: المعرّف النصي (Slug)
+    source: المصدر
+    source_location: موقع المصدر
+    special_instructions: تعليمات خاصة
+    split: تقسيم
+    split_failed: تعذّر إتمام التقسيم
+    spree_gateway_error_flash_for_checkout: حدثت مشكلة في معلومات الدفع الخاصة بك. يرجى التحقق من معلوماتك والمحاولة مرة أخرى.
+    ssl:
+      change_protocol: يرجى التبديل إلى استخدام HTTP (بدلًا من HTTPS) وإعادة محاولة هذا الطلب.
+    start: البداية
+    state: الولاية أو المحافظة
+    state_based: حسب الولاية أو المحافظة
+    states: الولايات أو المحافظات
+    states_count:
+      zero: لا توجد ولايات أو محافظات
+      one: ولاية أو محافظة واحدة
+      two: ولايتان أو محافظتان
+      few: "%{count} ولايات أو محافظات"
+      many: "%{count} ولايةً أو محافظةً"
+      other: "%{count} ولاية أو محافظة"
+    states_required: الولايات أو المحافظات مطلوبة
+    status: الحالة
+    stock: المخزون
+    stock_location: موقع المخزون
+    stock_location_info: معلومات موقع المخزون
+    stock_locations: مواقع المخزون
+    stock_locations_need_a_default_country: يجب إنشاء بلد افتراضي قبل إنشاء موقع مخزون.
+    stock_management: مخزون المنتج
+    stock_management_requires_a_stock_location: يرجى إنشاء موقع مخزون لإدارة المخزون.
+    stock_movements: حركات المخزون
+    stock_movements_for_stock_location: "حركات المخزون لـ %{stock_location_name}"
+    stock_successfully_transferred: تم نقل المخزون بين المواقع بنجاح.
+    stop: إيقاف
+    store: المتجر
+    store_credit:
+      actions:
+        invalidate: إبطال
+      credit_allocation_memo: هذا رصيد من رصيد المتجر رقم %{id}
+      currency_mismatch: عملة رصيد المتجر لا تطابق عملة الطلب
+      display_action:
+        adjustment: تعديل
+        admin:
+          authorize: مصرّح به
+          eligible: تم التحقق من الأهلية
+          void: ملغى
+        allocation: تمت الإضافة
+        capture: تم الاستخدام
+        credit: رصيد
+        invalidate: تم الإبطال
+        void: رصيد
+      errors:
+        cannot_invalidate_uncaptured_authorization: لا يمكن إبطال رصيد متجر له تفويض لم يُحصَّل
+        unable_to_fund: تعذّر دفع قيمة الطلب باستخدام أرصدة المتجر
+      expiring: ينتهي قريبًا
+      insufficient_authorized_amount: لا يمكن تحصيل مبلغ أكبر من المبلغ المصرّح به
+      insufficient_funds: المبلغ المتبقي من رصيد المتجر غير كافٍ
+      non_expiring: لا ينتهي
+      select_one_store_credit: اختر رصيد المتجر ليُخصم من الرصيد المتبقي
+      store_credit: رصيد المتجر
+      successful_action: "تم تنفيذ إجراء رصيد المتجر بنجاح: %{action}"
+      unable_to_credit: 'تعذّر إضافة رصيد للكود: %{auth_code}'
+      unable_to_find: تعذّر العثور على رصيد المتجر
+      unable_to_find_for_action: 'تعذّر العثور على رصيد متجر لكود التفويض: %{auth_code} للإجراء: %{action}'
+      unable_to_void: 'تعذّر إلغاء الكود: %{auth_code}'
+      user_has_no_store_credits: لا يملك المستخدم أي رصيد متجر متاح
+    store_credit_category:
+      default: افتراضي
+    street_address: عنوان الشارع
+    street_address_2: تتمة عنوان الشارع
+    subtotal: المجموع الفرعي
+    subtract: خصم
+    success: تم بنجاح
+    successfully_created: "تم إنشاء %{resource} بنجاح!"
+    successfully_refunded: "تم استرداد مبلغ %{resource} بنجاح!"
+    successfully_removed: "تمت إزالة %{resource} بنجاح!"
+    successfully_signed_up_for_analytics: تم التسجيل في Spree Analytics بنجاح
+    successfully_updated: "تم تحديث %{resource} بنجاح!"
+    tax: الضريبة
+    tax_categories: فئات الضريبة
+    tax_category: فئة الضريبة
+    tax_code: الكود الضريبي
+    tax_included: الضريبة (شاملة)
+    tax_rate_amount_explanation: عند استخدام حاسبة «الضريبة الافتراضية»، يُعامل المبلغ كقيمة عشرية لتسهيل الحسابات (أي إذا كان معدل الضريبة 5% فأدخل 0.05). وعند استخدام حاسبة «الرسوم الثابتة»، يُستخدم المبلغ كرسوم ثابتة.
+    tax_rate_level: مستوى معدل الضريبة
+    tax_rates: معدلات الضريبة
+    taxon: التصنيف
+    taxon_attachment_removal_error: حدث خطأ أثناء إزالة المرفق
+    taxon_edit: تعديل التصنيف
+    taxon_placeholder: إضافة تصنيف
+    taxonomies: الهياكل التصنيفية
+    taxonomy: الهيكل التصنيفي
+    taxonomy_edit: تعديل الهيكل التصنيفي
+    taxonomy_tree_error: لم يتم قبول التغيير المطلوب وأُعيدت الشجرة إلى حالتها السابقة، يرجى المحاولة مرة أخرى.
+    taxonomy_tree_instruction: "* انقر بزر الفأرة الأيمن على عنصر فرعي في الشجرة للوصول إلى قائمة إضافة عنصر فرعي أو حذفه أو ترتيبه."
+    taxons: التصنيفات
+    test: اختبار
+    test_mailer:
+      test_email:
+        greeting: تهانينا!
+        message: إذا وصلتك هذه الرسالة، فإعدادات بريدك الإلكتروني صحيحة.
+        subject: رسالة اختبار
+    test_mode: وضع الاختبار
+    thank_you_for_your_order: شكرًا لتعاملك معنا. يرجى طباعة نسخة من صفحة التأكيد هذه لحفظها في سجلاتك.
+    theme_changed: تم تغيير المظهر
+    there_are_no_items_for_this_order: لا توجد عناصر في هذا الطلب. يرجى إضافة عنصر إلى الطلب للمتابعة.
+    there_were_problems_with_the_following_fields: توجد مشكلات في الحقول التالية
+    this_order_has_already_received_a_refund: تم استرداد مبلغ هذا الطلب بالفعل
+    thumbnail: الصورة المصغّرة
+    tiered_flat_rate: سعر ثابت بالشرائح
+    tiered_percent: نسبة بالشرائح
+    tiers: الشرائح
+    time: الوقت
+    to: إلى
+    to_add_variants_you_must_first_define: لإضافة متغيّرات، يجب أولًا تحديد
+    total: الإجمالي
+    total_excluding_vat: الإجمالي قبل الضريبة
+    total_per_item: الإجمالي لكل عنصر
+    total_pre_tax_refund: إجمالي الاسترداد قبل الضريبة
+    total_price: إجمالي السعر
+    total_sales: إجمالي المبيعات
+    track_inventory: تتبع المخزون
+    tracking: التتبع
+    tracking_info: معلومات التتبع
+    tracking_number: رقم التتبع
+    tracking_url: رابط التتبع
+    tracking_url_placeholder: 'مثال: http://quickship.com/package?num=:tracking'
+    transaction_id: معرّف المعاملة
+    transfer_from_location: النقل من
+    transfer_number: رقم النقل
+    transfer_stock: نقل المخزون
+    transfer_to_location: النقل إلى
+    tree: الشجرة
+    try_changing_search_values: حاول تغيير قيم البحث.
+    type: النوع
+    type_to_search: اكتب للبحث
+    unable_to_connect_to_gateway: تعذّر الاتصال ببوابة الدفع.
+    unable_to_create_reimbursements: تعذّر إنشاء التعويضات لوجود عناصر بانتظار تدخل يدوي.
+    unable_to_find_all_inventory_units: تعذّر العثور على جميع وحدات المخزون المحددة
+    under_price: "أقل من %{price}"
+    unfinalize_all_adjustments: إلغاء إنهاء جميع التعديلات
+    unlock: فتح القفل
+    unrecognized_card_type: نوع البطاقة غير معروف
+    unset: إلغاء التعيين
+    unshippable_items: عناصر لا يمكن شحنها
+    update: تحديث
+    updated_successfully: تم التحديث بنجاح
+    updating: جارٍ التحديث
+    usage_limit: حد الاستخدام
+    use_app_default: استخدام الافتراضي للتطبيق
+    use_billing_address: استخدام عنوان الفواتير
+    use_existing_cc: استخدام بطاقة محفوظة
+    use_new_cc: استخدام بطاقة جديدة
+    use_new_cc_or_payment_method: استخدام بطاقة أو طريقة دفع جديدة
+    user: المستخدم
+    users: المستخدمون
+    validation:
+      cannot_be_less_than_shipped_units: لا يمكن أن يكون أقل من عدد الوحدات المشحونة.
+      cannot_destroy_line_item_as_inventory_units_have_shipped: لا يمكن حذف البند لأن بعض وحدات المخزون قد شُحنت.
+      exceeds_available_stock: يتجاوز المخزون المتاح. يرجى التأكد من أن كميات البنود صالحة.
+      is_too_large: كبير جدًا -- المخزون المتوفر لا يغطي الكمية المطلوبة!
+      must_be_int: يجب أن يكون عددًا صحيحًا
+      must_be_non_negative: يجب أن تكون القيمة غير سالبة
+      unpaid_amount_not_zero: 'لم يتم تعويض المبلغ بالكامل. المتبقي: %{amount}'
+    validity_period: فترة الصلاحية
+    value: القيمة
+    variant: المتغيّر
+    variant_placeholder: اختر متغيّرًا
+    variant_properties: خصائص المتغيّر
+    variant_search: البحث عن المتغيّرات
+    variant_search_placeholder: SKU أو قيمة خيار
+    variant_to_add: المتغيّر المراد إضافته
+    variant_to_be_received: المتغيّر المراد استلامه
+    variants: المتغيّرات
+    vat_id: رقم ضريبة القيمة المضافة
+    version: الإصدار
+    view_product: عرض المنتج في المتجر
+    void: إلغاء
+    weight: الوزن
+    what_is_a_cvv: ما هو رمز بطاقة الائتمان (CVV)؟
+    what_is_this: ما هذا؟
+    width: العرض
+    year: السنة
+    you_cannot_undo_action: لا يمكن التراجع عن هذا الإجراء
+    you_have_no_orders_yet: ليس لديك أي طلبات بعد
+    your_cart_is_empty: سلتك فارغة
+    your_order_is_empty_add_product: طلبك فارغ. يرجى إضافة منتجات أولًا.
+    zip: الرمز البريدي
+    zipcode: الرمز البريدي
+    zone: النطاق
+    zones: النطاقات
+  time:
+    formats:
+      solidus:
+        long: "%d %B %Y، %-l:%M %p"
+        short: "%-d %b %y، %-l:%M %p"
