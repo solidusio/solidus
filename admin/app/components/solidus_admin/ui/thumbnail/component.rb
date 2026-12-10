@@ -22,6 +22,7 @@ class SolidusAdmin::UI::Thumbnail::Component < SolidusAdmin::BaseComponent
 
     tag.div(icon, class: "
       #{SIZES[@size]}
+      shrink-0
       rounded border border-gray-100
       bg-white overflow-hidden
       content-box
