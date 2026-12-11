@@ -747,9 +747,51 @@ module Spree
       end
     end
 
-    private
+    def order_ready_for_complete
+      Spree::Config.order_payment_ready_checks.none? { |check| check.to_proc.call(self) == false }
+    end
+
+    def order_ready_for_resume
+      Spree::Config.order_resume_ready_checks.none? { |check| check.to_proc.call(self) == false }
+    end
+
+    def validate_line_item_availability
+      availability_validator = Spree::Config.stock.availability_validator_class.new
+
+      # NOTE: This code assumes that the availability validator will return
+      # true for success and false for failure. This is not normally the
+      # behaviour of validators, as the framework only cares about the
+      # population of the errors, not the return value of the validate method.
+      raise InsufficientStock unless line_items.all? { |line_item|
+        availability_validator.validate(line_item)
+      }
+    end
+
+    def ensure_promotions_eligible
+      Spree::Config.promotions.order_adjuster_class.new(self).call(persist: false)
+
+      if promo_total_changed?
+        restart_checkout_flow
+        recalculate
+        errors.add(:base, I18n.t("spree.promotion_total_changed_before_complete"))
+      end
+      errors.empty?
+    end
+
+    def ensure_inventory_units
+      if has_checkout_step?("delivery")
+        inventory_validator = Spree::Config.stock.inventory_validator_class.new
+
+        errors = line_items.map { |line_item|
+          inventory_validator.validate(line_item)
+        }.compact
+
+        raise InsufficientStock if errors.any?
+      end
+    end
 
     def balance_checkout_payment_amount
+      return unless self.class.checkout_step_names.include?(:payment)
       return unless Spree::Config.balance_checkout_payment_before_complete
       return unless payment_required?
 
@@ -767,6 +809,7 @@ module Spree
     end
 
     def ensure_payments_match_order_total
+      return unless self.class.checkout_step_names.include?(:payment)
       return unless Spree::Config.require_payments_to_match_order_total
       return unless payment_required?
 
@@ -776,6 +819,8 @@ module Spree
       errors.add(:base, I18n.t("spree.payment_total_mismatch"))
       false
     end
+
+    private
 
     def process_payments_before_complete
       return if !payment_required?
@@ -835,18 +880,6 @@ module Spree
       true unless new_record? || ["cart", "address"].include?(state)
     end
 
-    def ensure_inventory_units
-      if has_checkout_step?("delivery")
-        inventory_validator = Spree::Config.stock.inventory_validator_class.new
-
-        errors = line_items.map { |line_item|
-          inventory_validator.validate(line_item)
-        }.compact
-
-        raise InsufficientStock if errors.any?
-      end
-    end
-
     def claim_promotion_usage(&)
       Spree::Config.promotions.usage_limiter_class.new(self).claim(&)
     end
@@ -857,29 +890,6 @@ module Spree
 
     def reclaim_promotion_usage
       Spree::Config.promotions.usage_limiter_class.new(self).reclaim
-    end
-
-    def ensure_promotions_eligible
-      Spree::Config.promotions.order_adjuster_class.new(self).call(persist: false)
-
-      if promo_total_changed?
-        restart_checkout_flow
-        recalculate
-        errors.add(:base, I18n.t("spree.promotion_total_changed_before_complete"))
-      end
-      errors.empty?
-    end
-
-    def validate_line_item_availability
-      availability_validator = Spree::Config.stock.availability_validator_class.new
-
-      # NOTE: This code assumes that the availability validator will return
-      # true for success and false for failure. This is not normally the
-      # behaviour of validators, as the framework only cares about the
-      # population of the errors, not the return value of the validate method.
-      raise InsufficientStock unless line_items.all? { |line_item|
-        availability_validator.validate(line_item)
-      }
     end
 
     def ensure_line_items_present
