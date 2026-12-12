@@ -216,6 +216,27 @@ RSpec.describe Spree::Refund, type: :model do
             expect { subject }.to raise_error(Spree::Core::GatewayError, failure_message)
           end
         end
+
+        context "when the response params contain PII" do
+          let(:gateway_response) {
+            ActiveMerchant::Billing::Response.new(
+              false,
+              failure_message,
+              {"email" => "someone@example.invalid"},
+              test: true,
+              authorization: Spree::PaymentMethod::BogusCreditCard::AUTHORIZATION_CODE
+            )
+          }
+
+          it "logs the error without the params" do
+            allow(Rails.logger).to receive(:error)
+
+            expect { subject }.to raise_error(Spree::Core::GatewayError)
+
+            expect(Rails.logger).to have_received(:error).with(/#{failure_message}/)
+            expect(Rails.logger).not_to have_received(:error).with(/someone@example\.invalid/)
+          end
+        end
       end
 
       context "without payment profiles supported" do
