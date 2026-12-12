@@ -13,7 +13,7 @@ module SolidusAdmin
 
     def index
       orders = apply_search_to(
-        accessible(Spree::Order).includes(:line_items),
+        accessible(Spree::Order).includes(:line_items, :payments),
         param: :q,
         distinct: false
       )
