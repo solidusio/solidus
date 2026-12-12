@@ -16,7 +16,7 @@
     <%= render component("ui/icon").new(name: 'arrow-right-up-line', class: 'w-4 h-4 fill-gray-400') %>
   <% end %>
 
-  <ul class="flex flex-col gap-0.5">
+  <ul role="list" class="flex flex-col gap-0.5">
     <%= render component("layout/navigation/item").with_collection(items, fullpath: request.fullpath) %>
   </ul>
 

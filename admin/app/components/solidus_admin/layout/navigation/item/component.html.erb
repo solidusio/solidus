@@ -1,4 +1,4 @@
-<li class="group <%= "active" if active? %>">
+<li role="listitem" class="group <%= "active" if active? %>">
   <a
     href="<%= path %>"
     aria-current="<%= @item.current?(self, @fullpath) ? "page" : "false" %>"
@@ -19,7 +19,7 @@
   </a>
 
   <% if @item.children? %>
-    <ul class="flex flex-col gap-0.5 pt-0.5 <%= "hidden" unless active? %>">
+    <ul role="list" class="flex flex-col gap-0.5 pt-0.5 <%= "hidden" unless active? %>">
       <%= render self.class.with_collection(@item.children, fullpath: @fullpath) %>
     </ul>
   <% end %>
