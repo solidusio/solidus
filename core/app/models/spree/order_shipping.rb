@@ -21,7 +21,7 @@ class Spree::OrderShipping
       raise Spree::Order::CannotRebuildShipments.new(I18n.t("spree.cannot_rebuild_shipments_shipments_not_pending"))
     else
       @order.shipments.destroy_all
-      @order.shipments.push(*Spree::Config.stock.coordinator_class.new(@order).shipments)
+      @order.shipments.push(*build_coordinator.shipments)
     end
   end
 
@@ -91,5 +91,29 @@ class Spree::OrderShipping
 
     Spree::Bus.publish(:carton_shipped, carton:)
     carton
+  end
+
+  private
+
+  def build_coordinator
+    coordinator_class = Spree::Config.stock.coordinator_class
+
+    if accepts_stock_locations?(coordinator_class)
+      coordinator_class.new(@order, stock_locations: Spree::Config.stock.stock_locations_for(@order))
+    else
+      Spree.deprecator.warn(
+        "#{coordinator_class} should accept a `stock_locations:` keyword " \
+        "argument in its initializer. Solidus will always pass it in a " \
+        "future version."
+      )
+
+      coordinator_class.new(@order)
+    end
+  end
+
+  def accepts_stock_locations?(klass)
+    klass.instance_method(:initialize).parameters.any? do |type, name|
+      type == :keyrest || (type == :key && name == :stock_locations)
+    end
   end
 end
