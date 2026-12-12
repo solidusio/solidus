@@ -69,6 +69,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     @page = page
   end
 
+  def embedded? = false
+
   def row_fade(_record)
     false
   end
@@ -129,7 +131,7 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
     ]
   end
 
-  def render_table(**options)
+  def render_table
     render component("ui/table").new(
       id: stimulus_id,
       data: {
@@ -144,9 +146,9 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::BaseComponent
         page: @page&.current_page,
         per_page: @page&.limit_value
       },
+      embedded: embedded?,
       search: search_options,
-      sortable: render_sortable(sortable_options),
-      **options
+      sortable: render_sortable(sortable_options)
     )
   end
 

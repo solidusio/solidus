@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
+require_relative "constants"
+
 # create payments based on the order totals
-method = Spree::PaymentMethod.where(name: "Credit Card", active: true).first
+method = Spree::PaymentMethod::BogusCreditCard.find_by!(name: "Credit Card", active: true)
 
 # This table was previously called spree_creditcards, and older migrations
 # reference it as such. Make it explicit here that this table has been renamed.
 Spree::CreditCard.table_name = "spree_credit_cards"
 
-creditcard = Spree::CreditCard.find_or_create_by!(cc_type: "visa", last_digits: "1111", name: "Sean Schofield") do |cc|
-  cc.month = 12
-  cc.year = 2.years.from_now.year
-  cc.gateway_customer_profile_id = "BGS-1234"
-end
+creditcard = Spree::CreditCard
+  .create_with(SolidusSample::CREDIT_CARD_DETAILS)
+  .find_or_create_by!(SolidusSample::CREDIT_CARD)
 
 Spree::Order.all.each_with_index do |order, _index|
   order.recalculate

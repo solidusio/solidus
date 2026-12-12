@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "constants"
+
 Spree::Sample.load_sample("orders")
 
-order = Spree::Order.last
+order = Spree::Order.find_by!(number: SolidusSample::RETURNED_ORDER_NUMBER)
 inventory_unit = order.inventory_units.take!
 stock_location = inventory_unit.find_stock_item.stock_location
 return_reason = Spree::ReturnReason.active.take!

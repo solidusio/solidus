@@ -1,0 +1,7 @@
+<div class="<%= stimulus_id %> w-full">
+  <%= render component('ui/panel').new(title:) do |panel| %>
+    <% panel.with_section(wide: true, high: true, class: "rounded-b-lg overflow-hidden") do %>
+      <%= render_table %>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,6 @@
+en:
+  title: Payments
+  identifier: Identifier
+  method: Method
+  transaction_id: Transaction ID
+  amount: Amount
