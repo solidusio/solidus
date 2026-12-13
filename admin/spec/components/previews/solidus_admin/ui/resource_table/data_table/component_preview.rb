@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# @component "ui/table"
-class SolidusAdmin::UI::Table::ComponentPreview < ViewComponent::Preview
+# @component "ui/resource_table/data_table"
+class SolidusAdmin::UI::ResourceTable::DataTable::ComponentPreview < ViewComponent::Preview
   include SolidusAdmin::Preview
 
   # @param search_bar toggle

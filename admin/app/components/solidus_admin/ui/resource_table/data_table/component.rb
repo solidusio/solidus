@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
+class SolidusAdmin::UI::ResourceTable::DataTable::Component < SolidusAdmin::BaseComponent
   Column = Struct.new(:header, :data, :col, :wrap, keyword_init: true)
   Sortable = Struct.new(:url, :param, :animation, :handle, :turbo_frame, keyword_init: true)
   Scope = Struct.new(:label, :name, :default, keyword_init: true)
@@ -133,7 +133,7 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
   end
 
   def render_ransack_filter_dropdown(filter, index)
-    render component("ui/table/ransack_filter").new(
+    render component("ui/resource_table/data_table/ransack_filter").new(
       presentation: filter.label,
       search_param: @search.name,
       combinator: filter.combinator,

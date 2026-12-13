@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# This component uses the "ui/table" component to build rich tables that
-# act as indexes for Active Record models. Use this as a base
+# This component uses the "ui/resource_table/data_table" component to build
+# rich tables that act as indexes for Active Record models. Use this as a base
 # component. Subclass it and redefine its methods to configure an index
 # table panel.
 #
@@ -39,12 +39,12 @@ class SolidusAdmin::UI::ResourceTable::Component < SolidusAdmin::BaseComponent
 
   def call = render_table
 
-  # Renders the configured data table using the "ui/table" component and
-  # its interface.
+  # Renders the configured data table using the "ui/resource_table/data_table"
+  # component and its interface.
   #
   # @return [ActiveSupport::SafeBuffer] the rendered table
   def render_table
-    render component("ui/table").new(
+    render component("ui/resource_table/data_table").new(
       id: stimulus_id,
       data: {
         class: model_class,

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# @component "ui/table/ransack_filter"
-class SolidusAdmin::UI::Table::RansackFilter::ComponentPreview < ViewComponent::Preview
+# @component "ui/resource_table/data_table/ransack_filter"
+class SolidusAdmin::UI::ResourceTable::DataTable::RansackFilter::ComponentPreview < ViewComponent::Preview
   include SolidusAdmin::Preview
 
   def overview
