@@ -1,0 +1,10 @@
+en:
+  image: "Image"
+  filename: "Filename"
+  date_added: "Date added"
+  size: "Size"
+  featured: "Featured"
+  edit: "Edit"
+  sortable_handle: "Reorder"
+  batch_actions:
+    destroy: "Delete"

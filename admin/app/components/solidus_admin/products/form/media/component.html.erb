@@ -8,12 +8,7 @@
   ) %>
   <% panel.with_section(high: true, wide: true) do %>
     <div class="pb-2">
-      <%= render component("ui/table").new(
-        id: :media,
-        data: table_data,
-        sortable: sortable_options,
-        embedded: true
-      ) %>
+      <%= render component("products/form/media/table").new(product) %>
     </div>
   <% end %>
 <% end %>
