@@ -8,7 +8,7 @@ class SolidusAdmin::UI::Pages::Index::ComponentPreview < ViewComponent::Preview
     records = Spree::Order.all
     page = records.page(1)
 
-    component_subclcass = Class.new(component("ui/pages/index")) do
+    component_subclass = Class.new(component("ui/pages/index")) do
       def self.name
         "SolidusAdmin::MyIndex::Component"
       end
@@ -46,6 +46,6 @@ class SolidusAdmin::UI::Pages::Index::ComponentPreview < ViewComponent::Preview
       end
     end
 
-    render component_subclcass.new(page:)
+    render component_subclass.new(page:)
   end
 end
