@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-# @component "ui/table/pagination"
-class SolidusAdmin::UI::Table::Pagination::ComponentPreview < ViewComponent::Preview
+# @component "ui/resource_table/data_table/pagination"
+class SolidusAdmin::UI::ResourceTable::DataTable::Pagination::ComponentPreview < ViewComponent::Preview
   include SolidusAdmin::Preview
 
   def overview
