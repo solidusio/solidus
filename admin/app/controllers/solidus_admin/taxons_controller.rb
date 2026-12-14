@@ -5,6 +5,8 @@ module SolidusAdmin
     RESPONSE_FIELDS = [:id, :pretty_name]
 
     def pretty_names
+      request.session_options[:skip] = true
+
       render json: taxons_with_parents.map { |taxon|
         RESPONSE_FIELDS.to_h { [_1, taxon.public_send(_1)] }
       }
