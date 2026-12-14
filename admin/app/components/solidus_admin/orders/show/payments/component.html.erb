@@ -1,5 +1,6 @@
 <div class="<%= stimulus_id %> w-full">
   <%= render component('ui/panel').new(title:) do |panel| %>
+    <% panel.with_menu t(".sync", payment_methods: sync_payment_method_names), solidus_admin.sync_order_payments_path(@order), method: :post if sync_payment_method_names.present? %>
     <% panel.with_section(wide: true, high: true, class: "rounded-b-lg overflow-hidden") do %>
       <%= render_table %>
     <% end %>

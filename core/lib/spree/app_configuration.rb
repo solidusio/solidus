@@ -562,6 +562,11 @@ module Spree
       )
     end
 
+    attr_writer :payment_synchronizer
+    def payment_synchronizer
+      @payment_synchronizer ||= Spree::Payment::Synchronization.new
+    end
+
     # Allows providing your own class for adding payment sources to a user's
     # "wallet" after an order moves to the complete state.
     #

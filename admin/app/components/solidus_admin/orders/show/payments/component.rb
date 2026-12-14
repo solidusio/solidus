@@ -62,6 +62,10 @@ class SolidusAdmin::Orders::Show::Payments::Component < SolidusAdmin::UI::Pages:
     ]
   end
 
+  def sync_payment_method_names
+    @order.payments.filter_map(&:payment_method).select(&:payment_sync_supported?).map(&:name).uniq.to_sentence
+  end
+
   private
 
   def state_color(payment)

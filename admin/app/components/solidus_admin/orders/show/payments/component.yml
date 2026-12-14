@@ -4,3 +4,4 @@ en:
   method: Method
   transaction_id: Transaction ID
   amount: Amount
+  sync: "Sync with %{payment_methods}"

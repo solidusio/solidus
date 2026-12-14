@@ -1,0 +1,5 @@
+en:
+  solidus_admin:
+    payments:
+      sync:
+        success: "Payments synced with %{payment_methods}"

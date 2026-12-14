@@ -42,6 +42,11 @@ SolidusAdmin::Engine.routes.draw do
     end
 
     resources :line_items, only: [:destroy, :create, :update]
+    resources :payments, only: [] do
+      collection do
+        post :sync
+      end
+    end
     resource :customer
     resource :ship_address, only: [:show, :edit, :update], controller: "addresses", type: "ship"
     resource :bill_address, only: [:show, :edit, :update], controller: "addresses", type: "bill"

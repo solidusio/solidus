@@ -94,6 +94,14 @@ module Spree
       true
     end
 
+    def payment_sync_supported?
+      true
+    end
+
+    def gateway_payment_state(payment)
+      (payment.response_code == AUTHORIZATION_CODE) ? "completed" : payment.state
+    end
+
     def actions
       %w[capture void credit]
     end

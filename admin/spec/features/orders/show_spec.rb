@@ -163,6 +163,36 @@ describe "Order", :js, type: :feature do
       expect(page).to be_axe_clean
     end
 
+    it "syncs payment states with the gateway" do
+      order = create(:completed_order_with_totals, number: "R123456789")
+      payment = create(:payment, order:, state: "pending", amount: order.total)
+
+      visit "/admin/orders/R123456789"
+
+      within(panel(title: "Payments")) do
+        find("summary[title='More']").click
+        click_on "Sync with #{payment.payment_method.name}"
+      end
+
+      expect(page).to have_content("Payments synced with #{payment.payment_method.name}")
+      within(panel(title: "Payments")) do
+        expect(page).to have_content("#{payment.number} Completed", normalize_ws: true)
+      end
+      expect(payment.reload.state).to eq("completed")
+      expect(page).to be_axe_clean
+    end
+
+    it "doesn't offer sync when no payment method supports it" do
+      order = create(:completed_order_with_totals, number: "R123456789")
+      create(:check_payment, order:, state: "pending")
+
+      visit "/admin/orders/R123456789"
+
+      within(panel(title: "Payments")) do
+        expect(page).not_to have_css("summary[title='More']")
+      end
+    end
+
     it "shows a message when there are no payments" do
       create(:order, number: "R123456789")
 

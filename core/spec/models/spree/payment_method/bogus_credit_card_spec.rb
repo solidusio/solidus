@@ -23,4 +23,22 @@ RSpec.describe Spree::PaymentMethod::BogusCreditCard, type: :model do
     expect(preference_types)
       .to contain_exactly(*Spree::Preferences::FORM_FIELD_TYPES, :array, :hash)
   end
+
+  it "supports payment sync" do
+    expect(payment_method.payment_sync_supported?).to be(true)
+  end
+
+  describe "#gateway_payment_state" do
+    it "reports payments the gateway authorized as completed" do
+      payment = build(:payment, payment_method:, state: "pending", response_code: described_class::AUTHORIZATION_CODE)
+
+      expect(payment_method.gateway_payment_state(payment)).to eq("completed")
+    end
+
+    it "reports other payments in their current state" do
+      payment = build(:payment, payment_method:, state: "checkout", response_code: nil)
+
+      expect(payment_method.gateway_payment_state(payment)).to eq("checkout")
+    end
+  end
 end
