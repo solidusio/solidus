@@ -20,6 +20,33 @@ RSpec.describe "SolidusAdmin::StockItemsController", type: :request do
     end
   end
 
+  describe "PATCH #update" do
+    let(:stock_item) { create(:stock_item, backorderable: false, on_hand: 5) }
+
+    it "saves the backorder preference without recording an adjustment of zero" do
+      patch solidus_admin.stock_item_path(stock_item), params: {quantity_adjustment: "0", stock_item: {backorderable: true}}
+
+      expect(response).to redirect_to(solidus_admin.stock_items_path)
+      expect(stock_item.reload).to have_attributes(backorderable: true, count_on_hand: 5)
+      expect(stock_item.stock_movements).to be_empty
+    end
+
+    it "leaves the movement history alone when the form is submitted unchanged" do
+      patch solidus_admin.stock_item_path(stock_item), params: {quantity_adjustment: "0", stock_item: {backorderable: false}}
+
+      expect(response).to redirect_to(solidus_admin.stock_items_path)
+      expect(stock_item.reload).to have_attributes(backorderable: false, count_on_hand: 5)
+      expect(stock_item.stock_movements).to be_empty
+    end
+
+    it "records an attributed movement for a negative adjustment" do
+      patch solidus_admin.stock_item_path(stock_item), params: {quantity_adjustment: "-2", stock_item: {backorderable: false}}
+
+      expect(stock_item.reload.count_on_hand).to eq(3)
+      expect(stock_item.stock_movements).to contain_exactly(have_attributes(quantity: -2, originator: admin_user))
+    end
+  end
+
   context "with stock management restricted to a stock location" do
     let(:admin_user) { create(:user, spree_roles: [role], stock_locations: [assigned_location]) }
     let(:role) { create(:role, name: "warehouse") }
