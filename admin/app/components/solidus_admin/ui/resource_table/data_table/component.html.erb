@@ -95,7 +95,7 @@
     <% end %>
   <% end %>
 
-  <table class="table-fixed w-full border-collapse">
+  <table class="<%= LAYOUTS.fetch(@layout) %> w-full border-collapse">
     <colgroup>
       <% @data.columns.each do |column| %>
         <col <%= tag.attributes(**column.col) if column.col %>>

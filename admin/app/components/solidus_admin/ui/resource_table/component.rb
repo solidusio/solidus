@@ -39,6 +39,13 @@ class SolidusAdmin::UI::ResourceTable::Component < SolidusAdmin::BaseComponent
 
   def call = render_table
 
+  # Sets the table layout style in the data table component CSS. See
+  # +SolidusAdmin::UI::ResourceTable::DataTable::LAYOUTS+ for available layouts.
+  #
+  # @see +SolidusAdmin::UI::ResourceTable::DataTable::LAYOUTS+
+  # @return [Symbol] an available data table layout.
+  def layout = :auto
+
   # Renders the configured data table using the "ui/resource_table/data_table"
   # component and its interface.
   #
@@ -59,6 +66,7 @@ class SolidusAdmin::UI::ResourceTable::Component < SolidusAdmin::BaseComponent
         per_page: @page&.limit_value
       },
       embedded: embedded?,
+      layout:,
       search: search_options,
       sortable: render_sortable(sortable_options)
     )
