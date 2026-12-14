@@ -39,5 +39,11 @@ RSpec.describe "SolidusAdmin::TaxonsController", type: :request do
         {"id" => taxon_b2.id, "pretty_name" => "Tree B -> Parent B -> Child B2"}
       ]
     end
+
+    it "does not write the session back" do
+      subject
+
+      expect(response.headers["Set-Cookie"]).to be_blank
+    end
   end
 end
