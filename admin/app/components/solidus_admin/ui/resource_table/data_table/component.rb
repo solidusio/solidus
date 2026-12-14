@@ -8,6 +8,11 @@ class SolidusAdmin::UI::ResourceTable::DataTable::Component < SolidusAdmin::Base
   BatchAction = Struct.new(:label, :icon, :action, :require_confirmation, :method, keyword_init: true) # rubocop:disable Lint/StructNewOverride
   private_constant :BatchAction, :Column, :Filter, :Scope, :Sortable
 
+  LAYOUTS = {
+    auto: "table-auto",
+    fixed: "table-fixed"
+  }
+
   class Data < Struct.new(:rows, :class, :url, :prev, :next, :columns, :fade, :batch_actions, :page, :per_page, keyword_init: true) # rubocop:disable Lint/StructNewOverride,Style/StructInheritance
     def initialize(**args)
       super
@@ -60,11 +65,12 @@ class SolidusAdmin::UI::ResourceTable::DataTable::Component < SolidusAdmin::Base
     end
   end
 
-  def initialize(id:, data:, embedded: false, search: nil, sortable: nil)
+  def initialize(id:, data:, embedded: false, layout: :auto, search: nil, sortable: nil)
     @id = id
     @data = Data.new(**data)
     @data.columns.unshift selectable_column if @data.batch_actions.present? && @data.rows.present?
     @embedded = embedded
+    @layout = layout
     @search = Search.new(**search) if search
     @sortable = Sortable.new(**sortable) if sortable
   end

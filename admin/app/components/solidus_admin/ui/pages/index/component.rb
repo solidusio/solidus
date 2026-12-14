@@ -11,6 +11,8 @@ class SolidusAdmin::UI::Pages::Index::Component < SolidusAdmin::UI::ResourceTabl
   def back_url
   end
 
+  def layout = :fixed
+
   def page_actions
   end
 
