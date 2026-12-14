@@ -277,6 +277,21 @@ RSpec.describe Spree::PaymentMethod, type: :model do
     end
   end
 
+  describe "#payment_sync_supported?" do
+    it "is false by default" do
+      expect(Spree::PaymentMethod.new.payment_sync_supported?).to be(false)
+    end
+  end
+
+  describe "#gateway_payment_state" do
+    it "must be implemented by payment methods that support payment sync" do
+      payment = build(:payment)
+
+      expect { Spree::PaymentMethod.new.gateway_payment_state(payment) }
+        .to raise_error(NotImplementedError)
+    end
+  end
+
   describe "model_name.human" do
     context "PaymentMethod itself" do
       it "returns i18n value" do

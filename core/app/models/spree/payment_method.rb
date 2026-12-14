@@ -208,6 +208,28 @@ module Spree
       false
     end
 
+    # Indicates whether this payment method supports payment synchronization with the gateway.
+    # This is intended to be used to manually force the payment state to sync
+    # between an external gateway and solidus when errors such as webhook delivery
+    # failures occur.
+    #
+    # @return [Boolean] whether syncing the payment state is supported by the external gateway (default: +false+)
+    #
+    def payment_sync_supported?
+      false
+    end
+
+    # Returns the current payment state from the external gateway.
+    #
+    # @param payment [Spree::Payment] the payment to check
+    # @return [String] the current state of the payment in the gateway. Must match
+    # one of the states used by Spree::Payment
+    # @raise [NotImplementedError] if the method is not implemented by the payment method
+    #
+    def gateway_payment_state(_payment)
+      raise ::NotImplementedError, "You must implement gateway_payment_state for #{self.class} to support syncing the payment status in Solidus with the external gateway payment state"
+    end
+
     def store_credit?
       is_a? Spree::PaymentMethod::StoreCredit
     end
