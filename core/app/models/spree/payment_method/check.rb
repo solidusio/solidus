@@ -15,7 +15,7 @@ module Spree
     end
 
     def can_void?(payment)
-      payment.state != "void"
+      payment.can_void?
     end
 
     def can_credit?(payment)

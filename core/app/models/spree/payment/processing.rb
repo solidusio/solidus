@@ -45,7 +45,8 @@ module Spree
             source,
             gateway_options
           )
-          pend! if handle_response(response)
+          handle_response(response)
+          payment_method.performed_async?(:authorize) ? save! : pend!
         end
       end
 
@@ -61,7 +62,8 @@ module Spree
             source,
             gateway_options
           )
-          complete! if handle_response(response)
+          handle_response(response)
+          payment_method.performed_async?(:purchase) ? save! : complete!
         end
 
         capture_events.create!(amount:)
@@ -71,6 +73,7 @@ module Spree
       # Can be used to capture partial amounts of a payment. The amount of this
       # payment is then set to the sum of its capture events.
       def capture!(capture_amount = nil)
+        return if processing?
         return true if completed?
         return false unless amount.positive?
 
@@ -91,7 +94,8 @@ module Spree
           money = ::Money.new(capture_amount, currency)
           capture_events.create!(amount: money.to_d)
           update!(amount: captured_amount)
-          complete! if handle_response(response)
+          handle_response(response)
+          payment_method.performed_async?(:capture) ? save! : complete!
         end
       end
 
@@ -159,7 +163,7 @@ module Spree
 
         if response.success?
           self.response_code = response.authorization
-          void
+          payment_method.performed_async?(:void) ? started_processing! : void!
         else
           gateway_error(response)
         end
@@ -185,15 +189,13 @@ module Spree
         true
       end
 
-      # @return [true] if the response is successful
-      # @raise [Spree::Core::GatewayError] (after calling #failure) if the response is not successful
+      # @raises [Spree::Core::GatewayError] If the response is not successful
       def handle_response(response)
         record_response(response)
 
         unless response.success?
           failure
           gateway_error(response)
-          return false
         end
 
         unless response.authorization.nil?
@@ -205,8 +207,6 @@ module Spree
             self.cvv_response_message = response.cvv_result["message"]
           end
         end
-
-        true
       end
 
       def record_response(response)

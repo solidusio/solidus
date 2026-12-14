@@ -14,6 +14,20 @@ module Spree
   # settings that must be manageable by admin users. Consult the documentation
   # for +Spree::Preferences+ before starting your integration. It may help you
   # avoid writing unnecessary application code for your Solidus admin interface.
+  #
+  # == Asynchronous responses
+  #
+  # Some payment service providers confirm the result of an operation later,
+  # for example through a webhook. A gateway can signal this by overriding the
+  # +performed_async?+ method and returning +true+ for the action that is
+  # performed asynchronously.
+  #
+  # Solidus will record the response and leave the payment in the
+  # +processing+ state instead of moving it to +pending+, +completed+ or
+  # +void+. The integration is then responsible for transitioning the
+  # payment when the provider reports the final result, e.g. with
+  # +Spree::Payment#pend!+, +#complete!+, +#void!+ or +#failure!+. Solidus
+  # will not capture a payment again while it is +processing+.
   class PaymentMethod < Spree::Base
     include Spree::Preferences::Persistable
 
@@ -190,6 +204,10 @@ module Spree
     # Return +false+ or +nil+ if the void is not possible anymore - because it was already processed by the bank.
     # Solidus will refund the amount of the payment in this case.
     #
+    # A successful asynchronous response (see "Asynchronous responses" above)
+    # counts as a successful void attempt: the payment is left +processing+
+    # and no refund is created.
+    #
     # This default implementation will void the payment if void succeeds,
     # otherwise it returns false.
     #
@@ -210,6 +228,18 @@ module Spree
 
     def store_credit?
       is_a? Spree::PaymentMethod::StoreCredit
+    end
+
+    # Whether the payment method responses for the given action are asynchronous
+    # or not. Any action that returns true will leave the payment in the
+    # +processing+ state until the gateway reports the final result instead of
+    # immediately advancing it on a successful response.
+    #
+    # @param action [Symbol] the action to check for asynchronous responses.
+    #   Should be one of +:authorize+, +:purchase+, +:capture+ or +:void+.
+    # @return [Boolean] whether the response is asynchronous
+    def performed_async?(_action)
+      false
     end
 
     protected
