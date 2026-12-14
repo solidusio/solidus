@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::UI::Table::Toolbar::Component < SolidusAdmin::BaseComponent
+class SolidusAdmin::UI::ResourceTable::DataTable::Toolbar::Component < SolidusAdmin::BaseComponent
   def initialize(**options)
     @options = options
   end

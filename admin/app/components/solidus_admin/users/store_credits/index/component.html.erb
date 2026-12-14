@@ -28,15 +28,7 @@
           <% title = [t('spree.admin.store_credits.current_balance'), Spree::Money.new(credits.sum(&:amount_remaining), currency: currency)].join(" ") %>
 
           <%= render component('ui/panel').new(title: title) do %>
-            <%= render component('ui/table').new(
-              id: stimulus_id,
-              data: {
-                class: model_class,
-                rows: credits,
-                fade: -> (_order) { false },
-                columns: columns
-              }
-            ) %>
+            <%= render component("users/store_credits/index/table").new(credits) %>
           <% end %>
         <% end %>
       <% else %>

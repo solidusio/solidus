@@ -16,15 +16,7 @@
     <%= page_with_sidebar_main do %>
       <%= render component('ui/panel').new(title: t(".items_purchased")) do %>
         <% if @items.present? %>
-          <%= render component('ui/table').new(
-              id: stimulus_id,
-              data: {
-                class: model_class,
-                rows: rows,
-                columns: columns,
-                url: -> { row_url(_1.order) },
-              },
-          )%>
+          <%= render component("users/items/table").new(@items) %>
         <% else %>
             <%= t(".no_orders_found") %>
             <%= render component("ui/button").new(tag: :a, text: t(".create_one"), href: spree.new_admin_order_path(user_id: @user.id)) %>

@@ -61,14 +61,7 @@
 
       <% if @events.present? %>
         <h1 class="font-semibold text-base text-center w-[100%]"><%= t(".store_credit_history") %></h1>
-        <%= render component('ui/table').new(
-          id: stimulus_id,
-          data: {
-            class: event_model_class,
-            rows: @events,
-            columns: columns,
-          },
-        )%>
+        <%= render component("users/store_credits/show/table").new(@events) %>
       <% end %>
     <% end %>
 

@@ -1,12 +1,17 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
+class SolidusAdmin::UI::ResourceTable::DataTable::Component < SolidusAdmin::BaseComponent
   Column = Struct.new(:header, :data, :col, :wrap, keyword_init: true)
   Sortable = Struct.new(:url, :param, :animation, :handle, keyword_init: true)
   Scope = Struct.new(:label, :name, :default, keyword_init: true)
   Filter = Struct.new(:label, :combinator, :attribute, :predicate, :options, keyword_init: true)
   BatchAction = Struct.new(:label, :icon, :action, :require_confirmation, :method, keyword_init: true) # rubocop:disable Lint/StructNewOverride
   private_constant :BatchAction, :Column, :Filter, :Scope, :Sortable
+
+  LAYOUTS = {
+    auto: "table-auto",
+    fixed: "table-fixed"
+  }
 
   class Data < Struct.new(:rows, :class, :url, :prev, :next, :columns, :fade, :batch_actions, :page, :per_page, keyword_init: true) # rubocop:disable Lint/StructNewOverride,Style/StructInheritance
     def initialize(**args)
@@ -60,14 +65,14 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
     end
   end
 
-  # @option options [Boolean] :embedded if true, does not add border around table
-  def initialize(id:, data:, search: nil, sortable: nil, **options)
+  def initialize(id:, data:, embedded: false, layout: :auto, search: nil, sortable: nil)
     @id = id
     @data = Data.new(**data)
     @data.columns.unshift selectable_column if @data.batch_actions.present? && @data.rows.present?
+    @embedded = embedded
+    @layout = layout
     @search = Search.new(**search) if search
     @sortable = Sortable.new(**sortable) if sortable
-    @options = options
   end
 
   def selectable_column
@@ -134,7 +139,7 @@ class SolidusAdmin::UI::Table::Component < SolidusAdmin::BaseComponent
   end
 
   def render_ransack_filter_dropdown(filter, index)
-    render component("ui/table/ransack_filter").new(
+    render component("ui/resource_table/data_table/ransack_filter").new(
       presentation: filter.label,
       search_param: @search.name,
       combinator: filter.combinator,

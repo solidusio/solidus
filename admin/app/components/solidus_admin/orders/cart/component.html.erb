@@ -16,60 +16,9 @@
     <% end %>
 
     <% panel.with_section(wide: true, high: true) do %>
-      <div class="rounded-b-lg overflow-hidden">
-        <table class="table-auto w-full" <%= :hidden if @order.line_items.empty? %>>
-          <thead>
-            <tr>
-              <th class="text-left font-semibold text-sm text-gray-800 bg-gray-15 px-6 py-3 leading-none">Product</th>
-              <th class="text-left font-semibold text-sm text-gray-800 bg-gray-15 px-6 py-3 leading-none w-16">Quantity</th>
-              <th class="text-left font-semibold text-sm text-gray-800 bg-gray-15 px-6 py-3 leading-none w-16">Price</th>
-              <th class="text-left font-semibold text-sm text-gray-800 bg-gray-15 px-6 py-3 leading-none w-16"><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @order.line_items.each do |line_item| %>
-              <tr class="border-gray-100 border-t">
-                <td class="px-6 py-4">
-                  <%= render component("ui/resource_item").new(
-                    thumbnail: (line_item.variant.images.first || line_item.variant.product.gallery.images.first)&.url(:small),
-                    title: line_item.variant.name,
-                    subtitle: "#{line_item.variant.sku}#{line_item.variant.options_text.presence&.prepend("- ")}",
-                  ) %>
-                </td>
-                <td class="px-6 py-4">
-                  <%= solidus_form_for(line_item, url: solidus_admin.order_line_item_path(@order, line_item), html: {
-                    "data-controller": "readonly-when-submitting"
-                  }) do |f| %>
-                    <%= f.input(
-                      :quantity,
-                      type: :number,
-                      "aria-label": "Quantity",
-                      min: 0,
-                      class: "!w-16 inline-block",
-                      "data-action": "input->#{stimulus_id}#updateLineItem",
-                    ) %>
-                    <% f.submit(class: "inline-block") %>
-                  <% end %>
-                </td>
-                <td class="px-6 py-4">
-                  <span class="text-gray-500 font-normal text-sm"><%= line_item.single_money.to_html %></span>
-                </td>
-                <td class="px-6 py-4 text-right">
-                  <%= form_for(line_item, url: solidus_admin.order_line_item_path(@order, line_item), method: :delete) do |f| %>
-                    <%= render component('ui/button').new(
-                      scheme: :ghost,
-                      size: :s,
-                      title: t("spree.delete"),
-                      icon: 'close-line',
-                      "data-turbo-confirm": t("spree.are_you_sure")
-                    ) %>
-                  <% end %>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-    </div>
+      <% if @order.line_items.any? %>
+        <%= render component("orders/cart/table").new(@order.line_items) %>
+      <% end %>
     <% end %>
   <% end %>
 </div>
