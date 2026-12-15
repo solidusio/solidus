@@ -1,3 +1,14 @@
+## Solidus v4.8.3 (2026-12-15)
+
+<!-- Please, don't edit manually. The content is automatically generated. -->
+
+## Solidus Core
+
+* [v4.8] Relax image_processing gem requirement by @solidus-bot[bot] in https://github.com/solidusio/solidus/pull/6791
+
+**Full Changelog**: https://github.com/solidusio/solidus/compare/v4.8.2...v4.8.3
+
+
 ## Solidus v4.8.2 (2026-12-03)
 
 ## Security
