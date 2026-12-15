@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "mini_magick"
-
 module Spree
   module ActiveStorageAdapter
     # Decorates ActiveStorage attachment to add methods expected by Solidus'
