@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Spree
-  VERSION = "4.6.7.dev"
+  VERSION = "4.6.7"
 
   def self.solidus_version = VERSION
 
