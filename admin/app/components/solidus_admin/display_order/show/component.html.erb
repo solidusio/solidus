@@ -1,0 +1,59 @@
+<div class="px-4 h-screen flex flex-col" data-controller="<%= stimulus_id %>">
+  <%= page_header do %>
+    <%= page_header_title(t(".title")) %>
+  <% end %>
+
+  <div class="flex-1 min-h-0 flex flex-col gap-4 pb-4">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 shrink-0">
+      <section class="px-6 py-4 border-b border-gray-100">
+        <h2 class="font-semibold text-base"><%= t(".categories") %></h2>
+      </section>
+      <%= form_with model: Spree::Classification.new(taxon: @taxon),
+        url: solidus_admin.display_order_path,
+        method: :get,
+        class: "px-6 py-4",
+        data: { action: "change->#{stimulus_id}#submit" } do |f| %>
+        <%= render component("ui/forms/select_taxons").new(
+          f,
+          :taxon_id,
+          selected_taxon_options,
+          include_blank: true
+        ) %>
+      <% end %>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-gray-100 flex flex-col min-h-0">
+      <section class="px-6 py-4 border-b border-gray-100">
+        <h2 class="font-semibold text-base"><%= @taxon&.name || t(".products") %></h2>
+      </section>
+      <% if @taxon %>
+        <ol
+          class="min-h-0 overflow-y-auto [counter-reset:position]"
+          data-controller="sortable"
+          data-sortable-handle-value=".handle"
+        >
+          <% classifications.each do |classification| %>
+            <% product = classification.product %>
+            <li
+              class="flex items-center gap-4 px-6 py-3 border-b border-gray-100 last:border-b-0"
+              data-sortable-url="<%= solidus_admin.move_classification_path(classification) %>"
+            >
+              <%= render component("ui/icon").new(
+                name: "draggable",
+                class: "w-6 h-6 cursor-grab handle fill-gray-500"
+              ) %>
+              <span class="w-6 [counter-increment:position] before:content-[counter(position)'.']"></span>
+              <% if (image = product.gallery.images.first) %>
+                <%= render component("ui/thumbnail").new(src: image.url(:small), alt: product.name) %>
+              <% end %>
+              <span class="flex-1"><%= product.name %></span>
+              <%= render component("products/status").from_product(product) %>
+            </li>
+          <% end %>
+        </ol>
+      <% else %>
+        <p class="px-6 py-4 text-gray-500"><%= t(".select_category") %></p>
+      <% end %>
+    </div>
+  </div>
+</div>

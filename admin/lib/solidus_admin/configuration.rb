@@ -106,6 +106,11 @@ module SolidusAdmin
               key: "taxonomies",
               route: -> { spree.admin_taxonomies_path },
               position: 30
+            },
+            {
+              key: "display_order",
+              route: -> { solidus_admin.display_order_path },
+              position: 40
             }
           ]
         },
