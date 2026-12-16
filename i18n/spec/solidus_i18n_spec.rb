@@ -53,6 +53,7 @@ RSpec.describe "solidus_i18n" do
         es-EC
         lv
         sl-SI
+        ar
       ]
     end
 
