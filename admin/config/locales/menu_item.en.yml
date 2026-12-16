@@ -6,6 +6,7 @@ en:
       option_types: Option Types
       property_types: Properties
       taxonomies: Taxonomies
+      display_order: Display Order
       promotions: Promotions
       promotion_categories: Promotion Categories
       stock: Stock

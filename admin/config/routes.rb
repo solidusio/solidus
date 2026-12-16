@@ -15,6 +15,8 @@ SolidusAdmin::Engine.routes.draw do
 
   resources :states, only: [:index], defaults: {format: :json}
 
+  get :taxons, to: "display_order#show", as: :display_order
+
   admin_resources :products, only: [:index, :update, :destroy] do
     collection do
       put :discontinue
@@ -108,4 +110,5 @@ SolidusAdmin::Engine.routes.draw do
   admin_resources :adjustment_reasons, except: [:show]
   admin_resources :store_credit_reasons, except: [:show]
   admin_resources :product_option_types, only: [], sortable: true
+  admin_resources :classifications, only: [], sortable: true
 end
