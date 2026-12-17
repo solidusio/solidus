@@ -816,6 +816,23 @@ RSpec.describe Spree::Order, type: :model do
       order.resume!
       expect(order.shipments.map(&:state)).to eq %w[pending]
     end
+
+    it "does not resume the order when a configured check returns false" do
+      stub_spree_preferences(order_resume_ready_checks: [->(_order) { false }])
+
+      expect(order.resume).to be false
+      expect(order.reload.state).to eq "canceled"
+    end
+
+    it "runs each configured check with the order during the transition" do
+      checked_order = nil
+      stub_spree_preferences(order_resume_ready_checks: [->(o) { checked_order = o }])
+
+      order.resume!
+
+      expect(checked_order).to eq order
+      expect(order.state).to eq "resumed"
+    end
   end
 
   context "re-define checkout flow" do

@@ -1944,6 +1944,64 @@ RSpec.describe Spree::Order, type: :model do
     end
   end
 
+  describe "#ensure_promotions_eligible" do
+    subject { order.ensure_promotions_eligible }
+
+    let!(:order) { create :order_with_line_items, state: "confirm" }
+    let(:adjuster) { instance_double(Spree::NullPromotionAdjuster) }
+
+    before do
+      adjuster_class = class_double(Spree::NullPromotionAdjuster, new: adjuster)
+      allow(Spree::Config.promotions).to receive(:order_adjuster_class).and_return(adjuster_class)
+    end
+
+    context "when the promotion total does not change" do
+      before do
+        allow(adjuster).to receive(:call).and_return(order)
+      end
+
+      it "calls the adjuster without persisting adjustments" do
+        subject
+        expect(adjuster).to have_received(:call).with(persist: false)
+      end
+
+      it "returns true" do
+        expect(subject).to be(true)
+      end
+
+      it "does not restart the checkout flow" do
+        expect { subject }.not_to change { order.state }
+      end
+    end
+
+    context "when the promotion total changes" do
+      before do
+        allow(adjuster).to receive(:call) do
+          order.promo_total = -10
+          order
+        end
+      end
+
+      it "calls the adjuster without persisting adjustments" do
+        subject
+        expect(adjuster).to have_received(:call).with(persist: false)
+      end
+
+      it "returns false" do
+        expect(subject).to be(false)
+      end
+
+      it "adds an error to the order" do
+        subject
+        expect(order.errors[:base]).to include(I18n.t("spree.promotion_total_changed_before_complete"))
+      end
+
+      it "restarts the checkout flow" do
+        expect { subject }.to change { order.state }.from("confirm").to("address")
+      end
+    end
+  end
+
   describe ".find_by_param" do
     let(:order) { create(:order) }
     let(:param) { order.number }
@@ -2341,6 +2399,81 @@ RSpec.describe Spree::Order, type: :model do
       order.save!
 
       expect(Spree::Adjustment.exists?(adj.id)).to eq(false)
+    end
+  end
+
+  describe "#order_ready_for_complete" do
+    let(:order) { build_stubbed(:order) }
+
+    it "returns true if every check passes" do
+      stub_spree_preferences(order_payment_ready_checks: [->(_order) { true }, ->(_order) { true }])
+
+      expect(order.order_ready_for_complete).to eq(true)
+    end
+
+    it "treats symbols in the config checks as callable methods on the order" do
+      allow(order).to receive(:ensure_inventory_units).and_return(true)
+      stub_spree_preferences(order_payment_ready_checks: [:ensure_inventory_units])
+
+      order.order_ready_for_complete
+
+      expect(order).to have_received(:ensure_inventory_units)
+    end
+
+    it "accepts arbitrary procs in the config checks" do
+      received = nil
+      stub_spree_preferences(order_payment_ready_checks: [->(o) { received = o }])
+
+      order.order_ready_for_complete
+
+      expect(received).to eq(order)
+    end
+
+    it "stops at the first check that returns false" do
+      later_check_called = false
+      stub_spree_preferences(order_payment_ready_checks: [
+        ->(_order) { false },
+        ->(_order) { later_check_called = true }
+      ])
+
+      order.order_ready_for_complete
+
+      expect(later_check_called).to eq(false)
+    end
+
+    context "with the default checks" do
+      let(:order) { create(:order_with_line_items) }
+
+      it "returns true for a valid order" do
+        expect(order.order_ready_for_complete).to eq(true)
+      end
+
+      it "raises when a line item has insufficient stock" do
+        order.line_items.first.variant.stock_items.update_all(count_on_hand: 0, backorderable: false)
+
+        expect { order.order_ready_for_complete }.to raise_error(Spree::Order::InsufficientStock)
+      end
+    end
+  end
+
+  describe "#order_ready_for_resume" do
+    let(:order) { build_stubbed(:order) }
+
+    it "returns true if every check passes" do
+      stub_spree_preferences(order_resume_ready_checks: [->(_order) { true }, ->(_order) { true }])
+
+      expect(order.order_ready_for_resume).to eq(true)
+    end
+
+    it "stops at the first check that returns false" do
+      later_check_called = false
+      stub_spree_preferences(order_resume_ready_checks: [
+        ->(_order) { false },
+        ->(_order) { later_check_called = true }
+      ])
+
+      expect(order.order_ready_for_resume).to eq(false)
+      expect(later_check_called).to eq(false)
     end
   end
 end

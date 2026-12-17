@@ -84,6 +84,32 @@ RSpec.describe Spree::Order, type: :model do
   end
 
   describe "#complete" do
+    context "with configured order payment ready checks" do
+      let!(:payment) { create(:payment, state: "checkout", order:, amount: order.total) }
+
+      before do
+        order.update!(state: "confirm")
+      end
+
+      it "does not complete the order or process payments when a check returns false" do
+        stub_spree_preferences(order_payment_ready_checks: [->(_order) { false }])
+
+        expect(order.complete).to be false
+        expect(order.reload.state).to eq "confirm"
+        expect(payment.reload.state).to eq "checkout"
+      end
+
+      it "runs each configured check with the order during the transition" do
+        checked_order = nil
+        stub_spree_preferences(order_payment_ready_checks: [->(o) { checked_order = o }])
+
+        order.complete!
+
+        expect(checked_order).to eq order
+        expect(order).to be_complete
+      end
+    end
+
     context "when the confirm step has been taken out of the checkout flow" do
       let!(:payment) { create(:payment, state: "checkout", order:, amount: order.total) }
 
