@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class SolidusAdmin::UI::Forms::MoneyField::Component < SolidusAdmin::BaseComponent
-  def initialize(form:, method:, currency: nil, currency_method: nil, currencies: nil, hint: nil, tip: nil, **attributes)
+  def initialize(form, method, currency: nil, currency_method: nil, currencies: nil, hint: nil, tip: nil, **attributes)
     @form = form
     @method = method
     @currency_method = currency_method

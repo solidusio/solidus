@@ -24,6 +24,7 @@
       <%= tag.select(
         options_for_select(currency_choices.map { [_1, _1, { data: { symbol: symbol_for(_1) } }] }, @currency),
         name: "#{@form.object_name}[#{@currency_method}]",
+        form: @attributes[:form],
         "aria-label": @form.object.class.human_attribute_name(@currency_method),
         "data-action": "#{stimulus_id}#updateSymbol",
         class: "form-select bg-arrow-down-s-fill-gray-700 h-9 w-20 shrink-0 -ml-px pl-3 pr-8 py-1.5 text-sm text-black border border-gray-300 rounded-sm rounded-l-none hover:border-gray-500 focus:ring focus:ring-gray-300 focus:ring-0.5 focus:ring-offset-0 focus:border-gray-300"
