@@ -23,7 +23,7 @@
     <% end %>
   <% end %>
 
-  <%= solidus_form_for @product, url: solidus_admin.product_path(@product), html: { id: form_id } do %><% end %>
+  <%= solidus_form_for @product, url: solidus_admin.product_path(@product), html: { id: form_id } %>
 
   <%= fields_for :product, @product, builder: SolidusAdmin::FormBuilder, form: form_id do |f| %>
     <%= page_with_sidebar do %>
