@@ -1,0 +1,11 @@
+<div class="<%= stimulus_id %> w-full">
+  <%= render component('ui/panel').new(title: t('.title')) do %>
+    <% if @order.shipments.empty? %>
+      <p class="text-sm text-gray-500"><%= t('.no_shipments') %></p>
+    <% else %>
+      <% @order.shipments.each.with_index(1) do |shipment, index| %>
+        <%= render component('orders/show/shipments/shipment').new(shipment:, index:) %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

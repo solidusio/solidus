@@ -1,0 +1,36 @@
+<%= render component('ui/panel').new do |panel| %>
+  <% panel.with_section do %>
+    <h3 class="flex items-center gap-2 text-sm">
+      <span>
+        <span class="font-semibold">#<%= @index %>:</span>
+        <%= @shipment.number %>
+        <span class="font-semibold"><%= t('.from') %></span>
+        <%= @shipment.stock_location.name %>
+      </span>
+      <%= render component('ui/badge').new(
+        name: t("spree.shipment_states.#{@shipment.state}"),
+        color: @shipment.shipped? ? :green : :yellow,
+        size: :s
+      ) %>
+    </h3>
+  <% end %>
+
+  <% panel.with_section do %>
+    <%= render_table %>
+  <% end %>
+
+  <% panel.with_section do %>
+    <%= render component('ui/forms/field').new(
+      label: t('.shipping_method'),
+      input_attributes: {value: shipping_method_description, readonly: true}
+    ) %>
+    <%= render component('ui/forms/field').new(
+      label: t('.tracking_number'),
+      input_attributes: {
+        value: @shipment.tracking,
+        placeholder: t('.no_tracking'),
+        readonly: true
+      }
+    ) %>
+  <% end %>
+<% end %>
