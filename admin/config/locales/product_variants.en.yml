@@ -1,0 +1,11 @@
+en:
+  solidus_admin:
+    product_variants:
+      destroy:
+        success:
+          one: "One variant was successfully deleted."
+          other: "%{count} variants were successfully deleted."
+      create:
+        success: "Variant was successfully created."
+      update:
+        success: "Variant was successfully updated."

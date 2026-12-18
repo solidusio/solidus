@@ -1,0 +1,17 @@
+en:
+  batch_actions:
+    delete: "Delete"
+  add_image: "Add image"
+  available:
+    one: "%{on_hand} available at 1 location"
+    other: "%{on_hand} available at %{count} locations"
+  showing:
+    one: "Showing 1 variant"
+    other: "Showing %{count} variants"
+  all_locations: "All locations"
+  locations:
+    one: "1 location"
+    other: "%{count} locations"
+  add_variant: "Add variant"
+  infinity: "∞"
+  search_placeholder: "Search variant"
