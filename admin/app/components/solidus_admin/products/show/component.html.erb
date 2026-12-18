@@ -23,7 +23,9 @@
     <% end %>
   <% end %>
 
-  <%= solidus_form_for @product, url: solidus_admin.product_path(@product), html: { id: form_id } do |f| %>
+  <%= solidus_form_for @product, url: solidus_admin.product_path(@product), html: { id: form_id } do %><% end %>
+
+  <%= fields_for :product, @product, builder: SolidusAdmin::FormBuilder, form: form_id do |f| %>
     <%= page_with_sidebar do %>
       <%= page_with_sidebar_main do %>
         <%= render component("products/form/identity").new(form: f) %>
@@ -75,9 +77,9 @@
           <% end %>
 
           <div class="flex gap-4 justify-between items-end">
-            <%= hidden_field_tag "#{f.object_name}[option_type_ids][]", nil %>
+            <%= hidden_field_tag "#{f.object_name}[option_type_ids][]", nil, form: form_id %>
             <%= f.select(:option_type_ids, option_type_options, multiple: true) %>
-            <%= render component("ui/button").new(type: :submit, text: t(".save")) %>
+            <%= render component("ui/button").new(type: :submit, text: t(".save"), form: form_id) %>
           </div>
 
           <% panel.with_action(
@@ -130,13 +132,14 @@
         <%= render component("products/form/pricing").new(form: f) %>
 
         <%= render component("ui/panel").new(title: t(".product_organization")) do |panel| %>
-          <%= hidden_field_tag "#{f.object_name}[taxon_ids][]", nil %>
+          <%= hidden_field_tag "#{f.object_name}[taxon_ids][]", nil, form: form_id %>
 
           <%= render component("turbo/target_frame").new(:product_organization_frame, source: :new_product_category) do %>
             <%= render component("ui/forms/select_taxons").new f,
               :taxon_ids,
               selected_category_options,
-              multiple: true %>
+              multiple: true,
+              form: form_id %>
           <% end %>
           <% panel.with_action(
             name: t(".add_new_category"),
