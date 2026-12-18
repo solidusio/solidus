@@ -3,7 +3,7 @@
     Default Layout
   </h6>
 
-  <%= render current_component.new(options: [{ label: "true", id: 1 }, { label: "false", id: 0 }], row_title: "I have flossed recently", form: ActionView::Helpers::FormBuilder.new(:object, Object.new, self, {}), method: "attribute", layout: :default) %>
+  <%= render current_component.new(ActionView::Helpers::FormBuilder.new(:object, Object.new, self, {}), "attribute", options: [{ label: "true", id: 1 }, { label: "false", id: 0 }], row_title: "I have flossed recently", layout: :default) %>
 </div>
 
 <div class="mb-8">
@@ -11,5 +11,5 @@
     Subsection Layout
   </h6>
 
-  <%= render current_component.new(options: [{ label: "Pizza", id: 1 }, { label: "Pasta", id: 0 }, { label: "Soup", id: 3 }], row_title: "Favourite foods", form: ActionView::Helpers::FormBuilder.new(:object, Object.new, self, {}), method: "attribute", layout: :subsection) %>
+  <%= render current_component.new(ActionView::Helpers::FormBuilder.new(:object, Object.new, self, {}), "attribute", options: [{ label: "Pizza", id: 1 }, { label: "Pasta", id: 0 }, { label: "Soup", id: 3 }], row_title: "Favourite foods", layout: :subsection) %>
 </div>
