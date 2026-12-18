@@ -11,20 +11,24 @@ export default class extends Controller {
     page: { type: Number },
     perPage: { type: Number },
     turboFrame: { type: String, default: null },
+    group: String,
+    responseKind: { type: String, default: 'js' },
   }
 
   connect() {
-    this.sortable = Sortable.create(this.element, {
+    this.sortable ??= Sortable.create(this.element, {
       onEnd: this.onEnd.bind(this),
       animation: this.animationValue,
       handle: this.handleValue,
+      group: this.groupValue || undefined,
     })
   }
 
-  async onEnd({ item, newIndex }) {
+  async onEnd({ item, newIndex, to }) {
     if (!item.dataset.sortableUrl) return
 
     const data = new FormData()
+    if (to.dataset.sortableParentId) data.append("parent_id", to.dataset.sortableParentId)
     let newPosition = newIndex + 1;
     if (this.pageValue && this.perPageValue) {
       const offset = (this.pageValue - 1) * this.perPageValue;
@@ -32,7 +36,7 @@ export default class extends Controller {
     }
     data.append(this.paramValue, newPosition)
 
-    await patch(item.dataset.sortableUrl, { body: data, responseKind: "js" })
+    await patch(item.dataset.sortableUrl, { body: data, responseKind: this.responseKindValue })
 
     if (this.turboFrameValue) {
       Turbo.visit(window.location.href, { action: "replace" })
@@ -40,6 +44,8 @@ export default class extends Controller {
   }
 
   disconnect() {
+    if (this.element.isConnected) return
+
     this.sortable.destroy()
     this.sortable = null
   }
