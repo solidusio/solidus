@@ -58,9 +58,8 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
   def columns
     [
       {
-        header: :state,
-        wrap: true,
-        col: {class: "w-[calc(5rem+2rem+2.5rem+1px)]"},
+        header: tag.span(model_class.human_attribute_name(:state), class: "sr-only"),
+        col: {class: "w-14"},
         data: ->(adjustment) {
           if adjustment.finalized?
             icon = "lock-fill"
@@ -69,31 +68,29 @@ class SolidusAdmin::Orders::Show::Adjustments::Index::Component < SolidusAdmin::
             icon = "lock-unlock-line"
             title = t(".state.unlocked")
           end
-          icon_tag(icon, class: "w-5 h-5 align-middle") + tag.span(title)
+          icon_tag(icon, :class => "w-5 h-5 align-middle", :role => "img", "aria-label" => title, "aria-hidden" => false)
         }
       },
       {
         header: :adjustable,
-        col: {class: "w-56"},
         data: ->(adjustment) {
           render_thumbnail_with_caption(adjustment, :adjustable)
         }
       },
       {
         header: :source,
-        col: {class: "w-56"},
         data: ->(adjustment) {
           render_thumbnail_with_caption(adjustment, :source)
         }
       },
       {
         header: :amount,
-        col: {class: "w-24"},
+        col: {class: "w-20"},
         data: ->(adjustment) { tag.span adjustment.display_amount.to_html, class: "grow text-right whitespace-nowrap" }
       },
       {
         header: tag.span(t(".actions.title"), class: "sr-only"),
-        col: {class: "w-24"},
+        col: {class: "w-12"},
         wrap: false,
         data: ->(adjustment) do
           actions = []

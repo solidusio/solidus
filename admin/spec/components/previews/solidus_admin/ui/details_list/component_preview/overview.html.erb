@@ -4,7 +4,22 @@
     { label: 'Taxes', value: '€0.00' },
     { label: 'Shipping', value: '€0.00' },
     { label: link_to('Add promo code', '#', class: "body-link"), value: '€0.00' },
-    { label: link_to('Adjustments', '#', class: "body-link"), value: '€0.00' },
+    {
+      label: 'Adjustments',
+      value: '€0.74',
+      items: [
+        {
+          label: 'Line item',
+          value: '€1.99',
+          items: [
+            { label: 'Tax 12%', value: '€3.99' },
+            { label: 'Promo (Spring)', value: '-€2.00' }
+          ]
+        },
+        { label: 'Shipment', value: '€0.75', items: [{ label: 'Tax 5%', value: '€0.75' }] },
+        { label: 'Order', value: '-€2.00', items: [{ label: 'Promo (Fall)', value: '-€2.00' }] }
+      ]
+    },
     { label: 'Total', value: '€90.00', class: 'font-semibold' }
   ]
 ) %>
