@@ -323,4 +323,63 @@ RSpec.describe Spree::PaymentMethod::StoreCredit do
       end
     end
   end
+
+  context "with a currency that does not have two decimal places" do
+    let(:order) { create(:order, currency:) }
+    let(:store_credit) { create(:store_credit, currency:, amount: credit_amount) }
+    let(:payment_method) { create(:store_credit_payment_method, auto_capture: false) }
+    let(:payment) { create(:store_credit_payment, order:, payment_method:, source: store_credit, amount: payment_amount) }
+
+    context "with JPY" do
+      let(:currency) { "JPY" }
+      let(:credit_amount) { 5000 }
+      let(:payment_amount) { 1000 }
+
+      it "authorizes and captures the payment amount" do
+        payment.authorize!
+        expect(store_credit.reload.amount_authorized).to eq 1000
+
+        payment.capture!
+        expect(payment.reload).to be_completed
+        expect(store_credit.reload.amount_used).to eq 1000
+        expect(store_credit.amount_authorized).to eq 0
+      end
+
+      it "purchases the payment amount" do
+        payment.purchase!
+
+        expect(payment.reload).to be_completed
+        expect(store_credit.reload.amount_used).to eq 1000
+      end
+
+      it "voids the authorized amount" do
+        payment.authorize!
+        payment.void_transaction!
+
+        expect(payment.reload).to be_void
+        expect(store_credit.reload.amount_remaining).to eq 5000
+      end
+
+      it "credits a refund back to the store credit" do
+        payment.purchase!
+        Spree::Refund.create!(payment:, amount: 400, reason: create(:refund_reason)).perform!
+
+        expect(store_credit.reload.amount_used).to eq 600
+      end
+    end
+
+    context "with KWD" do
+      let(:currency) { "KWD" }
+      let(:credit_amount) { 50 }
+      let(:payment_amount) { BigDecimal("12.5") }
+
+      it "authorizes and captures the payment amount" do
+        payment.authorize!
+        expect(store_credit.reload.amount_authorized).to eq BigDecimal("12.5")
+
+        payment.capture!
+        expect(store_credit.reload.amount_used).to eq BigDecimal("12.5")
+      end
+    end
+  end
 end

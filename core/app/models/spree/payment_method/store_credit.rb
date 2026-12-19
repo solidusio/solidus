@@ -12,7 +12,7 @@ module Spree
       else
         action = ->(store_credit) {
           store_credit.authorize(
-            amount_in_cents / BigDecimal("100.0"),
+            amount_from_cents(amount_in_cents, gateway_options[:currency] || store_credit.currency),
             gateway_options[:currency],
             action_originator: gateway_options[:originator]
           )
@@ -24,7 +24,7 @@ module Spree
     def capture(amount_in_cents, auth_code, gateway_options = {})
       action = ->(store_credit) {
         store_credit.capture(
-          amount_in_cents / BigDecimal("100.0"),
+          amount_from_cents(amount_in_cents, gateway_options[:currency] || store_credit.currency),
           auth_code,
           gateway_options[:currency],
           action_originator: gateway_options[:originator]
@@ -35,7 +35,8 @@ module Spree
     end
 
     def purchase(amount_in_cents, store_credit, gateway_options = {})
-      eligible_events = store_credit.store_credit_events.where(amount: amount_in_cents / BigDecimal("100.0"), action: Spree::StoreCredit::ELIGIBLE_ACTION)
+      amount = amount_from_cents(amount_in_cents, gateway_options[:currency] || store_credit.currency)
+      eligible_events = store_credit.store_credit_events.where(amount:, action: Spree::StoreCredit::ELIGIBLE_ACTION)
       event = eligible_events.find do |eligible_event|
         store_credit.store_credit_events.where(authorization_code: eligible_event.authorization_code)
           .where.not(action: Spree::StoreCredit::ELIGIBLE_ACTION).empty?
@@ -60,7 +61,7 @@ module Spree
         currency = gateway_options[:currency] || store_credit.currency
         originator = gateway_options[:originator]
 
-        store_credit.credit(amount_in_cents / BigDecimal("100.0"), auth_code, currency, action_originator: originator)
+        store_credit.credit(amount_from_cents(amount_in_cents, currency), auth_code, currency, action_originator: originator)
       end
 
       handle_action(action, :credit, auth_code)
@@ -88,6 +89,10 @@ module Spree
     end
 
     private
+
+    def amount_from_cents(amount_in_cents, currency)
+      ::Money.new(amount_in_cents, currency).to_d
+    end
 
     def handle_action_call(store_credit, action, action_name, auth_code = nil)
       store_credit.with_lock do
