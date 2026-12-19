@@ -40,7 +40,7 @@ module Spree
       if simulate
         refund.readonly!
       else
-        refund.save!
+        refund.validate!
         refund.perform!
       end
 
