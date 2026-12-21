@@ -26,7 +26,7 @@ class SolidusAdmin::Products::Form::Media::Component < SolidusAdmin::BaseCompone
         solidus_admin.move_product_image_path(product, image)
       },
       param: "position",
-      handle: ".handle",
+      handle: {class: "handle"},
       turbo_frame: :product_media_frame
     }
   end
