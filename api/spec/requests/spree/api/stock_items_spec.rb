@@ -29,6 +29,13 @@ module Spree::Api
           get spree.api_stock_location_stock_items_path(stock_location)
           expect(response).to be_not_found
         end
+
+        it "does not list stock items of unavailable products" do
+          stock_item.variant.product.update!(available_on: nil)
+          get spree.api_stock_location_stock_items_path(stock_location)
+          expect(response).to be_successful
+          expect(json_response["stock_items"].map { |item| item["id"] }).to eq(stock_location.stock_items.pluck(:id) - [stock_item.id])
+        end
       end
 
       describe "#show" do
@@ -36,6 +43,12 @@ module Spree::Api
           get spree.api_stock_location_stock_item_path(stock_location, stock_item)
           expect(json_response).to have_attributes(attributes)
           expect(json_response["count_on_hand"]).to eq stock_item.count_on_hand
+        end
+
+        it "cannot see a stock item of an unavailable product" do
+          stock_item.variant.product.update!(available_on: 1.day.from_now)
+          get spree.api_stock_location_stock_item_path(stock_location, stock_item)
+          expect(response.status).to eq(404)
         end
 
         it "cannot see a stock item for an inactive stock location" do
@@ -72,6 +85,24 @@ module Spree::Api
           delete spree.api_stock_location_stock_item_path(stock_location, stock_item)
           expect(response.status).to eq(404)
         end
+      end
+    end
+
+    context "as a user who can only display stock items" do
+      custom_authorization! do |_user|
+        Spree::PermissionSets::StockDisplay.new(self).activate!
+      end
+
+      before { stock_item.variant.product.update!(available_on: nil) }
+
+      it "can list stock items of unavailable products" do
+        get spree.api_stock_location_stock_items_path(stock_location)
+        expect(json_response["stock_items"].map { |item| item["id"] }).to include(stock_item.id)
+      end
+
+      it "can see a stock item of an unavailable product" do
+        get spree.api_stock_location_stock_item_path(stock_location, stock_item)
+        expect(json_response["id"]).to eq(stock_item.id)
       end
     end
 

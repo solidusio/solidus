@@ -68,7 +68,9 @@ module Spree
         # Returns the products sorted by their position with the classification
         # Products#index does not do the sorting.
         taxon = Spree::Taxon.find(params[:id])
-        @products = paginate(taxon.products.ransack(params[:q]).result)
+        products = taxon.products
+        products = products.available unless can?(:admin, Spree::Product)
+        @products = paginate(products.ransack(params[:q]).result)
         @products = @products.includes(master: :prices)
 
         if params[:simple]

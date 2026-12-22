@@ -161,6 +161,17 @@ module Spree::Api
           expect(json_response["products"][0]["name"]).to eq "Watch"
         end
 
+        it "does not return unavailable products" do
+          create(:product, name: "Unreleased", available_on: 1.day.from_now, taxons: [taxon])
+          create(:product, name: "Discontinued", discontinue_on: 1.day.ago, taxons: [taxon])
+
+          get spree.api_taxon_products_path, params: {id: taxon.id}
+          expect(response).to be_successful
+
+          expect(json_response["products"].size).to eq(2)
+          expect(json_response["products"].map { |product| product["name"] }).not_to include("Unreleased", "Discontinued")
+        end
+
         context "with caching enabled" do
           before do
             ActionController::Base.perform_caching = true
@@ -188,6 +199,14 @@ module Spree::Api
 
     context "as an admin" do
       sign_in_as_admin!
+
+      it "gets the unavailable products of a taxon" do
+        create(:product, name: "Unreleased", available_on: 1.day.from_now, taxons: [taxon])
+
+        get spree.api_taxon_products_path, params: {id: taxon.id}
+
+        expect(json_response["products"].map { |product| product["name"] }).to eq(["Unreleased"])
+      end
 
       it "can create" do
         post spree.api_taxonomy_taxons_path(taxonomy), params: {taxon: {name: "Colors"}}

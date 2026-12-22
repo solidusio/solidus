@@ -3206,7 +3206,7 @@ paths:
         '404':
           $ref: '#/components/responses/not-found'
       summary: List stock location items
-      description: Lists a stock location's items.
+      description: Lists a stock location's items. Users who cannot administer stock items only get the items of available products.
       operationId: list-stock-location-items
       tags:
         - Stock items
@@ -3271,7 +3271,7 @@ paths:
         '404':
           $ref: '#/components/responses/not-found'
       summary: Get stock location item
-      description: Retrieves a stock location's item.
+      description: Retrieves a stock location's item. Users who cannot administer stock items get a 404 for the item of a product that is not available.
       operationId: get-stock-location-item
       tags:
         - Stock items
@@ -5723,7 +5723,7 @@ paths:
         '403':
           $ref: '#/components/responses/forbidden'
       summary: List taxon products
-      description: Lists a taxon's products.
+      description: Lists a taxon's products. Users who cannot administer products only get available products.
       operationId: list-taxon-products
       tags:
         - Products
