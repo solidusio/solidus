@@ -77,9 +77,15 @@ module SolidusAdmin
       @resource = resource_class.where(id: params[:id])
       authorize_each! @resource
 
-      resource_class.transaction { @resource.destroy_all }
+      failed = resource_class.transaction { @resource.destroy_all }.reject(&:destroyed?)
 
-      flash[:notice] = t(".success")
+      if failed.empty?
+        flash[:notice] = t(".success")
+      else
+        flash[:alert] = failed.map { |record|
+          t("solidus_admin.errors.destroy", model: resource_class.model_name.human, id: record.id, reason: record.errors.full_messages.to_sentence)
+        }.join("\n")
+      end
 
       respond_to do |format|
         format.html { redirect_back_or_to after_destroy_path, status: :see_other }
