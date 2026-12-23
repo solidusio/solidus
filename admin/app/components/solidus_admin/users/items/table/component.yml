@@ -1,0 +1,4 @@
+en:
+  number_column_header: "Order #"
+  description_column_header: "Description"
+  total_column_header: "Total"

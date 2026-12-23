@@ -1,6 +1,6 @@
 <div
   class="
-    <%= 'rounded-lg border border-gray-100' unless @options[:embedded] %>
+    <%= "bg-white rounded-lg border border-gray-100" unless @embedded %>
     <%= 'overflow-hidden' unless @search %>
   "
   data-controller="<%= stimulus_id %>"
@@ -10,13 +10,13 @@
   data-<%= stimulus_id %>-batch-actions-form-id-value="<%= batch_actions_form_id %>"
   data-<%= stimulus_id %>-batch-actions-form-token-value="<%= form_authenticity_token %>"
   data-action="
-    <%= component("ui/table/ransack_filter").stimulus_id %>:search-><%= stimulus_id %>#search
-    <%= component("ui/table/ransack_filter").stimulus_id %>:showSearch-><%= stimulus_id %>#showSearch
+    <%= component("ui/resource_table/data_table/ransack_filter").stimulus_id %>:search-><%= stimulus_id %>#search
+    <%= component("ui/resource_table/data_table/ransack_filter").stimulus_id %>:showSearch-><%= stimulus_id %>#showSearch
   "
 >
   <% if @search %>
     <div role="search">
-      <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "searchToolbar", hidden: initial_mode != "search") do %>
+      <%= render component("ui/resource_table/data_table/toolbar").new("data-#{stimulus_id}-target": "searchToolbar", hidden: initial_mode != "search") do %>
         <%= form_with(
           url: @search.url,
           method: :get,
@@ -52,7 +52,7 @@
       <% end %>
 
       <% if @search.filters.any? %>
-        <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "filterToolbar", hidden: initial_mode != "search", class: "flex-wrap") do %>
+        <%= render component("ui/resource_table/data_table/toolbar").new("data-#{stimulus_id}-target": "filterToolbar", hidden: initial_mode != "search", class: "flex-wrap") do %>
           <% @search.filters.each_with_index do |filter, index| %>
             <%= render_ransack_filter_dropdown(filter, index) %>
           <% end %>
@@ -60,7 +60,7 @@
       <% end %>
 
       <% if @search.scopes.any? %>
-        <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "scopesToolbar", hidden: initial_mode != "scopes") do %>
+        <%= render component("ui/resource_table/data_table/toolbar").new("data-#{stimulus_id}-target": "scopesToolbar", hidden: initial_mode != "scopes") do %>
           <div class="flex-grow">
             <%= form_with(url: @search.url, method: :get) do %>
               <% @search.scopes.each do |scope| %>
@@ -87,13 +87,15 @@
     </div>
   <% end %>
 
-  <%= render component("ui/table/toolbar").new("data-#{stimulus_id}-target": "batchToolbar", role: "toolbar", "aria-label": t(".batch_actions"), hidden: true) do %>
-    <% @data.batch_actions.each do |batch_action| %>
-      <%= render_batch_action_button(batch_action) %>
+  <%= render component("ui/resource_table/data_table/toolbar").new("data-#{stimulus_id}-target": "batchToolbar", role: "toolbar", "aria-label": t(".batch_actions"), hidden: true) do %>
+    <%= form_tag '', id: batch_actions_form_id do %>
+      <% @data.batch_actions.each do |batch_action| %>
+        <%= render_batch_action_button(batch_action) %>
+      <% end %>
     <% end %>
   <% end %>
 
-  <table class="table-fixed w-full border-collapse">
+  <table class="<%= LAYOUTS.fetch(@layout) %> w-full border-collapse">
     <colgroup>
       <% @data.columns.each do |column| %>
         <col <%= tag.attributes(**column.col) if column.col %>>
@@ -128,7 +130,7 @@
     <% end %>
 
     <tbody
-      class="bg-white text-3.5 line-[150%] text-black"
+      class="text-3.5 line-[150%] text-black"
       data-<%= stimulus_id %>-target="tableBody"
       <%= "data-controller=sortable" if should_enable_sortable? %>
       <%= "data-sortable-param-value=#{@sortable.param}" if @sortable&.param %>
@@ -162,7 +164,7 @@
         <tr>
           <td
             colspan="<%= @data.columns.size %>"
-            class="text-center py-4 text-3.5 line-[150%] text-black bg-white rounded-b-lg"
+            class="text-center py-4 text-3.5 line-[150%] text-black rounded-b-lg"
           >
             <%= t('.no_resources_found', resources: @data.plural_name) %>
           </td>
@@ -173,9 +175,12 @@
     <% if @data.prev || @data.next %>
       <tfoot>
         <tr>
-          <td colspan="<%= @data.columns.size %>" class="py-4 bg-white rounded-b-lg border-t border-gray-100">
+          <td
+            colspan="<%= @data.columns.size %>"
+            class="py-4 rounded-b-lg border-t border-gray-100"
+          >
             <div class="flex justify-center">
-              <%= render component('ui/table/pagination').new(
+              <%= render component('ui/resource_table/data_table/pagination').new(
                 prev_link: @data.prev,
                 next_link: @data.next
               ) %>

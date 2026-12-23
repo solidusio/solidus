@@ -1,12 +1,8 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::UI::Pages::Index::Component
+class SolidusAdmin::OptionValues::Table::Component < SolidusAdmin::UI::ResourceTable::Component
   def initialize(option_type)
     @option_type = option_type
-  end
-
-  def call
-    render_table
   end
 
   def embedded? = true

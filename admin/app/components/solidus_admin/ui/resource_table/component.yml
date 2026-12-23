@@ -1,0 +1,4 @@
+en:
+  batch_actions:
+    delete: 'Delete'
+  sortable_handle: 'Reorder'

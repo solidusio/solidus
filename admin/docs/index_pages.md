@@ -65,7 +65,7 @@ render component('users/index').new(page: @page)
 
 ## Batch Actions
 
-Batch actions are operations that can be performed on multiple records simultaneously. The index page internally uses the `ui/table` component and depends on the `batch_actions` method to render the batch actions dropdown.
+Batch actions are operations that can be performed on multiple records simultaneously. The index page internally uses the `ui/resource_table/data_table` component and depends on the `batch_actions` method to render the batch actions dropdown.
 
 In the component, batch actions are provided as an array of hashes, with each hash representing a single batch action. Each hash must contain the following keys:
 
@@ -107,7 +107,7 @@ end
 
 ## Search Scopes
 
-Search scopes are used to filter the records displayed on the index page. The index page internally uses the `ui/table` component and relies on the `scopes` method to render the search scope buttons.
+Search scopes are used to filter the records displayed on the index page. The index page internally uses the `ui/resource_table/data_table` component and relies on the `scopes` method to render the search scope buttons.
 
 In the component, search scopes are provided as an array of hashes, with each hash representing a single search scope. Each hash must contain the following keys:
 
@@ -136,7 +136,7 @@ module SolidusAdmin
 
 ## Filters
 
-Filters are used to narrow down the records displayed on the index page. The index page internally uses the `ui/table/ransack_filter` component and depends on the `filters` method to render the filters dropdown.
+Filters are used to narrow down the records displayed on the index page. The index page internally uses the `ui/resource_table/data_table/ransack_filter` component and depends on the `filters` method to render the filters dropdown.
 
 In the component, filters are represented as an array of hashes, with each hash representing a single filter. Each hash must contain the following keys:
 

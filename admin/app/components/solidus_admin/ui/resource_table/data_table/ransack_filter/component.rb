@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class SolidusAdmin::UI::Table::RansackFilter::Component < SolidusAdmin::BaseComponent
+class SolidusAdmin::UI::ResourceTable::DataTable::RansackFilter::Component < SolidusAdmin::BaseComponent
   # @param presentation [String] The label for the filter.
   # @param search_param [String] The search parameter for the filter query.
   # @param combinator [String] The combining logic for filter options.
