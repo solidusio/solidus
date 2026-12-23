@@ -34,6 +34,8 @@
           <%= render component("products/form/media").new(form: f) %>
         <% end %>
 
+        <%= render component("products/form/variants").new(product: @product) %>
+
         <%= render component("ui/panel").new(title: t(".stock")) do |panel| %>
           <%= f.text_field(:sku) %>
 
@@ -165,3 +167,4 @@
 
 <%= turbo_frame_tag :new_product_category, target: :product_organization_frame %>
 <%= turbo_frame_tag :media_frame, target: :product_media_frame  %>
+<%= turbo_frame_tag :product_variant_form, target: "_top" %>
