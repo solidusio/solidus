@@ -1,0 +1,8 @@
+en:
+  from: from
+  product: Product
+  quantity: Quantity
+  total_price: Total Price
+  shipping_method: Shipping method
+  tracking_number: Tracking number
+  no_tracking: No tracking details provided
