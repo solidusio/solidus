@@ -160,6 +160,36 @@ RSpec.describe Spree::Reimbursement, type: :model do
       end
     end
 
+    context "when the gateway declines the refund" do
+      let(:declined) { ActiveMerchant::Billing::Response.new(false, Spree::PaymentMethod::BogusCreditCard::FAILURE_MESSAGE, {}, test: true) }
+
+      before do
+        allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:credit).and_return(declined)
+      end
+
+      it "does not record a refund" do
+        expect { subject }.to raise_error(Spree::Core::GatewayError)
+
+        expect(Spree::Refund.count).to eq 0
+        expect(payment.reload.credit_allowed).to eq order.total
+        order.reload.recalculate
+        expect(order.payment_total).to eq order.total
+        expect(reimbursement.reload).to be_pending
+      end
+
+      it "refunds the buyer when it is performed again" do
+        expect { subject }.to raise_error(Spree::Core::GatewayError)
+        allow_any_instance_of(Spree::PaymentMethod::BogusCreditCard).to receive(:credit).and_call_original
+
+        reimbursement.perform!(created_by: created_by_user)
+
+        expect(reimbursement).to be_reimbursed
+        expect(Spree::Refund.count).to eq 1
+        expect(Spree::Refund.last.transaction_id).to be_present
+        expect(order.reload.payment_total).to eq 0
+      end
+    end
+
     context "when exchange is required" do
       let(:exchange_variant) { create(:on_demand_variant, product: return_item.inventory_unit.variant.product) }
       before { return_item.exchange_variant = exchange_variant }
