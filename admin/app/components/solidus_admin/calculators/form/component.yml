@@ -1,0 +1,4 @@
+en:
+  unregistered_calculator:
+    title: "Calculator not available"
+    message: "This uses the %{calculator} calculator, which is not registered. Register it in your Solidus configuration before you can change it or its settings here."
