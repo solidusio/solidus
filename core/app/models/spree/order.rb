@@ -67,7 +67,19 @@ module Spree
     end
 
     self.allowed_ransackable_associations = %w[shipments user bill_address ship_address line_items]
-    self.allowed_ransackable_attributes = %w[completed_at created_at email number state payment_state shipment_state total store_id]
+    self.allowed_ransackable_attributes = %w[completed_at created_at email number state payment_state shipment_state total store_id payments_state]
+
+    PaymentStateExists = Struct.new(:orders) do
+      def eq(state)
+        payments = Spree::Payment.arel_table
+        Arel::Nodes::Exists.new(
+          payments.project(Arel.sql("1")).where(
+            payments[:order_id].eq(orders.table[:id]).and(payments[:state].eq(state))
+          ).ast
+        )
+      end
+    end
+    ransacker(:payments_state) { |orders| PaymentStateExists.new(orders) }
 
     attr_reader :coupon_code
     attr_accessor :temporary_address
