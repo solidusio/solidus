@@ -75,7 +75,7 @@ module Spree
       end
 
       if !response.success?
-        logger.error(I18n.t("spree.gateway_error") + "  #{response.to_yaml}")
+        logger.error("#{I18n.t("spree.gateway_error")}: #{basic_response_info(response)}")
         text = response.params["message"] || response.params["response_reason_text"] || response.message
         raise Core::GatewayError.new(text)
       end
@@ -84,6 +84,20 @@ module Spree
     rescue ActiveMerchant::ConnectionError => error
       logger.error(I18n.t("spree.gateway_error") + "  #{error.inspect}")
       raise Core::GatewayError.new(I18n.t("spree.unable_to_connect_to_gateway"))
+    end
+
+    # The gateway response information without the params since the params
+    # can contain PII.
+    def basic_response_info(response)
+      {
+        message: response.message,
+        test: response.test,
+        authorization: response.authorization,
+        avs_result: response.avs_result,
+        cvv_result: response.cvv_result,
+        error_code: response.error_code,
+        emv_authorization: response.emv_authorization
+      }
     end
 
     def amount_is_less_than_or_equal_to_allowed_amount
