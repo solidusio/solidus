@@ -21,7 +21,9 @@ module SolidusAdmin
     def update
       quantity_adjustment = params[:quantity_adjustment].to_i
       @stock_item.assign_attributes(permitted_resource_params)
-      @stock_item.stock_movements.build(quantity: quantity_adjustment, originator: current_solidus_admin_user)
+      unless quantity_adjustment.zero?
+        @stock_item.stock_movements.build(quantity: quantity_adjustment, originator: current_solidus_admin_user)
+      end
 
       if @stock_item.save
         redirect_to after_update_path, status: :see_other
