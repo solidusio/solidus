@@ -122,7 +122,20 @@ module SolidusAdmin
     end
 
     def order_params
+      prevent_line_item_variant_update
       params.require(:order).permit(:user_id, permitted_order_attributes)
+    end
+
+    def prevent_line_item_variant_update
+      return unless params[:order]
+
+      line_items_attributes = params[:order][:line_items_attributes]
+      return unless line_items_attributes
+
+      line_items_attributes = line_items_attributes.values unless line_items_attributes.is_a?(Array)
+      line_items_attributes.each do |line_item_attributes|
+        line_item_attributes.delete(:variant_id) if line_item_attributes[:id].present?
+      end
     end
   end
 end
