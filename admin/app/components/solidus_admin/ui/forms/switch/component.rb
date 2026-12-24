@@ -38,6 +38,6 @@ class SolidusAdmin::UI::Forms::Switch::Component < SolidusAdmin::BaseComponent
       **@attributes
     )
 
-    @include_hidden ? hidden_field_tag(@attributes.fetch(:name), false) + input : input
+    @include_hidden ? hidden_field_tag(@attributes.fetch(:name), false, form: @attributes[:form]) + input : input
   end
 end

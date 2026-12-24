@@ -11,7 +11,7 @@ RSpec.describe SolidusAdmin::UI::Forms::MoneyField::Component, type: :component 
   end
 
   it "formats the amount for the currency and shows a fixed currency" do
-    render_inline(described_class.new(form:, method: :price, currency: "EUR"))
+    render_inline(described_class.new(form, :price, currency: "EUR"))
 
     expect(page).to have_field("Master Price", type: "number", with: "19.99")
     expect(page).to have_text("EUR")
@@ -19,7 +19,7 @@ RSpec.describe SolidusAdmin::UI::Forms::MoneyField::Component, type: :component 
   end
 
   it "renders a currency dropdown when given a currency method" do
-    render_inline(described_class.new(form:, method: :cost_price, currency_method: :cost_currency, currencies: %w[USD EUR]))
+    render_inline(described_class.new(form, :cost_price, currency_method: :cost_currency, currencies: %w[USD EUR]))
 
     expect(page).to have_field("Cost Price", with: "1500")
     expect(page).to have_select("Cost Currency", options: %w[USD EUR JPY], selected: "JPY")

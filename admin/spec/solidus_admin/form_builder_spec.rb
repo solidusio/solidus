@@ -124,6 +124,63 @@ RSpec.describe SolidusAdmin::FormBuilder do
     end
   end
 
+  context "when given a :form option" do
+    let(:object) { Spree::Product.new(cost_currency: "USD") }
+    let(:builder) do
+      described_class.new(:product, object, ActionView::Base.empty, {form: "outer"})
+    end
+
+    def form_attributes(html)
+      Nokogiri::HTML.fragment(html).css("input, select, textarea").map { _1["form"] }
+    end
+
+    it "associates #text_field with the form" do
+      expect(form_attributes(builder.text_field(:name))).to eq(["outer"])
+    end
+
+    it "associates #text_area with the form" do
+      expect(form_attributes(builder.text_area(:description))).to eq(["outer"])
+    end
+
+    it "associates #select with the form" do
+      expect(form_attributes(builder.select(:condition, []))).to eq(["outer"])
+    end
+
+    it "associates #money_field and its currency select with the form" do
+      result = builder.money_field(:cost_price, currency_method: :cost_currency)
+      expect(form_attributes(result)).to eq(["outer", "outer"])
+    end
+
+    it "associates #checkbox and its hidden input with the form" do
+      expect(form_attributes(builder.checkbox(:promotionable))).to eq(["outer", "outer"])
+    end
+
+    it "associates #checkbox_row with the form" do
+      result = builder.checkbox_row(
+        :taxon_ids,
+        options: [{id: 1, label: "One"}, {id: 2, label: "Two"}],
+        row_title: "Taxons"
+      )
+      expect(form_attributes(result)).to eq(["outer", "outer"])
+    end
+
+    it "associates #input with the form" do
+      expect(form_attributes(builder.input(:name))).to eq(["outer"])
+    end
+
+    it "associates #hidden_field with the form" do
+      expect(form_attributes(builder.hidden_field(:tax_category_id))).to eq(["outer"])
+    end
+
+    it "associates #password_field with the form" do
+      expect(form_attributes(builder.password_field(:slug))).to eq(["outer"])
+    end
+
+    it "associates #switch_field and its hidden input with the form" do
+      expect(form_attributes(builder.switch_field(:promotionable))).to eq(["outer", "outer"])
+    end
+  end
+
   describe "#submit" do
     it "renders submit button" do
       result = builder.submit

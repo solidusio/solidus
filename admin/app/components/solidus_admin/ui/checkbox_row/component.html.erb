@@ -4,7 +4,7 @@
     <span class="w-1/2 text-right">
       <% @options.each do |option| %>
         <label class="px-2 cursor-pointer">
-          <%= @form.check_box(@method.to_s, { checked: @form.object.try(@method.to_sym)&.include?(option[:id]), multiple: true }, option[:id], nil)%>
+          <%= option_checkbox(option) %>
           <span class="capitalize"><%= option[:label] %></span>
         </label>
       <% end %>
@@ -19,7 +19,7 @@
       <% @options.each do |option| %>
         <div class="py-1">
           <label class="cursor-pointer">
-            <%= @form.check_box(@method.to_s, { checked: @form.object.try(@method.to_sym)&.include?(option[:id]), multiple: true }, option[:id], nil)%>
+            <%= option_checkbox(option) %>
             <span class="capitalize"><%= option[:label] %></span>
           </label>
         </div>
