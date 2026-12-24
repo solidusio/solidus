@@ -5,9 +5,9 @@ module SolidusAdmin
     include Spree::Core::ControllerHelpers::StrongParameters
     include SolidusAdmin::ControllerHelpers::Search
 
-    search_scope(:completed, default: true) { _1.complete.order(completed_at: :desc) }
-    search_scope(:canceled) { _1.canceled.order(completed_at: :desc) }
-    search_scope(:returned) { _1.with_state(:returned).order(completed_at: :desc) }
+    search_scope(:completed, default: true) { _1.complete.order(completed_at: :desc, id: :desc) }
+    search_scope(:canceled) { _1.canceled.order(completed_at: :desc, id: :desc) }
+    search_scope(:returned) { _1.with_state(:returned).order(completed_at: :desc, id: :desc) }
     search_scope(:in_progress) { _1.with_state([:cart] + _1.checkout_step_names).order(id: :desc) }
     search_scope(:all) { _1.order(id: :desc) }
 
