@@ -19,13 +19,15 @@ module SolidusPromotions
 
       preference :percent, :decimal, default: 0
       preference :max_amount, :integer, default: 100
+      preference :currency, :string, default: -> { Spree::Config.currency }
 
       # Computes the discount for a line item, capped at a maximum amount.
       #
       # Calculates both a percentage-based discount and a distributed maximum discount,
       # then returns whichever is smaller. This ensures the discount never exceeds
       # the line item's proportional share of the maximum cap, even if the percentage
-      # would result in a larger discount.
+      # would result in a larger discount. Returns 0 if the line item's currency doesn't
+      # match the preferred currency.
       #
       # @param line_item [Spree::LineItem] The line item to calculate the discount for
       #
@@ -50,7 +52,8 @@ module SolidusPromotions
         percent_discount = round_to_currency(line_item.discountable_amount * preferred_percent / 100, line_item.order.currency)
         max_discount = DistributedAmount.new(
           calculable:,
-          preferred_amount: preferred_max_amount
+          preferred_amount: preferred_max_amount,
+          preferred_currency:
         ).compute_line_item(line_item)
 
         [percent_discount, max_discount].min
