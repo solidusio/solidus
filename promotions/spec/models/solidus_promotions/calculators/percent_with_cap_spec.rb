@@ -46,4 +46,19 @@ RSpec.describe SolidusPromotions::Calculators::PercentWithCap, type: :model do
       end
     end
   end
+
+  context "when the order is not in the store's default currency" do
+    let(:calculator) { described_class.new(preferred_percent: 15, preferred_max_amount: 50, preferred_currency: "EUR") }
+    let(:order) { create(:order_with_line_items, currency: "EUR", line_items_attributes: [{price: 100}, {price: 300}]) }
+
+    before do
+      create(:solidus_promotion, apply_automatically: true, benefits: [SolidusPromotions::Benefits::AdjustLineItem.new(calculator:)])
+    end
+
+    it "discounts orders in the configured currency" do
+      order.recalculate
+
+      expect(order.line_items.map(&:adjustment_total)).to eq([-12.5, -37.5])
+    end
+  end
 end
