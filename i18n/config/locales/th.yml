@@ -1076,7 +1076,7 @@ th:
     server_error: "เซิร์ฟเวอร์ส่งข้อผิดพลาด"
     settings: "ตั้งค่า"
     ship: "ส่ง"
-    ship_address: "ที่อยู่���่งของ"
+    ship_address: "ที่อยู่ส่งของ"
     ship_total: "ค่าจัดส่ง"
     shipment: "การส่ง"
     shipment_adjustments:
