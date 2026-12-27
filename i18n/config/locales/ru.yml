@@ -681,9 +681,9 @@ ru:
         one: Категория доставки
         other: Категории доставки
       spree/shipping_method:
-        many: Cпособов доставки
-        one: Cпособ доставки
-        other: Cпособы доставки
+        many: Способов доставки
+        one: Способ доставки
+        other: Способы доставки
       spree/state:
         many: Областей/Регионов
         one: Область/Регион
@@ -866,7 +866,7 @@ ru:
           resume: Восстановить
       promotion_status:
           inactive: Неактивен
-          active: Aктивен
+          active: Активен
           expired: Истёк
           not_started: Не начат
       shipping_methods:

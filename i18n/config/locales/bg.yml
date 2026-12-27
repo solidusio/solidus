@@ -752,7 +752,7 @@ bg:
     new_stock_movement: "Ново преместване на стока"
     new_stock_transfer: "Нов трансфер на стока"
     new_tax_category: "Нова категория такси"
-    new_tax_rate: "Новa dанъчна ставка"
+    new_tax_rate: "Нова данъчна ставка"
     new_taxon: "Нов таксон"
     new_taxonomy: "Нова таксономия"
     new_tracker: "Нов тракер"
