@@ -446,19 +446,47 @@ describe "Order Details", type: :feature, js: true do
       context "removing an item" do
         let!(:shipment2) { order.shipments.create(stock_location_id: stock_location2.id) }
 
-        it "removes only the one item" do
+        before do
           order.line_items[0].inventory_units[0].update!(shipment: shipment2)
           visit spree.edit_admin_order_path(order)
 
           expect(page).to have_css(".stock-item", count: 2)
+        end
 
+        it "warns that the item is removed from the order and removes only the one item" do
           within "[data-hook=admin_shipment_form]", text: shipment2.number do
-            accept_confirm "Are you sure you want to delete this record?" do
+            accept_confirm "This removes the item from the order, not only from this shipment." do
               click_icon :trash
             end
           end
 
           expect(page).to have_css(".stock-item", count: 1)
+          expect(line_item.reload.quantity).to eq(1)
+        end
+
+        it "keeps the item when the warning is dismissed" do
+          within "[data-hook=admin_shipment_form]", text: shipment2.number do
+            dismiss_confirm "This removes the item from the order, not only from this shipment." do
+              click_icon :trash
+            end
+          end
+
+          expect(page).to have_css(".stock-item", count: 2)
+          expect(line_item.reload.quantity).to eq(2)
+        end
+
+        context "when the locale has no translation for the warning" do
+          it "asks with the generic message" do
+            page.execute_script("delete Spree.translations.remove_shipment_item_confirmation")
+
+            within "[data-hook=admin_shipment_form]", text: shipment2.number do
+              accept_confirm "Are you sure you want to delete this record?" do
+                click_icon :trash
+              end
+            end
+
+            expect(page).to have_css(".stock-item", count: 1)
+          end
         end
       end
 
