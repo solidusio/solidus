@@ -191,7 +191,12 @@ var ShipmentItemView = Backbone.View.extend({
 
   onDelete: function(e){
     e.preventDefault();
-    if (confirm(Spree.translations.are_you_sure_delete)) {
+    // Spree.translations has no fallback to English, so locales that do not
+    // have the specific message yet keep the generic one.
+    var message = Spree.t('remove_shipment_item_confirmation', {
+      default: Spree.t('are_you_sure_delete')
+    });
+    if (confirm(message)) {
       adjustShipmentItems(this.shipment_number, this.variant_id, 0);
     }
   },

@@ -2135,6 +2135,7 @@ en:
     rejected: Rejected
     remember_me: Remember me
     remove: Remove
+    remove_shipment_item_confirmation: This removes the item from the order, not only from this shipment. To keep it in the order, cancel and use "Split" to move it to another shipment. Do you want to remove it from the order?
     rename: Rename
     resend: Resend
     reset_password: Reset my password
