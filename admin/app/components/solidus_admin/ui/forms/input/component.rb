@@ -35,6 +35,7 @@ class SolidusAdmin::UI::Forms::Input::Component < SolidusAdmin::BaseComponent
     search
     time
     hidden
+    file
   ]).freeze
 
   # Initializes a view component that will render an HTML input element.
