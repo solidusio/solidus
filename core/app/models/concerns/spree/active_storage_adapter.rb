@@ -45,7 +45,9 @@ module Spree
         end
         prepend override
 
-        alias_method :attachment, method_name if method_name != :attachment
+        if method_name != :attachment
+          define_method(:attachment) { |*args| public_send(method_name, *args) }
+        end
       end
 
       def override_writer

@@ -32,6 +32,20 @@ RSpec.describe Spree::Taxon, type: :model do
     let(:default_style) { :mini }
   end
 
+  describe "#attachment", unless: ENV["DISABLE_ACTIVE_STORAGE"] == "true" do
+    let(:taxon) { create(:taxon, :with_icon) }
+
+    it "returns the icon" do
+      expect(taxon.attachment.blob).to eq(taxon.icon.blob)
+    end
+
+    it "returns the icon url for the given style" do
+      ActiveStorage::Current.url_options = {host: "www.example.com"}
+
+      expect(taxon.attachment(:mini)).to match(%r{\Ahttp://www\.example\.com/.*blank\.jpg})
+    end
+  end
+
   context "#destroy" do
     subject(:nested_set_options) { described_class.acts_as_nested_set_options }
 
