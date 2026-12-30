@@ -41,4 +41,42 @@ RSpec.describe "SolidusAdmin::PromotionsController", :solidus_admin, type: :requ
       expect(response).to have_http_status(:forbidden)
     end
   end
+
+  context "when solidus_admin provides a paginate helper" do
+    let(:admin_user) { create(:admin_user) }
+    let!(:promotion) { create(:promotion, name: "Paginated Promotion") }
+    let(:paginated_records) { [] }
+
+    around do |example|
+      records = -> { paginated_records }
+      SolidusAdmin::PromotionsController.class_eval do
+        # Records calls to SolidusAdmin::ControllerHelpers::Pagination#paginate (solidus_admin >= 0.5),
+        # standing in for it with a geared page when the bundled solidus_admin doesn't provide it.
+        define_method(:paginate) do |scope, **options|
+          records.call << scope
+          next super(scope, **options) if defined?(super)
+
+          set_page_and_extract_portion_from(scope)
+          @page
+        end
+        private :paginate
+      end
+      example.run
+    ensure
+      SolidusAdmin::PromotionsController.send(:remove_method, :paginate)
+    end
+
+    before do
+      allow_any_instance_of(SolidusAdmin::BaseController).to receive(:spree_current_user).and_return(admin_user)
+    end
+
+    it "paginates the promotions with paginate" do
+      get "/admin/promotions", params: {q: {scope: "all"}}
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Paginated Promotion")
+      expect(paginated_records.size).to eq(1)
+      expect(paginated_records.first).to include(promotion)
+    end
+  end
 end

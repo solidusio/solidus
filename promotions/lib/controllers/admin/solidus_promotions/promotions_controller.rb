@@ -16,7 +16,11 @@ module SolidusPromotions
         param: :q
       )
 
-      set_page_and_extract_portion_from(promotions)
+      if respond_to?(:paginate, true)
+        @page = paginate(promotions)
+      else
+        set_page_and_extract_portion_from(promotions)
+      end
 
       respond_to do |format|
         format.html { render component("solidus_promotions/promotions/index").new(page: @page) }
