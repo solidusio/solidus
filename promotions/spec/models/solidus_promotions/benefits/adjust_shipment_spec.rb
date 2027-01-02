@@ -33,6 +33,12 @@ RSpec.describe SolidusPromotions::Benefits::AdjustShipment do
     end
   end
 
+  describe "#available_calculators" do
+    subject { action.available_calculators.map(&:new) }
+
+    it { is_expected.to all(respond_to(:compute_shipment, :compute_shipping_rate)) }
+  end
+
   describe "#level", :silence_deprecations do
     subject { described_class.new.level }
 

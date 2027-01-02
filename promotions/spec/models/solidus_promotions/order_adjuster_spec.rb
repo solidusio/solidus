@@ -200,6 +200,15 @@ RSpec.describe SolidusPromotions::OrderAdjuster, type: :model do
       expect { subject }.to change { order.shipments.first.shipping_rates.first.discounts.length }.by(1)
     end
 
+    context "with a tiered calculator" do
+      let(:shipment_benefit) { SolidusPromotions::Benefits::AdjustShipment.new(calculator: tiered_percent) }
+      let(:tiered_percent) { SolidusPromotions::Calculators::TieredPercent.new(preferred_base_percent: 50) }
+
+      it "creates shipping rate discounts" do
+        expect { subject }.to change { order.shipments.first.shipping_rates.first.discounts.length }.by(1)
+      end
+    end
+
     context "if the promo is eligible but the calculcator returns 0" do
       let(:shipment_benefit) { SolidusPromotions::Benefits::AdjustShipment.new(calculator: zero_percent) }
       let(:zero_percent) { SolidusPromotions::Calculators::Percent.new(preferred_percent: 0) }
