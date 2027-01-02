@@ -228,5 +228,20 @@ RSpec.describe SolidusPromotions::Calculators::TieredPercent, type: :model do
         it { is_expected.to eq 0 }
       end
     end
+
+    context "with a shipping rate" do
+      subject { calculator.compute(shipping_rate) }
+
+      let(:shipping_rate) { build(:shipping_rate, shipment: order.shipments.first, cost: 38) }
+      let(:line_item_count) { 2 }
+
+      it { is_expected.to eq 5.7 }
+
+      context "when the order's currency does not match the calculator" do
+        let(:preferred_currency) { "CAD" }
+
+        it { is_expected.to eq 0 }
+      end
+    end
   end
 end

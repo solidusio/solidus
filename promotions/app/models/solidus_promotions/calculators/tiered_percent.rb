@@ -103,6 +103,7 @@ module SolidusPromotions
         end
       end
       alias_method :compute_shipment, :compute_item
+      alias_method :compute_shipping_rate, :compute_item
       alias_method :compute_line_item, :compute_item
 
       private
