@@ -62,9 +62,13 @@ RSpec.describe "SolidusAdmin::ProductsController", type: :request do
 
       product = Spree::Product.last
       expect(response).to redirect_to(solidus_admin.product_path(product))
-      expect(product).to have_attributes(params.except(*Spree::Product::MASTER_ATTRIBUTES))
-      %i[gtin condition price cost_price cost_currency sku].each do |attr|
-        expect(product.public_send(attr)).to eq(params[attr])
+      aggregate_failures "product attributes created correctly" do
+        expect(product).to have_attributes(params.except(*Spree::Product::MASTER_ATTRIBUTES, :option_type_ids, :taxon_ids))
+        expect(product.option_type_ids).to match_array(params[:option_type_ids])
+        expect(product.taxon_ids).to match_array(params[:taxon_ids])
+        %i[gtin condition price cost_price cost_currency sku].each do |attr|
+          expect(product.public_send(attr)).to eq(params[attr])
+        end
       end
     end
 
@@ -122,9 +126,14 @@ RSpec.describe "SolidusAdmin::ProductsController", type: :request do
     it "updates product" do
       patch solidus_admin.product_path(product), params: {product: params}
       expect(response).to have_http_status(:see_other)
-      expect(product.reload).to have_attributes(params.except(Spree::Product::MASTER_ATTRIBUTES))
-      %i[gtin condition price cost_price cost_currency sku].each do |attr|
-        expect(product.public_send(attr)).to eq(params[attr])
+      aggregate_failures "product attributes updated correctly" do
+        product.reload
+        expect(product).to have_attributes(params.except(Spree::Product::MASTER_ATTRIBUTES, :option_type_ids, :taxon_ids))
+        expect(product.option_type_ids).to match_array(params[:option_type_ids])
+        expect(product.taxon_ids).to match_array(params[:taxon_ids])
+        %i[gtin condition price cost_price cost_currency sku].each do |attr|
+          expect(product.public_send(attr)).to eq(params[attr])
+        end
       end
     end
   end
